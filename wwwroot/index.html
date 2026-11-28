@@ -299,12 +299,15 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 .tgbar.ok i{background:var(--mint)}.tgbar.low i{background:var(--coral)}
 .shortv{color:var(--coral);font-weight:700}
 @media(max-width:600px){.stack td,.rt.stack td{padding:5px 0!important;padding-inline-start:7.2em!important;overflow-wrap:anywhere}.stack td::before{width:6.6em;margin-inline-start:-7.2em;font-weight:600}.stack tr{padding-block:12px}}
+.tacts a.apk{background:#c8a96a;color:#0b1220;border-radius:999px;font:600 13px "Readex Pro",sans-serif;padding:0 15px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none}
+.tacts a.apk:hover{filter:brightness(1.1)}
+.apkl{display:block;text-align:center;margin-top:14px;font:500 14.5px "Readex Pro",sans-serif;color:var(--acc)}
 </style>
 </head>
 <body class="nomic">
 <header class="top">
   <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية</h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
-  <div class="tacts" id="tacts"><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
+  <div class="tacts" id="tacts"><button id="offInd" hidden disabled></button><a id="apkBtn" class="apk" href="https://github.com/salimman2027/visits/releases/latest/download/FieldVisits.apk" rel="noopener">⬇ تحميل التطبيق</a><button id="instBtn" hidden>تثبيت التطبيق</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
   <button data-tab="dash">لوحة المتابعة<span class="badge" id="dashBadge" hidden></span></button>
@@ -1167,7 +1170,7 @@ function enableSR(){if(SR&&!inClaude){vKind='sr';document.body.classList.remove(
 function showLogin(view){if($('login'))return;const pe=lsGet('fv-err','');localStorage.removeItem('fv-err');const RT=new URLSearchParams(location.search).get('reset');view=view||(RT?'reset':'login');
   const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto';document.body.appendChild(d);
   const say=(t,k)=>{const m=$('lMsg');m.textContent=t||'';m.className='lm'+(k?' '+k:'');if(k==='err')BOT.err()};
-  const frame=(inner)=>{d.innerHTML='<div style="width:min(390px,100%)"><div class="botlg">'+BOT.svg+'</div><div class="slip">'+inner+'<div class="lm" id="lMsg" role="status"></div></div></div>'};
+  const frame=(inner)=>{d.innerHTML='<div style="width:min(390px,100%)"><div class="botlg">'+BOT.svg+'</div><div class="slip">'+inner+'<div class="lm" id="lMsg" role="status"></div></div>'+(window.FVNative?'':'<a class="apkl" href="'''+APK+'''" rel="noopener">⬇ تحميل تطبيق الأندرويد</a>')+'</div>'};
   const login=(note)=>{frame('<h2>تسجيل الدخول</h2><div class="f"><label for="lU">اسم المستخدم</label><input id="lU" dir="ltr" autocomplete="username" autocapitalize="none"></div>'+pwf('lP','كلمة السر','current-password')+'<div class="wrapr" style="justify-content:space-between;margin-bottom:12px"><label class="rem"><input type="checkbox" id="lRem" class="chk" checked> تذكرني</label><button type="button" class="lnk" id="lForgot">نسيت كلمة المرور؟</button></div><button class="btn pri full" id="lGo">دخول</button>');
     if(note)say(note,'ok');else if(pe)say('السيرفر رفض الجلسة بعد الدخول ('+pe+')','err');
     const go=async()=>{const u=$('lU').value.trim(),pw=$('lP').value;if(!u||!pw){say(!u?'اكتب اسم المستخدم':'اكتب كلمة السر','err');return}
