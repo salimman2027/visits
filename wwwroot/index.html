@@ -293,6 +293,12 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 .lm{min-height:22px;font-size:14px;margin:8px 0 0;color:var(--mute)}.lm.err{color:#e5443a}.lm.ok{color:var(--mint)}
 .mdl{position:fixed;inset:0;z-index:98;background:#050b18bb;display:grid;place-items:center;padding:16px}
 .mdl .slip{width:min(400px,100%);margin:0}
+
+.hint,.msg,.lm,.item small{overflow-wrap:anywhere}
+.tgbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 2px}.tgbar i{display:block;height:100%;background:var(--brass);border-radius:99px}
+.tgbar.ok i{background:var(--mint)}.tgbar.low i{background:var(--coral)}
+.shortv{color:var(--coral);font-weight:700}
+@media(max-width:600px){.stack td,.rt.stack td{padding:5px 0!important;padding-inline-start:7.2em!important;overflow-wrap:anywhere}.stack td::before{width:6.6em;margin-inline-start:-7.2em;font-weight:600}.stack tr{padding-block:12px}}
 </style>
 </head>
 <body class="nomic">
@@ -336,6 +342,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="figs" id="dFigs"></div>
     <div class="wrapr"><button type="button" class="btn pri" id="dAdhoc">+ زيارة غير مجدولة</button><button type="button" class="btn" id="dRepGo">زيارات اليوم المجدولة</button></div>
   </div>
+  <div id="dTarget"></div>
   <div id="dAlerts"></div>
 </section>
 
@@ -368,6 +375,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 
   <div class="slip">
     <h2>قائمة العملاء المرشحين <span class="hint" id="cliCount"></span></h2>
+    <div class="wrapr" style="margin-bottom:8px"><button type="button" class="btn sm" id="cMerge" hidden>دمج العملاء المكررين</button></div>
     <div class="row" style="margin-bottom:8px"><input id="cQ" placeholder="بحث بالاسم أو التليفون أو الموقع"><button type="button" class="mic" data-mic="cQ" data-kind="replace" aria-label="بحث بالصوت"></button></div>
     <div class="two"><select id="cSec"><option value="">كل القطاعات</option></select><select id="cSize"><option value="">كل الأحجام</option><option>كبير</option><option>متوسط</option><option>صغير</option></select></div>
     <div id="cliList" style="margin-top:8px"></div>
@@ -425,7 +433,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="f" id="cOutBox" hidden><span class="lbl">نتيجة الزيارة</span><div class="seg small" id="cOut"></div></div>
     <div class="f" id="cPrioBox" hidden><span class="lbl">أولوية الفرصة (تقييمك)</span><div class="seg small" id="cPrio"></div></div>
     <div class="f"><label for="cNotes">شرح الزيارة</label><div class="row"><textarea id="cNotes" placeholder="اضغط المايك واحكِ ما دار في الزيارة"></textarea><button type="button" class="mic" data-mic="cNotes" aria-label="املِ شرح الزيارة"></button></div></div>
-    <div class="f"><span class="lbl">صورة كارت العميل</span><div class="wrapr"><img class="thumb" id="cImg" alt="صورة الكارت" hidden><span class="btn file"><span id="cImgLbl">صوّر الكارت</span><input type="file" id="cImgIn" accept="image/*" capture="environment"></span><button type="button" class="btn sm" id="cImgRm" hidden>إزالة</button></div></div>
+    <div class="f"><span class="lbl">صورة إثبات الزيارة (المحل / المصنع / الكارت)</span><div class="wrapr"><img class="thumb" id="cImg" alt="صورة الكارت" hidden><span class="btn file"><span id="cImgLbl">صوّر الإثبات</span><input type="file" id="cImgIn" accept="image/*" capture="environment"></span><button type="button" class="btn sm" id="cImgRm" hidden>إزالة</button></div></div>
     <div class="f"><span class="lbl">تأكيد الموقع</span><div class="wrapr"><button type="button" class="btn" id="cLocBtn">تأكيد موقعي الآن</button><span class="hint" id="cLocTxt"></span></div>
       <div class="row" style="margin-top:6px"><input id="cLocMan" placeholder="لو التحديد ما اشتغل: الصق رابط الموقع أو الإحداثيات"><button type="button" class="mic" data-mic="cLocMan" aria-label="قل الموقع"></button></div></div>
     <div class="fubox"><h3>موعد المتابعة القادمة</h3>
@@ -469,6 +477,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="f" id="aOutBox"><span class="lbl">نتيجة الزيارة</span><div class="seg small" id="aOut"></div></div>
     <div class="f" id="aPrioBox" hidden><span class="lbl">أولوية الفرصة (تقييمك)</span><div class="seg small" id="aPrio"></div></div>
     <div class="f"><label for="aNotes">شرح الزيارة</label><div class="row"><textarea id="aNotes" placeholder="اضغط المايك واحكِ ما دار في الزيارة"></textarea><button type="button" class="mic" data-mic="aNotes" aria-label="املِ شرح الزيارة"></button></div></div>
+    <div class="f"><span class="lbl">صورة إثبات الزيارة (المحل / المصنع / الكارت)</span><div class="wrapr"><img class="thumb" id="aImg" alt="صورة الإثبات" hidden><span class="btn file"><span id="aImgLbl">صوّر الإثبات</span><input type="file" id="aImgIn" accept="image/*" capture="environment"></span><button type="button" class="btn sm" id="aImgRm" hidden>إزالة</button></div></div>
     <div class="fubox"><h3>موعد المتابعة القادمة</h3>
       <div class="two">
         <div class="f"><label for="aNext">التاريخ</label><div class="row"><input type="date" id="aNext"><button type="button" class="mic" data-mic="aNext" aria-label="قل موعد المتابعة"></button></div></div>
@@ -525,6 +534,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   <div class="row"><input id="tName" placeholder="اسم فريق جديد"><button class="btn pri" id="tAdd">إضافة</button></div>
   <div id="tList" style="margin-top:12px"></div><div class="hint">عيّن المندوب لفريقه من شاشة المناديب. الأرقام عن خطط اليوم.</div></div></section>
 <section class="tab" id="t-settings">
+  <div class="slip"><h2>قواعد تأكيد الزيارة</h2>
+    <label class="rem"><input type="checkbox" id="stProof" class="chk"> اشترط وجود المندوب عند العميل (GPS) + صورة إثبات لتسجيل الزيارة</label>
+    <div class="two" style="margin-top:12px"><div class="f"><label for="stGeo">أقصى بُعد عن العميل (متر)</label><input id="stGeo" type="number" min="30" max="3000" inputmode="numeric"></div><div class="f"><label for="stMin">أقل مدة طبيعية للزيارة (دقيقة)</label><input id="stMin" type="number" min="0" max="120" inputmode="numeric"></div></div>
+    <div class="hint">زر «بدء الزيارة» ما بيشتغلش غير لو المندوب جنب العميل. الزيارة اللي مدتها أقل من الحد بتتعلّم بـ⚠ في التقرير. لو المندوب ما زارش لازم يختار السبب.</div></div>
   <div class="slip"><h2>رسائل العميل (واتساب)</h2>
     <div class="f"><label for="stCc">كود الدولة لأرقام العملاء</label><input id="stCc" inputmode="numeric" dir="ltr" placeholder="966"></div>
     <div class="f"><label for="stThk">نص رسالة الشكر</label><textarea id="stThk" rows="3"></textarea></div>
@@ -620,7 +633,7 @@ function parseDate(raw){const s=' '+norm(raw)+' ';
 /* ---- geo ---- */
 function coords(s){s=String(s||'');const m=s.match(/(-?\d{1,2}\.\d+)\s*[,،]\s*(-?\d{1,3}\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
 const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-function here(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('none'));navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy||0)]),rej,{enableHighAccuracy:true,timeout:15000,maximumAge:20000})})}
+function here(fresh){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('none'));navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy||0)]),rej,{enableHighAccuracy:true,timeout:15000,maximumAge:fresh?0:20000})})}
 const geoFail='تحديد الموقع غير متاح هنا. افتح الملف في Chrome على الجوال واسمح بالموقع، أو الصق رابط الموقع.';
 const ptOf=c=>c.lat!=null?c.lat+','+c.lng:(/^https?:/.test(c.loc||'')?'':(c.loc||''));
 const goUrl=c=>c.lat!=null?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+c.lat+','+c.lng:(/^https?:/.test(c.loc||'')?c.loc:'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(c.loc||c.name));
@@ -716,6 +729,8 @@ $('cliForm').addEventListener('submit',e=>{e.preventDefault();const name=$('kNam
   const loc=$('kLoc').value.trim(),c=coords(loc),old=editCli&&clientById(editCli)||{};
   const cl={...old,id:editCli||uid(),name,phone:$('kPhone').value.trim(),sector:$('kSector').value.trim(),size:kSize||sizeFromEmp(+$('kEmp').value),emp:$('kEmp').value?+$('kEmp').value:null,loc,lat:c?c[0]:(old.lat??null),lng:c?c[1]:(old.lng??null),created:old.created||Date.now()};
   if(loc&&!c&&old.loc!==loc){cl.lat=null;cl.lng=null}
+  {const ph=digits(cl.phone),dup=S.clients.find(x=>x.id!==cl.id&&(nkey(x.name)===nkey(name)||(ph.length>=7&&digits(x.phone)===ph)));
+   if(dup){msg('kMsg','العميل موجود بالفعل باسم «'+dup.name+'»'+(dup.phone?' ('+dup.phone+')':'')+' — افتحه من القايمة وعدّله بدل ما تضيفه تاني.',1);return}}
   putClient(cl);msg('kMsg',(editCli?'تم تعديل ':'تمت إضافة ')+name);cliReset();$('kName').focus()});
 function fillSel(sel,vals,first){const v=sel.value;sel.innerHTML='<option value="">'+first+'</option>'+vals.map(x=>'<option>'+esc(x)+'</option>').join('');sel.value=vals.includes(v)?v:''}
 function cliStatus(c){const t=iso(today()),oc=c.lastOutcome?'<span class="chip '+outCls(c.lastOutcome)+'">'+esc(outN(c.lastOutcome))+'</span>':'';if(c.next&&c.next<=t)return oc+'<span class="chip hot">متابعة مستحقة '+esc(fmt(c.next))+'</span>';if(c.next)return oc+'<span class="chip">متابعة '+esc(fmt(c.next))+(c.nextTime?' '+fmtT(c.nextTime):'')+'</span>';if(oc)return oc;if(c.lastStatus==='done')return'<span class="chip ok">زِير '+esc(fmt(c.lastVisit))+'</span>';if(c.lastStatus==='notdone')return'<span class="chip hot">لم تتم '+esc(fmt(c.lastVisit))+'</span>';return'<span class="chip gray">لم يُزر</span>'}
@@ -725,6 +740,18 @@ function renderClients(){const secs=[...new Set(S.clients.map(c=>c.sector).filte
   $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}</div></div>
     <div class="acts"><a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
 ['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
+$('cMerge').addEventListener('click',async()=>{const b=$('cMerge'),g={};S.clients.forEach(c=>{(g[nkey(c.name)]=g[nkey(c.name)]||[]).push(c)});
+  const groups=Object.values(g).filter(a=>a.length>1);if(!groups.length){toast('مفيش عملاء مكررين');return}
+  const n=groups.reduce((s,a)=>s+a.length-1,0);
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='لقيت '+n+' سجل مكرر — اضغط للتأكيد والدمج';setTimeout(()=>{delete b.dataset.sure;b.textContent='دمج العملاء المكررين'},5000);return}
+  delete b.dataset.sure;b.textContent='دمج العملاء المكررين';
+  for(const a of groups){a.sort((x,y)=>((y.lat!=null)-(x.lat!=null))||((y.phone?1:0)-(x.phone?1:0))||((x.created||0)-(y.created||0)));const k={...a[0]};
+    for(const d of a.slice(1)){['phone','loc','sector','size','emp'].forEach(f=>{if(!k[f]&&d[f])k[f]=d[f]});if(k.lat==null&&d.lat!=null){k.lat=d.lat;k.lng=d.lng}if((d.lastVisit||'')>(k.lastVisit||'')){['lastVisit','lastStatus','lastOutcome'].forEach(f=>k[f]=d[f])}if(d.next&&(!k.next||d.next<k.next)){['next','nextTime','nextNote'].forEach(f=>k[f]=d[f])}
+      for(const pl of Object.values(S.plans)){let ch=false;pl.stops.forEach(s=>{if(s.cid===d.id){s.cid=k.id;ch=true}});if(ch)await putPlan(pl)}
+      for(const v of S.visits){if(v.cid===d.id){v.cid=k.id;await putVisit(v)}}
+      await delClient(d.id)}
+    await putClient(k)}
+  toast('تم دمج '+n+' سجل مكرر')});
 $('cliList').addEventListener('click',e=>{const ed=e.target.closest('[data-ce]'),dl=e.target.closest('[data-cd]');
   if(ed){const c=clientById(ed.dataset.ce);if(!c)return;editCli=c.id;$('kName').value=c.name;$('kPhone').value=c.phone||'';$('kSector').value=c.sector||'';$('kLoc').value=c.loc||(c.lat!=null?c.lat+', '+c.lng:'');$('kEmp').value=c.emp||'';setSize(c.size||'');$('cliTitle').textContent='تعديل '+c.name;$('kSave').textContent='حفظ التعديل';$('kLoc').dispatchEvent(new Event('input'));window.scrollTo({top:0,behavior:'smooth'})}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='تأكيد الحذف';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='حذف'}},4000);return}delClient(dl.dataset.cd)}});
@@ -777,10 +804,10 @@ $('pBuild').addEventListener('click',async()=>{const rep=$('pRep').value,date=$(
   let start=null;if(pStart==='office'){start=coords(S.settings.office);if(!start)msg('pMsg','موقع المكتب مش محدد في الإعدادات — رتّبت من طرف المنطقة.')}
   else if(pStart==='here'){try{const h=await here();start=[h[0],h[1]]}catch{msg('pMsg',geoFail+' رتّبت من طرف المنطقة.',1)}}
   const id=planId(rep,date),old=S.plans[id],kept=old?old.stops.filter(s=>s.status&&sel.has(s.cid)):[];const keptIds=new Set(kept.map(s=>s.cid));
-  const fresh=[...sel].filter(cid=>!keptIds.has(cid)).map(clientById).filter(Boolean).map(c=>({cid:c.id,name:c.name,phone:c.phone||'',loc:c.loc||'',lat:c.lat??null,lng:c.lng??null,sector:c.sector||'',size:c.size||'',status:''}));
+  const skipped=[];const fresh=[...sel].filter(cid=>!keptIds.has(cid)).filter(cid=>{const t=dayTaken(cid,date,null,id);if(t){skipped.push(((clientById(cid)||{}).name||'')+' ('+t.who+')');return false}return true}).map(clientById).filter(Boolean).map(c=>({cid:c.id,name:c.name,phone:c.phone||'',loc:c.loc||'',lat:c.lat??null,lng:c.lng??null,sector:c.sector||'',size:c.size||'',status:''}));
   const ordered=orderStops(fresh,start);
   putPlan({id,rep,date,start,stops:kept.concat(ordered),created:old?old.created:Date.now()});
-  const nc=ordered.filter(s=>s.lat==null).length;msg('pMsg','تم حفظ خطة '+repName(rep)+' — '+(kept.length+ordered.length)+' زيارة مرتبة بالمواقع'+(nc?'، و'+nc+' بدون إحداثيات في الآخر':'')+'.');lastPlanKey=''});
+  const nc=ordered.filter(s=>s.lat==null).length;msg('pMsg','تم حفظ خطة '+repName(rep)+' — '+(kept.length+ordered.length)+' زيارة مرتبة بالمواقع'+(nc?'، و'+nc+' بدون إحداثيات في الآخر':'')+'.'+(skipped.length?' تم استبعاد '+skipped.length+' عميل لأنهم مجدولين أو اتزاروا نفس اليوم: '+skipped.join('، '):''),skipped.length?1:0);lastPlanKey=''});
 $('pStops').addEventListener('click',e=>{const p=S.plans[planId($('pRep').value,$('pDate').value)];if(!p)return;const mv=e.target.closest('[data-mv]'),rm=e.target.closest('[data-rm]');
   if(mv){const i=+mv.dataset.i,j=i+ +mv.dataset.mv;if(j<0||j>=p.stops.length)return;[p.stops[i],p.stops[j]]=[p.stops[j],p.stops[i]];putPlan(p)}
   if(rm){const s=p.stops[+rm.dataset.rm];p.stops.splice(+rm.dataset.rm,1);sel.delete(s.cid);putPlan(p)}});
@@ -800,10 +827,32 @@ function timerTxt(s){if(!s||!s.startAt)return'';const hm=t=>new Date(t).toLocale
   return s.endAt?'بدأت '+hm(s.startAt)+' · انتهت '+hm(s.endAt)+' · المدة '+durTxt(durMin(s.startAt,s.endAt)):'بدأت '+hm(s.startAt)+' · مرّ '+(durTxt(durMin(s.startAt,Date.now()))||'أقل من دقيقة')}
 function updateCTimer(){const p=repPlan(),s=p&&curIdx>=0?p.stops[curIdx]:null;if(!s){$('cTimer').textContent='';return}
   $('cStart').hidden=!!s.startAt||!!s.status;$('cTimer').textContent=timerTxt(s)}
-$('cStart').addEventListener('click',()=>{const p=repPlan();if(!p||curIdx<0)return;const s=p.stops[curIdx];if(!s.startAt){s.startAt=Date.now();putPlan(p);toast('بدأت الزيارة '+s.name)}updateCTimer()});
+const geoR=()=>+S.settings.geo||200,proofOn=()=>S.settings.proof!==false,minMin=()=>S.settings.minMin!=null&&S.settings.minMin!==''?+S.settings.minMin:5;
+const distM=(a,b)=>Math.round(km(a,b)*1000);
+const tooFar=(c,conf)=>c&&c.lat!=null&&conf&&conf.lat!=null&&(distM([c.lat,c.lng],[conf.lat,conf.lng])-Math.min(conf.acc||0,100))>geoR();
+function dayTaken(cid,date,exceptV,exceptPlan){for(const p of Object.values(S.plans)){if(p.date!==date||p.id===exceptPlan)continue;const s=p.stops.find(x=>x.cid===cid);if(s)return{who:repName(p.rep),kind:'plan'}}
+  const v=S.visits.find(x=>x.cid===cid&&x.date===date&&x.id!==exceptV);return v?{who:repName(v.rep),kind:'visit'}:null}
+async function checkIn(client,msgId){const h=await here(true),acc=h[2]||0;
+  if(acc>150){msg(msgId,'إشارة الـGPS ضعيفة (دقة '+acc+' م). اطلع مكان مفتوح وجرّب تاني.',1);return null}
+  const conf={lat:h[0],lng:h[1],acc,at:Date.now(),how:'gps'};
+  if(client&&client.lat!=null){const d=distM([client.lat,client.lng],[h[0],h[1]]);if(tooFar(client,conf)){msg(msgId,'أنت بعيد عن العميل حوالي '+d+' م. لازم تكون عند العميل (في حدود '+geoR()+' م) عشان تبدأ الزيارة.',1);return null}conf.d=d}
+  return conf}
+$('cStart').addEventListener('click',async()=>{const p=repPlan();if(!p||curIdx<0)return;const s=p.stops[curIdx];if(s.startAt){updateCTimer();return}
+  if(proofOn()){const b=$('cStart');b.disabled=true;msg('cMsg','أحدد موقعك للتأكد إنك عند العميل…');
+    try{const conf=await checkIn(s,'cMsg');if(!conf)return;s.checkin=conf;s.conf=conf;f.conf=conf;msg('cMsg','')}
+    catch{msg('cMsg',geoFail,1);return}finally{b.disabled=false}}
+  s.startAt=Date.now();putPlan(p);toast('بدأت الزيارة '+s.name);updateCTimer()});
 let aStartAt=null;
 function updateATimer(){$('aStart').hidden=!!aStartAt;$('aTimer').textContent=aStartAt?timerTxt({startAt:aStartAt}):''}
-$('aStart').addEventListener('click',()=>{if(!aStartAt){aStartAt=Date.now();updateATimer()}});
+$('aStart').addEventListener('click',async()=>{if(aStartAt)return;
+  if(proofOn()){const b=$('aStart');b.disabled=true;msg('aMsg','أحدد موقعك…');
+    try{const conf=await checkIn(cliByName($('aName').value),'aMsg');if(!conf)return;aF.conf=conf;msg('aMsg','');syncA()}
+    catch{msg('aMsg',geoFail,1);return}finally{b.disabled=false}}
+  aStartAt=Date.now();updateATimer()});
+async function procPhoto(file){if(assets){const big=await shrink(file,1200,.72);try{const a=await assets.upload(big.blob);return{id:a.id,url:a.url}}catch{return{data:(await shrink(file,520,.55)).data}}}return{data:(await shrink(file,520,.55)).data}}
+function syncAImg(){const ph=aF.photo,src=ph?(ph.url||(ph.id?'/_blob/'+ph.id:'')||ph.data):'';$('aImg').hidden=!src;if(src)$('aImg').src=src;$('aImgRm').hidden=!src;$('aImgLbl').textContent=src?'تغيير الصورة':'صوّر الإثبات'}
+$('aImgIn').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;msg('aMsg','أجهّز الصورة…');try{aF.photo=await procPhoto(file);syncAImg();msg('aMsg','')}catch{msg('aMsg','تعذّر قراءة الصورة',1)}});
+$('aImgRm').addEventListener('click',()=>{aF.photo=null;syncAImg()});
 setInterval(()=>{if(cur==='rep')updateCTimer();if(cur==='adhoc')updateATimer()},30000);
 let curIdx=-1,curKey='',f={};
 function repPlan(){return S.plans[planId($('rRep').value,$('rDate').value)]}
@@ -829,7 +878,7 @@ function syncForm(){$('cMsgBox').hidden=f.status!=='done';const need=$('cOtpNeed
 $('cStatus').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.status));$('cReasonBox').hidden=f.status!=='notdone';
   $('cReason').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.reason));
   $('cOutBox').hidden=f.status!=='done';$('cOut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.out));$('cPrioBox').hidden=!(f.status==='done'&&f.out===OUTS[0]);$('cPrio').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.prio));
-  const src=f.photo?(f.photo.url||(f.photo.id?'/_blob/'+f.photo.id:'')||f.photo.data):'';$('cImg').hidden=!src;if(src)$('cImg').src=src;$('cImgRm').hidden=!src;$('cImgLbl').textContent=src?'تغيير الصورة':'صوّر الكارت';
+  const src=f.photo?(f.photo.url||(f.photo.id?'/_blob/'+f.photo.id:'')||f.photo.data):'';$('cImg').hidden=!src;if(src)$('cImg').src=src;$('cImgRm').hidden=!src;$('cImgLbl').textContent=src?'تغيير الصورة':'صوّر الإثبات';
   const p=repPlan(),s=p&&p.stops[curIdx];if(f.conf&&s){const d=s.lat!=null&&f.conf.lat!=null?Math.round(km([s.lat,s.lng],[f.conf.lat,f.conf.lng])*1000):null;$('cLocTxt').innerHTML='تم التأكيد'+(d!=null?(d>300?' — <b style="color:#d2452f">على بعد '+d+' م من موقع العميل المسجّل</b>':' — على بعد '+d+' م من العميل'):(f.conf.lat!=null?' — هيتحفظ كموقع للعميل':''))}else $('cLocTxt').textContent=''}
 const waNum=p=>{let d=String(p||'').replace(/[^0-9]/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d=(S.settings.cc||'966')+d.slice(1);else if(d.length<=9)d=(S.settings.cc||'966')+d;return d};
 const THK_DEF='شكرًا لك {client} على وقتك وزيارتنا اليوم 🌟 نسعد بخدمتك دائمًا. {rep}',OTP_DEF='رمز تأكيد زيارة {rep} اليوم: {code}\nمن فضلك أعطه للمندوب لتأكيد الزيارة. شكرًا لك.';
@@ -858,6 +907,13 @@ $('cImgRm').addEventListener('click',()=>{f.photo=null;syncForm()});
 $('cLocBtn').addEventListener('click',async()=>{$('cLocTxt').textContent='أحدد موقعك…';try{const h=await here();f.conf={lat:h[0],lng:h[1],acc:h[2],at:Date.now(),how:'gps'};syncForm()}catch{$('cLocTxt').textContent=geoFail}});
 $('cLocMan').addEventListener('input',()=>{const v=$('cLocMan').value.trim();if(!v)return;const c=coords(v);f.conf={lat:c?c[0]:null,lng:c?c[1]:null,text:v,at:Date.now(),how:'manual'};syncForm()});
 $('cSave').addEventListener('click',()=>{const p=repPlan();if(!p||curIdx<0)return;if(!f.status){msg('cMsg','اختر حالة الزيارة: تمت أو لم تتم',1);$('cStatus').scrollIntoView({block:'center',behavior:'smooth'});return}
+  {const s0=p.stops[curIdx],bad=(t,el)=>{msg('cMsg',t,1);(el||$('cMsg')).scrollIntoView({block:'center',behavior:'smooth'})};
+    if(f.status==='notdone'&&!f.reason){bad('اختر سبب عدم تمام الزيارة',$('cReasonBox'));return}
+    if(f.status==='done'&&proofOn()){
+      if(!s0.startAt&&!f.editing){bad('اضغط «بدء الزيارة» وانت عند العميل الأول',$('cStart'));return}
+      if(!(f.conf&&f.conf.how==='gps'&&f.conf.lat!=null)){bad('لازم تأكيد موقعك بالـGPS عند العميل (زر «تأكيد موقعي الآن»). الإدخال اليدوي مش مقبول.',$('cLocBtn'));return}
+      if(tooFar(s0,f.conf)){bad('موقعك بعيد عن العميل أكتر من '+geoR()+' م — الزيارة لازم تتسجل وانت عنده',$('cLocBtn'));return}
+      if(!f.photo){bad('صورة إثبات الزيارة (المحل أو المصنع أو الكارت) مطلوبة',$('cImgLbl'));return}}}
   if(f.status==='done'&&$('cOtpNeed').checked&&!(f.otp&&f.otp.verified)){msg('cMsg','العميل طالب رمز تأكيد (OTP) — ابعت الرمز واكتبه واضغط تحقق، أو ألغِ خيار OTP',1);$('cOtpNeed').scrollIntoView({block:'center',behavior:'smooth'});return}
   const s=p.stops[curIdx];Object.assign(s,{thanked:f.thanked||0,otp:$('cOtpNeed').checked||f.otp?{...(f.otp||{}),need:$('cOtpNeed').checked}:null,status:f.status,reason:f.status==='notdone'?f.reason:'',outcome:f.status==='done'?f.out:'',prio:f.status==='done'&&f.out===OUTS[0]?(f.prio||''):'',meetOk:!!($('cNext').value&&$('cMeet').checked),notes:$('cNotes').value.trim(),next:$('cNext').value,nextTime:$('cNext').value?$('cNextTime').value:'',nextNote:$('cNext').value?$('cNextNote').value.trim():'',photo:f.photo,conf:f.conf,endAt:(f.editing&&s.endAt)?s.endAt:Date.now(),savedAt:Date.now()});
   const c=clientById(s.cid);if(c){setFollow(c,p.rep,p.date,s);if(c.lat==null&&f.conf&&f.conf.lat!=null){c.lat=f.conf.lat;c.lng=f.conf.lng;s.lat=c.lat;s.lng=c.lng}putClient(c)}
@@ -900,6 +956,7 @@ function planOf(X){const T=iso(today()),pd=dOf(X.b>T?X.b:T);do{pd.setDate(pd.get
 const resTxt=s=>[s.status==='notdone'?'لم تتم'+(s.reason?' ('+s.reason+')':'')+'.':'',s.notes||''].filter(Boolean).join(' ');
 function statusChip(s){return s.status==='notdone'?'<span class="chip hot">لم تتم</span>':s.outcome?'<span class="chip '+outCls(s.outcome)+'">'+esc(s.outcome)+'</span>':'<span class="chip ok">تمت</span>'}
 let xAll=lsGet('fv-xall',false);
+function fixStack(root){root.querySelectorAll('table.stack').forEach(t=>{const ths=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'&&!td.dataset.l&&ths[i])td.dataset.l=ths[i]}))})}
 function renderReport(){repOptions($('xRep'),true);$('xPer').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===xPer));$('xAll').checked=xAll;
   $('xDateL').textContent=xPer==='day'?'اليوم':xPer==='week'?'أي يوم في الأسبوع':'أي يوم في الشهر';
   const X=xCtx(),k=counts(X.seen),multiDay=xPer!=='day',reps=[...new Set(X.seen.map(s=>s.rep))],showRep=X.rep==='*'&&reps.length>1,open_=X.b>=iso(today());
@@ -910,12 +967,12 @@ function renderReport(){repOptions($('xRep'),true);$('xPer').querySelectorAll('b
   h+=opps.length?`<table class="ot"><thead><tr><th>م</th><th>العميل</th><th>الخطوة التالية</th></tr></thead><tbody>${opps.map((s,i)=>`<tr><td class="m">${i+1}</td><td class="nm">${esc(s.name)}${showRep?'<small>'+esc(repName(s.rep))+'</small>':''}${s.prio==='عالية'?'<span class="tag">الأقرب والأهم</span>':''}</td><td>${s.meetOk&&s.next?esc(s.nextNote||'اجتماع')+' مؤكد:<b class="when">'+esc(whenTxt(s))+'</b>':esc(s.nextNote||s.notes||'—')+(s.next?'<small>'+esc(whenTxt(s))+'</small>':'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد فرص مفتوحة في هذه الفترة</div>';
   if(X.seen.length){const pl=planOf(X);h+=`<div class="callout"><b>${esc(pl.head)}</b>${pl.line?'<div>'+esc(pl.line)+'</div>':''}</div>`}
   {const tv=X.all.filter(s=>s.startAt).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:a.startAt-b.startAt));
-    if(tv.length){let tm=0;h+=`<h2 class="sec">ملخص الزيارات والمدة</h2><table class="stack rt"><thead><tr><th>م</th><th>العميل</th>${showRep?'<th>المندوب</th>':''}<th>التاريخ</th><th>من</th><th>إلى</th><th>المدة</th><th>OTP</th></tr></thead><tbody>${tv.map((s,i)=>{const m=durMin(s.startAt,s.endAt);if(m)tm+=m;return `<tr><td data-l="م">${i+1}</td><td class="nm" data-l="العميل">${esc(s.name)}</td>${showRep?'<td data-l="المندوب">'+esc(repName(s.rep))+'</td>':''}<td data-l="التاريخ">${esc(s.date)}</td><td data-l="من">${hhmm(s.startAt)}</td><td data-l="إلى">${s.endAt?hhmm(s.endAt):'—'}</td><td data-l="المدة">${m?durTxt(m):'—'}</td><td data-l="OTP">${s.otp&&s.otp.need?(s.otp.verified?'✓ تم':'لم يتم'):'—'}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="${showRep?5:4}"><b>إجمالي المدة</b></td><td colspan="3"><b>${durTxt(tm)||'—'} (${(tm/60).toFixed(2)} ساعة)</b></td></tr></tfoot></table>`}}
+    if(tv.length){let tm=0;h+=`<h2 class="sec">ملخص الزيارات والمدة</h2><table class="stack rt"><thead><tr><th>م</th><th>العميل</th>${showRep?'<th>المندوب</th>':''}<th>التاريخ</th><th>من</th><th>إلى</th><th>المدة</th><th>البعد عن العميل</th><th>OTP</th></tr></thead><tbody>${tv.map((s,i)=>{const m=durMin(s.startAt,s.endAt);if(m)tm+=m;return `<tr><td data-l="م">${i+1}</td><td class="nm" data-l="العميل">${esc(s.name)}</td>${showRep?'<td data-l="المندوب">'+esc(repName(s.rep))+'</td>':''}<td data-l="التاريخ">${esc(s.date)}</td><td data-l="من">${hhmm(s.startAt)}</td><td data-l="إلى">${s.endAt?hhmm(s.endAt):'—'}</td><td data-l="المدة">${m?durTxt(m):'—'}${s.status==='done'&&m!=null&&m<minMin()?' <span class="shortv">⚠ قصيرة</span>':''}</td><td data-l="البعد عن العميل">${s.conf&&s.conf.lat!=null&&s.lat!=null?distM([s.lat,s.lng],[s.conf.lat,s.conf.lng])+' م':'—'}</td><td data-l="OTP">${s.otp&&s.otp.need?(s.otp.verified?'✓ تم':'لم يتم'):'—'}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="${showRep?5:4}"><b>إجمالي المدة</b></td><td colspan="4"><b>${durTxt(tm)||'—'} (${(tm/60).toFixed(2)} ساعة)</b></td></tr></tfoot></table>`}}
   if(showRep)h+=`<h2 class="sec">حسب المندوب</h2><table class="stack rt"><thead><tr><th>المندوب</th><th>الزيارات</th><th>فرص مفتوحة</th><th>تحتاج تأهيل</th><th>مغلقة</th><th>اجتماع مؤكد</th></tr></thead><tbody>${reps.map(r=>{const c=counts(X.seen.filter(s=>s.rep===r));return`<tr><td class="nm" data-l="المندوب">${esc(repName(r))}</td><td data-l="الزيارات">${c.n}</td><td data-l="فرص مفتوحة">${c.open}</td><td data-l="تحتاج تأهيل">${c.qual}</td><td data-l="مغلقة">${c.closed}</td><td data-l="اجتماع مؤكد">${c.meet}</td></tr>`}).join('')}</tbody></table>`;
   if(xAll&&X.seen.length)h+=`<h2 class="sec">كل الزيارات</h2><table class="stack rt"><thead><tr><th>العميل</th>${multiDay?'<th>اليوم</th>':''}${showRep?'<th>المندوب</th>':''}<th>الحالة</th><th>النتيجة</th></tr></thead><tbody>${X.seen.map(s=>`<tr><td class="nm" data-l="العميل">${esc(s.name)}${s.kind==='adhoc'?' <span class="chip gray">غير مجدولة</span>':''}</td>${multiDay?`<td data-l="اليوم">${esc(shortD(s.date))}</td>`:''}${showRep?`<td data-l="المندوب">${esc(repName(s.rep))}</td>`:''}<td data-l="الحالة">${statusChip(s)}</td><td data-l="النتيجة">${esc(resTxt(s))}</td></tr>`).join('')}</tbody></table>`;
   h+=`<p class="foot">الأولوية حسب تقييم المندوب، وليست توقعًا. الأرقام تشمل الزيارات الـ${k.n} كلها.${X.missed.length?' و'+X.missed.length+' زيارة مخططة لم تُزر'+(open_?' بعد':'')+'.':''}</p></div>`;
   if(!X.all.length)h=`<div class="hd"><h1>${esc(X.title)}</h1><div class="subt">${esc(X.sub)}</div></div><div class="bd"><div class="empty">لا توجد زيارات في هذه الفترة</div></div>`;
-  $('xSheet').innerHTML=h;
+  $('xSheet').innerHTML=h;fixStack($('xSheet'));
   const to=[S.settings.to,...[...new Set(X.all.map(s=>s.rep))].map(r=>(S.settings.reps.find(x=>x.id===r)||{}).email)].filter(Boolean).join(',');
   $('sMail').href='mailto:'+encodeURIComponent(to).replace(/%2C/g,',')+'?subject='+encodeURIComponent(X.title+' — '+X.sub)+'&body='+encodeURIComponent(reportText(X).slice(0,1800));
   const srcs=sources(X),last=Math.max(0,...srcs.map(o=>o.sentCRM||0));
@@ -959,12 +1016,14 @@ $('sCSV').addEventListener('click',()=>{const X=xCtx();if(!X.all.length){msg('sM
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='زيارات-'+X.a+(X.a!==X.b?'_'+X.b:'')+'.csv';document.body.appendChild(a);a.click();a.remove()});
 
 /* ================= ADHOC (unscheduled visits) ================= */
-let aEdit=null,aF={status:'done',reason:'',out:'',prio:'',conf:null};
-const cliByName=n=>{n=norm(n);return n?S.clients.find(c=>norm(c.name)===n):null};
+let aEdit=null,aF={status:'done',reason:'',out:'',prio:'',conf:null,photo:null};
+const nkey=s=>norm(s).replace(/\s+/g,'');
+const cliByName=n=>{n=nkey(n);return n?S.clients.find(c=>nkey(c.name)===n):null};
 function syncA(){$('aStatus').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aF.status));$('aReasonBox').hidden=aF.status!=='notdone';$('aOutBox').hidden=aF.status!=='done';
   $('aReason').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aF.reason));$('aOut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aF.out));$('aPrioBox').hidden=!(aF.status==='done'&&aF.out===OUTS[0]);$('aPrio').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aF.prio));
   $('aLocInfo').textContent=aF.conf?(aF.conf.lat!=null?'تم تأكيد الموقع: '+aF.conf.lat.toFixed(5)+', '+aF.conf.lng.toFixed(5):'تم تأكيد الموقع'):''}
-function aReset(){const rep=$('aRep').value;aStartAt=null;setTimeout(updateATimer,0);aEdit=null;$('aForm').reset();$('aRep').value=rep;aF={status:'done',reason:'',out:'',prio:'',conf:null};$('aDate').value=iso(today());$('aTitle').textContent='تسجيل زيارة غير مجدولة';$('aSave').textContent='حفظ الزيارة';$('aMatch').textContent='';syncA()}
+function aReset(){const rep=$('aRep').value;aStartAt=null;setTimeout(updateATimer,0);aEdit=null;$('aForm').reset();$('aRep').value=rep;aF={status:'done',reason:'',out:'',prio:'',conf:null,photo:null};$('aDate').value=iso(today());$('aTitle').textContent='تسجيل زيارة غير مجدولة';$('aSave').textContent='حفظ الزيارة';$('aMatch').textContent='';syncA()}
+{const _sa=syncA;syncA=function(){_sa();syncAImg()}}
 $('aStatus').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aF.status=b.dataset.v;if(aF.status==='done')aF.reason='';else aF.out='';syncA()});
 $('aReason').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aF.reason=aF.reason===b.dataset.v?'':b.dataset.v;syncA()});
 $('aOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aF.out=aF.out===b.dataset.v?'':b.dataset.v;syncA()});
@@ -979,11 +1038,18 @@ $('aForm').addEventListener('submit',e=>{e.preventDefault();const name=$('aName'
   const next=$('aNext').value;if(next&&next<date){msg('aMsg','موعد المتابعة قبل تاريخ الزيارة — راجعه',1);return}
   const phone=$('aPhone').value.trim(),sector=$('aSector').value.trim(),loc=$('aLoc').value.trim(),lc=coords(loc);
   const old=aEdit&&S.visits.find(v=>v.id===aEdit)||{};let c=(old.cid&&clientById(old.cid)&&norm(clientById(old.cid).name)===norm(name))?clientById(old.cid):cliByName(name);const isNew=!c;
+  if(c){const dd=dayTaken(c.id,date,aEdit);if(dd){msg('aMsg',dd.kind==='plan'?'العميل ده في خطة '+dd.who+' النهارده — سجّل زيارته من «زيارات اليوم» بدل زيارة جديدة.':'زيارة العميل ده اتسجّلت النهارده بالفعل ('+dd.who+'). مينفعش تتكرر في نفس اليوم.',1);return}}
+  if(aF.status==='notdone'&&!aF.reason){msg('aMsg','اختر سبب عدم تمام الزيارة',1);return}
+  if(aF.status==='done'&&proofOn()){
+    if(!aStartAt&&!aEdit){msg('aMsg','اضغط «بدء الزيارة» وانت عند العميل الأول',1);return}
+    if(!(aF.conf&&aF.conf.how==='gps'&&aF.conf.lat!=null)){msg('aMsg','لازم تأكيد موقعك بالـGPS عند العميل (زر «بدء الزيارة» أو «موقعي الحالي»)',1);return}
+    if(c&&tooFar(c,aF.conf)){msg('aMsg','موقعك بعيد عن العميل أكتر من '+geoR()+' م — الزيارة لازم تتسجل وانت عنده',1);return}
+    if(!aF.photo){msg('aMsg','صورة إثبات الزيارة مطلوبة',1);return}}
   if(!c)c={id:uid(),name,phone,sector,loc,lat:lc?lc[0]:null,lng:lc?lc[1]:null,size:'',emp:null,created:Date.now(),src:'adhoc'};
   else{c={...c};if(!c.phone&&phone)c.phone=phone;if(!c.sector&&sector)c.sector=sector;if(!c.loc&&loc)c.loc=loc;if(c.lat==null&&lc){c.lat=lc[0];c.lng=lc[1]}}
   if(c.lat==null&&aF.conf&&aF.conf.lat!=null){c.lat=aF.conf.lat;c.lng=aF.conf.lng}
   const v={...old,id:aEdit||uid(),rep,date,cid:c.id,name:c.name,phone:phone||c.phone||'',sector:sector||c.sector||'',size:c.size||'',loc:loc||c.loc||'',lat:c.lat,lng:c.lng,status:aF.status,reason:aF.status==='notdone'?aF.reason:'',outcome:aF.status==='done'?aF.out:'',prio:aF.status==='done'&&aF.out===OUTS[0]?(aF.prio||''):'',meetOk:!!(next&&$('aMeet').checked),
-    notes:$('aNotes').value.trim(),next,nextTime:next?$('aNextTime').value:'',nextNote:next?$('aNextNote').value.trim():'',conf:aF.conf,startAt:aStartAt||old.startAt||null,endAt:(aEdit&&old.endAt)?old.endAt:Date.now(),savedAt:Date.now(),created:old.created||Date.now()};
+    notes:$('aNotes').value.trim(),next,nextTime:next?$('aNextTime').value:'',nextNote:next?$('aNextNote').value.trim():'',conf:aF.conf,photo:aF.photo||null,startAt:aStartAt||old.startAt||null,endAt:(aEdit&&old.endAt)?old.endAt:Date.now(),savedAt:Date.now(),created:old.created||Date.now()};
   setFollow(c,rep,date,v);putClient(c);putVisit(v);
   toast('تم حفظ زيارة '+name+(isNew?' وإضافته للعملاء':'')+(next?' — المتابعة '+fmt(next):''));aReset();msg('aMsg','');window.scrollTo({top:0,behavior:'smooth'})});
 function renderAdhoc(){repOptions($('aRep'));if(!$('aRep').value&&lsGet('fv-me',''))$('aRep').value=lsGet('fv-me','');
@@ -994,7 +1060,7 @@ function renderAdhoc(){repOptions($('aRep'));if(!$('aRep').value&&lsGet('fv-me',
 $('aRep').addEventListener('change',()=>{lsSet('fv-me',$('aRep').value);renderAdhoc()});
 $('aList').addEventListener('click',e=>{const ed=e.target.closest('[data-ae]'),dl=e.target.closest('[data-ad]');
   if(ed){const v=S.visits.find(x=>x.id===ed.dataset.ae);if(!v)return;aReset();aEdit=v.id;$('aRep').value=v.rep;$('aDate').value=v.date;$('aName').value=v.name;$('aPhone').value=v.phone||'';$('aSector').value=v.sector||'';$('aLoc').value=v.loc||'';$('aNotes').value=v.notes||'';$('aNext').value=v.next||'';$('aNextTime').value=v.nextTime||'';$('aNextNote').value=v.nextNote||'';
-    aStartAt=v.startAt||null;setTimeout(updateATimer,0);aF={status:v.status||'done',reason:v.reason||'',out:outN(v.outcome),prio:v.prio||'',conf:v.conf||null};$('aMeet').checked=!!v.meetOk;syncA();$('aTitle').textContent='تعديل زيارة '+v.name;$('aSave').textContent='حفظ التعديل';window.scrollTo({top:0,behavior:'smooth'})}
+    aStartAt=v.startAt||null;setTimeout(updateATimer,0);aF={status:v.status||'done',reason:v.reason||'',out:outN(v.outcome),prio:v.prio||'',conf:v.conf||null,photo:v.photo||null};$('aMeet').checked=!!v.meetOk;syncA();$('aTitle').textContent='تعديل زيارة '+v.name;$('aSave').textContent='حفظ التعديل';window.scrollTo({top:0,behavior:'smooth'})}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='تأكيد الحذف';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='حذف'}},4000);return}delVisit(dl.dataset.ad)}});
 function openAdhoc(c){show('adhoc');aReset();if(c){if(c.nextRep)$('aRep').value=c.nextRep;$('aName').value=c.name;$('aName').dispatchEvent(new Event('input'));$('aNotes').focus()}else $('aName').focus()}
 
@@ -1012,6 +1078,12 @@ function renderDash(){repOptions($('dRep'),true);const saved=lsGet('fv-dash','*'
     <div class="acts">${c.phone?`<a class="btn sm" href="tel:${esc(c.phone)}">اتصال</a>`:''}<button class="btn sm pri" data-dv="${c.id}">سجّل زيارة</button><button class="btn sm" data-dd="${c.id}">تمت المتابعة</button><select class="pp" data-dp="${c.id}" aria-label="تأجيل"><option value="">تأجيل…</option><option value="1">لبكرة</option><option value="2">بعد يومين</option><option value="7">بعد أسبوع</option></select></div></div>`};
   const grp=(cls,title,list,empty)=>`<div class="slip grp ${cls}"><h2>${title}${list.length?'<span class="badge">'+list.length+'</span>':''}</h2>${list.length?list.map(it).join(''):'<div class="hint">'+empty+'</div>'}</div>`;
   $('dAlerts').innerHTML=(late.length?grp('late','⚠ متابعات متأخرة',late,''):'')+grp('now','متابعات اليوم',tod,'لا توجد متابعات اليوم.')+grp('','الأيام السبعة القادمة',wk,'لا توجد متابعات خلال الأسبوع.')+(later.length?`<div class="slip grp"><details><summary>متابعات لاحقة (${later.length})</summary>${later.map(it).join('')}</details></div>`:'')}
+function renderTargets(){const T=iso(today()),m1=T.slice(0,8)+'01',d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pace=d.getDate()/dim,rep=dashRep();
+  const reps=S.settings.reps.filter(r=>(rep==='*'||r.id===rep)&&+r.target>0);
+  if(!reps.length){$('dTarget').innerHTML=ME.role==='rep'?'':'<div class="slip"><h2>التارجت الشهري</h2><div class="hint">حدّد تارجت شهري لكل مندوب (عدد الزيارات) من شاشة «المناديب» وهيظهر هنا التقدّم.</div></div>';return}
+  $('dTarget').innerHTML='<div class="slip"><h2>التارجت الشهري</h2>'+reps.map(r=>{const t=+r.target,n=visitsIn(m1,T,r.id).filter(s=>s.status==='done').length,pc=Math.min(100,Math.round(n/t*100)),exp=Math.round(t*pace),cls=n>=t?'ok':n<exp*.8?'low':'';
+    return `<div class="item" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(r.name)}</b> <small style="display:inline">${n} من ${t} زيارة · ${pc}%${n>=t?' · تحقّق ✓':' · المتبقي '+(t-n)+' · المفروض لحد النهارده '+exp}</small><div class="tgbar ${cls}"><i style="width:${pc}%"></i></div></div></div>`}).join('')+'</div>'}
+{const _rd=renderDash;renderDash=function(){_rd();renderTargets()}}
 $('dRep').addEventListener('change',()=>{lsSet('fv-dash',$('dRep').value);renderDash();renderBadge()});
 $('dAdhoc').addEventListener('click',()=>{const r=dashRep();openAdhoc(null);if(r!=='*')$('aRep').value=r});
 $('dRepGo').addEventListener('click',()=>{const r=dashRep();if(r!=='*'){$('rRep').value=r;lsSet('fv-me',r)}$('rDate').value=iso(today());curKey='';show('rep')});
@@ -1021,7 +1093,8 @@ $('dAlerts').addEventListener('click',e=>{const v=e.target.closest('[data-dv]'),
 $('dAlerts').addEventListener('change',e=>{const s=e.target.closest('[data-dp]');if(!s||!s.value)return;const c=clientById(s.dataset.dp);if(!c)return;const nx=iso(addD(+s.value));putClient({...c,next:nx});toast('تأجيل متابعة '+c.name+' إلى '+fmt(nx))});
 
 /* ================= SETTINGS ================= */
-function fillMsgs(){$('stCc').value=S.settings.cc||'966';$('stThk').value=S.settings.thkTpl||THK_DEF;$('stOtp').value=S.settings.otpTpl||OTP_DEF}
+function fillMsgs(){$('stProof').checked=S.settings.proof!==false;$('stGeo').value=S.settings.geo||200;$('stMin').value=S.settings.minMin!=null&&S.settings.minMin!==''?S.settings.minMin:5;$('stCc').value=S.settings.cc||'966';$('stThk').value=S.settings.thkTpl||THK_DEF;$('stOtp').value=S.settings.otpTpl||OTP_DEF}
+$('stProof').addEventListener('change',()=>{S.settings.proof=$('stProof').checked;putSettings()});[['stGeo','geo'],['stMin','minMin']].forEach(([i,k])=>$(i).addEventListener('change',()=>{S.settings[k]=Math.max(0,+$(i).value||0);putSettings()}));
 [['stCc','cc'],['stThk','thkTpl'],['stOtp','otpTpl']].forEach(([i,k])=>$(i).addEventListener('change',()=>{S.settings[k]=$(i).value.trim();putSettings()}));
 function renderSettings(){fillMsgs();$('repList').innerHTML=S.settings.reps.length?S.settings.reps.map(r=>`<div class="item"><span class="n">${esc(r.name.trim()[0]||'؟')}</span><div><b>${esc(r.name)}</b><small dir="ltr" style="text-align:right">${esc(r.email||'')}</small></div><div class="acts"><button class="btn sm warn" data-rd="${esc(r.id)}">حذف</button></div></div>`).join(''):'<div class="empty">لا يوجد مناديب بعد</div>';
   if(document.activeElement&&!['sTo','sHook','sOffice','sTitle'].includes(document.activeElement.id)){$('sTitle').value=S.settings.title||'';$('sTo').value=S.settings.to||'';$('sHook').value=S.settings.hook||'';$('sOffice').value=S.settings.office||''}
@@ -1134,10 +1207,12 @@ function makeApiDb(){
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
       set:b=>api('PUT',c+'/'+encodeURIComponent(id),b),
       delete:()=>api('DELETE',c+'/'+encodeURIComponent(id))}}}}
-function applyRole(){$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
+const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',clients:'العملاء',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={dash:'المتابعة',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
+function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const t=b.dataset.tab,s=b.querySelector('.lb');if(m[t]&&s)s.textContent=m[t];if(order&&order[t]!=null)b.style.order=order[t]})}
+function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,adhoc:3,clients:4,report:5}:null);if(ME.role!=='rep')$('cMerge').hidden=false;$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-me2');location.reload()};
-  if(ME.role==='rep'){['live','users','teams','settings'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
+  if(ME.role==='rep'){['live','users','teams','settings','plan'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
 
 /* ================= خريطة المناديب + التتبع ================= */
@@ -1221,9 +1296,9 @@ function startTracking(){if(window.FVNative)return;if(S.settings.track===false||
     api('POST','track',{lat:c.latitude,lng:c.longitude,acc:c.accuracy,speed:sp!=null?Math.round(sp*10)/10:null}).then(()=>{$('trkInd').hidden=false}).catch(()=>{})},()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 let USERS=[];async function loadUsers(){try{USERS=await api('GET','users');renderUsers()}catch{}}
 function renderUsers(){const m={};USERS.forEach(u=>m[u.repId]=u);const T=S.settings.teams||[];
-  $('uList').innerHTML=S.settings.reps.length?S.settings.reps.map(r=>{const u=m[r.id];return `<div class="item"><span class="n">${esc(r.name.trim()[0]||'؟')}</span><div><b>${esc(r.name)}</b><small dir="auto">${u?'يوزر: '+esc(u.username)+(u.active?'':' (موقوف)'):'بدون حساب'}</small></div><div class="acts"><select data-team="${esc(r.id)}"><option value="">بدون فريق</option>${T.map(x=>`<option value="${esc(x.id)}"${r.team===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn sm" data-acc="${esc(r.id)}">${u?'تعديل الحساب':'إنشاء حساب'}</button>${u?`<button class="btn sm warn" data-tog="${esc(r.id)}">${u.active?'إيقاف':'تفعيل'}</button>`:''}</div></div>`}).join(''):'<div class="empty">أضف مندوب أولاً</div>'}
+  $('uList').innerHTML=S.settings.reps.length?S.settings.reps.map(r=>{const u=m[r.id];return `<div class="item"><span class="n">${esc(r.name.trim()[0]||'؟')}</span><div><b>${esc(r.name)}</b><small dir="auto">${u?'يوزر: '+esc(u.username)+(u.active?'':' (موقوف)'):'بدون حساب'}</small></div><div class="acts"><input type="number" min="0" data-tg="${esc(r.id)}" value="${r.target||''}" placeholder="تارجت/شهر" aria-label="التارجت الشهري (عدد الزيارات)" style="width:108px;min-height:38px"><select data-team="${esc(r.id)}"><option value="">بدون فريق</option>${T.map(x=>`<option value="${esc(x.id)}"${r.team===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn sm" data-acc="${esc(r.id)}">${u?'تعديل الحساب':'إنشاء حساب'}</button>${u?`<button class="btn sm warn" data-tog="${esc(r.id)}">${u.active?'إيقاف':'تفعيل'}</button>`:''}</div></div>`}).join(''):'<div class="empty">أضف مندوب أولاً</div>'}
 $('uAdd').addEventListener('click',()=>{const n=$('uName').value.trim();if(!n)return;S.settings.reps.push({id:uid(),name:n,email:''});$('uName').value='';putSettings()});
-$('uList').addEventListener('change',e=>{const s=e.target.closest('[data-team]');if(!s)return;const r=S.settings.reps.find(x=>x.id===s.dataset.team);r.team=s.value;putSettings()});
+$('uList').addEventListener('change',e=>{const tg=e.target.closest('[data-tg]');if(tg){const r=S.settings.reps.find(x=>x.id===tg.dataset.tg);r.target=Math.max(0,+tg.value||0);putSettings();return}const s=e.target.closest('[data-team]');if(!s)return;const r=S.settings.reps.find(x=>x.id===s.dataset.team);r.team=s.value;putSettings()});
 $('uList').addEventListener('click',async e=>{const a=e.target.closest('[data-acc]'),g=e.target.closest('[data-tog]');
   try{if(a){const u=USERS.find(x=>x.repId===a.dataset.acc),un=prompt('اليوزر (٣ حروف على الأقل، إنجليزي)',u?u.username:'');if(!un)return;const pw=prompt(u?'كلمة سر جديدة (سيبها فاضية لو مش عايز تغيّرها)':'كلمة السر (٦ حروف على الأقل)','');if(!u&&!pw)return;const em=prompt('بريد استعادة كلمة السر (اختياري)',u&&u.email||'');
       await api('PUT','users/'+a.dataset.acc,{username:un,password:pw||undefined,email:em||undefined,active:u?u.active:true});toast('تم الحفظ');loadUsers()}
