@@ -60,13 +60,14 @@ app.MapPost("/api/login", async (JsonElement b) =>
     var u = (Str(b, "u", 100) ?? "").Trim().ToLowerInvariant(); var pw = Str(b, "p", 200) ?? "";
     if (fails.TryGetValue(u, out var f) && f.n >= 8 && DateTime.UtcNow - f.t < TimeSpan.FromMinutes(10)) return Results.StatusCode(429);
     await using var c = new SqlConnection(cs); await c.OpenAsync();
-    await using var cmd = new SqlCommand("SELECT Id,Hash,Role,RepId FROM dbo.Users WHERE Username=@u AND Active=1", c);
+    var days = b.ValueKind == JsonValueKind.Object && b.TryGetProperty("remember", out var rm) && rm.ValueKind == JsonValueKind.False ? 1 : 90;
+    await using var cmd = new SqlCommand("SELECT Id,Hash,Role,RepId,Ver FROM dbo.Users WHERE Username=@u AND Active=1", c);
     cmd.Parameters.AddWithValue("@u", u);
     await using var r = await cmd.ExecuteReaderAsync();
     if (await r.ReadAsync() && CheckPw(pw, r.GetString(1)))
     {
         fails.TryRemove(u, out _);
-        var pl = r.GetString(0) + "|" + DateTimeOffset.UtcNow.AddDays(30).ToUnixTimeSeconds();
+        var pl = r.GetString(0) + "|" + DateTimeOffset.UtcNow.AddDays(days).ToUnixTimeSeconds() + "|" + r.GetInt32(4);
         return Results.Json(new { token = B64(pl) + "." + Sign(pl), role = r.GetString(2), repId = r.IsDBNull(3) ? "" : r.GetString(3) });
     }
     fails.AddOrUpdate(u, (1, DateTime.UtcNow), (_, o) => (o.n + 1, DateTime.UtcNow));
@@ -77,7 +78,7 @@ app.MapPost("/api/login", async (JsonElement b) =>
 app.Use(async (ctx, next) =>
 {
     var path = ctx.Request.Path;
-    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login") { await next(); return; }
+    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login" || path == "/api/forgot" || path == "/api/reset") { await next(); return; }
     try
     {
         var h = ctx.Request.Headers.Authorization.ToString();
@@ -85,14 +86,14 @@ app.Use(async (ctx, next) =>
         if (parts.Length == 2)
         {
             var pl = Un64(parts[0]); var f = pl.Split('|');
-            if (f.Length == 2 && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign(pl)), Encoding.UTF8.GetBytes(parts[1]))
+            if (f.Length == 3 && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign(pl)), Encoding.UTF8.GetBytes(parts[1]))
                 && long.Parse(f[1]) > DateTimeOffset.UtcNow.ToUnixTimeSeconds())
             {
                 await using var c = new SqlConnection(cs); await c.OpenAsync();
-                await using var cmd = new SqlCommand("SELECT Role,RepId FROM dbo.Users WHERE Id=@i AND Active=1", c);
+                await using var cmd = new SqlCommand("SELECT Role,RepId,Ver FROM dbo.Users WHERE Id=@i AND Active=1", c);
                 cmd.Parameters.AddWithValue("@i", f[0]);
                 await using var r = await cmd.ExecuteReaderAsync();
-                if (await r.ReadAsync()) { ctx.Items["uid"] = f[0]; ctx.Items["role"] = r.GetString(0); ctx.Items["rep"] = r.IsDBNull(1) ? "" : r.GetString(1); await next(); return; }
+                if (await r.ReadAsync() && r.GetInt32(2).ToString() == f[2]) { ctx.Items["uid"] = f[0]; ctx.Items["role"] = r.GetString(0); ctx.Items["rep"] = r.IsDBNull(1) ? "" : r.GetString(1); await next(); return; }
             }
         }
     }
@@ -109,10 +110,10 @@ app.MapGet("/api/users", async (HttpContext ctx) =>
 {
     if (IsRep(ctx)) return Results.StatusCode(403);
     await using var c = new SqlConnection(cs); await c.OpenAsync();
-    await using var cmd = new SqlCommand("SELECT RepId,Username,Active FROM dbo.Users WHERE Role='rep'", c);
+    await using var cmd = new SqlCommand("SELECT RepId,Username,Active,Email FROM dbo.Users WHERE Role='rep'", c);
     await using var r = await cmd.ExecuteReaderAsync();
     var l = new List<object>();
-    while (await r.ReadAsync()) l.Add(new { repId = r.GetString(0), username = r.GetString(1), active = r.GetBoolean(2) });
+    while (await r.ReadAsync()) l.Add(new { repId = r.GetString(0), username = r.GetString(1), active = r.GetBoolean(2), email = r.IsDBNull(3) ? "" : r.GetString(3) });
     return Results.Json(l);
 });
 
@@ -125,10 +126,12 @@ app.MapPut("/api/users/{repId}", async (HttpContext ctx, string repId, JsonEleme
     try
     {
         await using var c = new SqlConnection(cs); await c.OpenAsync();
-        await using var cmd = new SqlCommand(@"UPDATE dbo.Users SET Username=@u, Active=@a, Hash=ISNULL(@h,Hash) WHERE Id=@i AND Role='rep';
-            IF @@ROWCOUNT=0 AND @h IS NOT NULL INSERT dbo.Users(Id,Username,Hash,Role,RepId,Active) VALUES(@i,@u,@h,'rep',@i,@a);", c);
+        await using var cmd = new SqlCommand(@"UPDATE dbo.Users SET Username=@u, Active=@a, Hash=ISNULL(@h,Hash), Email=ISNULL(@m,Email) WHERE Id=@i AND Role='rep';
+            IF @@ROWCOUNT=0 AND @h IS NOT NULL INSERT dbo.Users(Id,Username,Hash,Role,RepId,Active,Email) VALUES(@i,@u,@h,'rep',@i,@a,@m);", c);
         cmd.Parameters.AddWithValue("@u", u); cmd.Parameters.AddWithValue("@a", act); cmd.Parameters.AddWithValue("@i", repId);
         cmd.Parameters.AddWithValue("@h", string.IsNullOrEmpty(pw) ? DBNull.Value : HashPw(pw));
+        var em = (Str(b, "email", 200) ?? "").Trim().ToLowerInvariant();
+        cmd.Parameters.AddWithValue("@m", em.Contains('@') ? em : DBNull.Value);
         await cmd.ExecuteNonQueryAsync();
     }
     catch (SqlException ex) when (ex.Number is 2601 or 2627) { return Results.Conflict(); }
@@ -146,6 +149,75 @@ app.MapPost("/api/password", async (HttpContext ctx, JsonElement b) =>
     if (h == null || !CheckPw(old, h)) return Results.Unauthorized();
     await using var u = new SqlCommand("UPDATE dbo.Users SET Hash=@h, Changed=1 WHERE Id=@i", c);
     u.Parameters.AddWithValue("@h", HashPw(nw)); u.Parameters.AddWithValue("@i", (string?)ctx.Items["uid"] ?? "");
+    await u.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
+// ===== نسيت كلمة السر: رابط على الإيميل (توكن عشوائي بيتخزن هاش بس، ساعة واحدة، مرة واحدة) =====
+var ipHits = new System.Collections.Concurrent.ConcurrentDictionary<string, (int n, DateTime t)>();
+bool Limited(HttpContext ctx, string k)
+{
+    var key = k + (ctx.Connection.RemoteIpAddress?.ToString() ?? "?"); var now = DateTime.UtcNow;
+    var v = ipHits.AddOrUpdate(key, (1, now), (_, o) => now - o.t > TimeSpan.FromMinutes(10) ? (1, now) : (o.n + 1, o.t));
+    return v.n > 6;
+}
+static string Sha256Hex(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
+
+app.MapPost("/api/forgot", async (HttpContext ctx, JsonElement b) =>
+{
+    if (Limited(ctx, "f")) return Results.StatusCode(429);
+    var cf = builder.Configuration;
+    if (string.IsNullOrWhiteSpace(cf["Smtp:Host"])) return Results.Json(new { error = "notenabled" }, statusCode: 501);
+    var email = (Str(b, "email", 200) ?? "").Trim().ToLowerInvariant();
+    if (email.Contains('@'))
+    {
+        try
+        {
+            await using var c = new SqlConnection(cs); await c.OpenAsync();
+            await using var q = new SqlCommand("SELECT TOP 1 Id FROM dbo.Users WHERE Email=@e AND Active=1", c);
+            q.Parameters.AddWithValue("@e", email);
+            var uid = (string?)await q.ExecuteScalarAsync();
+            if (uid != null)
+            {
+                var tok = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+                await using var ins = new SqlCommand("INSERT dbo.PwReset(TokenHash,UserId,Expires) VALUES(@h,@u,DATEADD(hour,1,SYSUTCDATETIME()))", c);
+                ins.Parameters.AddWithValue("@h", Sha256Hex(tok)); ins.Parameters.AddWithValue("@u", uid);
+                await ins.ExecuteNonQueryAsync();
+                var baseUrl = cf["Smtp:BaseUrl"] ?? (ctx.Request.Scheme + "://" + ctx.Request.Host);
+                var body = "طلبت استعادة كلمة السر في الزيارات الميدانية.\nاضغط الرابط لتعيين كلمة سر جديدة (صالح لمدة ساعة ويُستخدم مرة واحدة):\n" + baseUrl.TrimEnd('/') + "/?reset=" + tok + "\n\nلو ما طلبتش ده تجاهل الرسالة.";
+                using var m = new System.Net.Mail.MailMessage(cf["Smtp:From"] ?? cf["Smtp:User"] ?? "", email, "استعادة كلمة السر", body) { BodyEncoding = Encoding.UTF8, SubjectEncoding = Encoding.UTF8 };
+                using var sm = new System.Net.Mail.SmtpClient(cf["Smtp:Host"], int.TryParse(cf["Smtp:Port"], out var port) ? port : 587) { EnableSsl = true, Credentials = new System.Net.NetworkCredential(cf["Smtp:User"], cf["Smtp:Password"]) };
+                await sm.SendMailAsync(m);
+            }
+        }
+        catch (Exception ex) { app.Logger.LogError(ex, "forgot-password failed"); }
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.MapPost("/api/reset", async (HttpContext ctx, JsonElement b) =>
+{
+    if (Limited(ctx, "r")) return Results.StatusCode(429);
+    var tok = Str(b, "token", 200) ?? ""; var pw = Str(b, "password", 200) ?? "";
+    if (pw.Length < 6) return Results.BadRequest(new { error = "short" });
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand("UPDATE dbo.PwReset SET Used=1 OUTPUT inserted.UserId WHERE TokenHash=@h AND Used=0 AND Expires>SYSUTCDATETIME()", c);
+    q.Parameters.AddWithValue("@h", Sha256Hex(tok));
+    var uid = (string?)await q.ExecuteScalarAsync();
+    if (uid == null) return Results.BadRequest(new { error = "invalid" });
+    await using var u = new SqlCommand("UPDATE dbo.Users SET Hash=@p, Changed=1, Ver=Ver+1 WHERE Id=@i", c);
+    u.Parameters.AddWithValue("@p", HashPw(pw)); u.Parameters.AddWithValue("@i", uid);
+    await u.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
+app.MapPost("/api/email", async (HttpContext ctx, JsonElement b) =>
+{
+    var em = (Str(b, "email", 200) ?? "").Trim().ToLowerInvariant();
+    if (!em.Contains('@')) return Results.BadRequest();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var u = new SqlCommand("UPDATE dbo.Users SET Email=@e WHERE Id=@i", c);
+    u.Parameters.AddWithValue("@e", em); u.Parameters.AddWithValue("@i", (string?)ctx.Items["uid"] ?? "");
     await u.ExecuteNonQueryAsync();
     return Results.NoContent();
 });

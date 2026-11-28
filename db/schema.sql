@@ -50,3 +50,8 @@ CREATE TABLE dbo.Tracks(
 IF COL_LENGTH('dbo.Tracks','Speed') IS NULL ALTER TABLE dbo.Tracks ADD Speed float NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Tracks_T_Rep')
   CREATE INDEX IX_Tracks_T_Rep ON dbo.Tracks(T, Rep);
+
+IF COL_LENGTH('dbo.Users','Email') IS NULL ALTER TABLE dbo.Users ADD Email nvarchar(200) NULL;
+IF COL_LENGTH('dbo.Users','Ver') IS NULL ALTER TABLE dbo.Users ADD Ver int NOT NULL DEFAULT 0;
+IF OBJECT_ID(N'dbo.PwReset') IS NULL
+CREATE TABLE dbo.PwReset(TokenHash char(64) NOT NULL PRIMARY KEY, UserId nvarchar(100) NOT NULL, Expires datetime2 NOT NULL, Used bit NOT NULL DEFAULT 0);

@@ -267,11 +267,37 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 .live{background:var(--navy);border:1px solid #c8a96a55}.live .btn{background:var(--brass);color:#0b1220}
 .toast{background:#0b1220;color:#f6efe0;border:1px solid #c8a96a66}
 ::selection{background:#c8a96a66}
+
+/* ===== روبوت + دخول ===== */
+.bot{width:100%;height:100%;display:block;overflow:visible}
+.bot .hd{fill:#dfe6f2;stroke:#c8a96a;stroke-width:2}.bot .ear{fill:#c8a96a}.bot .face{fill:#0b1220}.bot .sc{fill:#f4f8ff}
+.bot .pp{fill:#0b1220;transform:translate(var(--px,0px),var(--py,0px));transition:transform .12s ease-out}
+.bot .ant{fill:#19b37a}.bot .stem{stroke:#8ea3c3}.bot .mo{fill:none;stroke:#19b37a;stroke-width:3;stroke-linecap:round}
+.bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.bot:not(.bad) .mo.no{display:none}.bot.bad .mo.ok{display:none}
+.bot.bad{filter:drop-shadow(0 0 7px #ff3b30) drop-shadow(0 0 18px #ff3b3099);animation:bshake .45s}
+.bot.bad .hd{stroke:#ff3b30}.bot.bad .ant{fill:#ff3b30}.bot.bad .face{fill:#3a0a0e}.bot.bad .pp{fill:#ff3b30}.bot.bad .mo{stroke:#ff3b30}
+@keyframes bshake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.bot.bad{animation:none}.bot .eye{animation:none}.bot .pp{transition:none}}
+.top .brand{display:flex;align-items:center;gap:14px}
+.botbox{width:58px;height:58px;flex:none}
+@media(max-width:979px){.botbox{width:44px;height:44px}}
+#login .botlg{width:116px;height:116px;margin:0 auto 6px}
+#login .slip{margin:0}
+.pw{position:relative}.pw input{padding-inline:12px 50px}
+.pw .eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:10px}
+.pw .eye:hover{color:var(--ink)}.pw .eye svg{width:22px;height:22px}
+.lnk{background:none;border:0;color:var(--acc);font:500 14px "Readex Pro",sans-serif;cursor:pointer;padding:6px 0;text-decoration:underline}
+.rem{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14.5px}
+.lm{min-height:22px;font-size:14px;margin:8px 0 0;color:var(--mute)}.lm.err{color:#e5443a}.lm.ok{color:var(--mint)}
+.mdl{position:fixed;inset:0;z-index:98;background:#050b18bb;display:grid;place-items:center;padding:16px}
+.mdl .slip{width:min(400px,100%);margin:0}
 </style>
 </head>
 <body class="nomic">
 <header class="top">
-  <div class="brand"><h1>الزيارات الميدانية</h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div>
+  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية</h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
   <div class="tacts" id="tacts"></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
@@ -286,6 +312,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   <button data-tab="teams">الفرق</button>
   <button data-tab="settings">الإعدادات</button>
   <button id="trkInd" hidden disabled>📍 التتبع شغال</button>
+  <button id="chem" hidden>بريد الاستعادة</button>
   <button id="chpw" hidden>كلمة السر</button>
   <button id="logout" hidden>خروج</button>
 </nav>
@@ -295,7 +322,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
   b.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[t]||'')+'</svg>')});
  nav.insertAdjacentHTML('afterbegin','<div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg></div>');
- const ta=document.getElementById('tacts');['trkInd','chpw','logout'].forEach(id=>{const e=document.getElementById(id);if(e)ta.appendChild(e)})})();
+ const ta=document.getElementById('tacts');['trkInd','chem','chpw','logout'].forEach(id=>{const e=document.getElementById(id);if(e)ta.appendChild(e)})})();
 </script>
 
 <main>
@@ -547,8 +574,21 @@ const addD=n=>{const d=today();d.setDate(d.getDate()+n);return d};
 const fmt=s=>{if(!s)return'';const d=new Date(s+'T00:00');return isNaN(d)?s:d.toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const msg=(id,t,e)=>{const m=$(id);m.textContent=t||'';m.className='msg'+(e?' err':'')};
-let tT;const toast=(t,e)=>{const x=$('toast');x.textContent=t;x.className='toast show'+(e?' err':'');clearTimeout(tT);tT=setTimeout(()=>x.className='toast',3200)};
+const msg=(id,t,e)=>{const m=$(id);m.textContent=t||'';m.className='msg'+(e?' err':'');if(e&&t)BOT.err()};
+let tT;const toast=(t,e)=>{const x=$('toast');x.textContent=t;x.className='toast show'+(e?' err':'');clearTimeout(tT);tT=setTimeout(()=>x.className='toast',3200);if(e)BOT.err()};
+const AK='fv-tok';
+const BOT={svg:'<svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg>',list:()=>document.querySelectorAll('.bot'),
+ err(){clearTimeout(BOT.t);BOT.list().forEach(b=>{b.classList.remove('bad');void b.getBoundingClientRect();b.classList.add('bad')});BOT.t=setTimeout(()=>BOT.list().forEach(b=>b.classList.remove('bad')),2400)},
+ look(x,y){BOT.list().forEach(b=>{const r=b.getBoundingClientRect();if(!r.width)return;const dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/180)*4.2;b.style.setProperty('--px',(dx/d*k).toFixed(2)+'px');b.style.setProperty('--py',(dy/d*k).toFixed(2)+'px')})}};
+document.addEventListener('pointermove',e=>BOT.look(e.clientX,e.clientY),{passive:true});
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input,textarea,select')){const r=t.getBoundingClientRect();BOT.look(r.left+r.width/2,r.top+r.height/2)}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.getBoundingClientRect){const r=t.getBoundingClientRect(),v=(t.value||'').length;BOT.look(r.left+Math.min(r.width,20+v*9),r.top+r.height/2)}});
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.600 5.100A10 10 0 0112 5c6.400 0 10 7 10 7a17 17 0 01-3.200 4.100M6.600 6.600C3.700 8.500 2 12 2 12s3.600 7 10 7c1.800 0 3.400-.5 4.800-1.200"/><path d="M9.900 9.900a3 3 0 004.200 4.200"/></svg>';
+const pwf=(id,label,ac)=>'<div class="f"><label for="'+id+'">'+label+'</label><div class="pw"><input id="'+id+'" type="password" dir="ltr" autocomplete="'+ac+'"><button type="button" class="eye" data-eye="'+id+'" aria-label="إظهار كلمة السر">'+EYE_ON+'</button></div></div>';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=document.getElementById(b.dataset.eye),s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?EYE_OFF:EYE_ON;b.setAttribute('aria-label',s?'إخفاء كلمة السر':'إظهار كلمة السر')});
+const tokGet=()=>{try{const s=sessionStorage.getItem(AK);if(s)return JSON.parse(s)}catch{}return lsGet(AK,'')};
+const tokSet=(t,rem)=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK);(rem?localStorage:sessionStorage).setItem(AK,JSON.stringify(t))}catch{}};
+const tokClear=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch{}};
 const norm=s=>String(s||'').replace(/[ً-ْـ]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
 const digits=s=>norm(s).replace(/[^\d+]/g,'');
 const inClaude=!!(window.claude&&window.claude.use);
@@ -1033,19 +1073,50 @@ function bootAlert(){const t=iso(today()),fl=follows(lsGet('fv-dash','*')),late=
 function enableSR(){if(SR&&!inClaude){vKind='sr';document.body.classList.remove('nomic')}}
 /* ================= SQL Server backend (ASP.NET Core API) =================
    نفس واجهة db بتاعة Claude، بس بتكلّم /api بدل ما تكلّم Claude. */
-const AK='fv-tok';
-function showLogin(){if($('login'))return;const pe=lsGet('fv-err','');localStorage.removeItem('fv-err');const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px';
-  d.innerHTML='<div class="slip" style="width:min(380px,100%)"><h2>تسجيل الدخول</h2><div class="f"><label>اسم المستخدم</label><input id="lU" dir="ltr" autocomplete="username"></div><div class="f"><label>كلمة السر</label><div class="row"><input id="lP" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="btn" id="lEye" aria-label="إظهار كلمة السر" style="min-width:52px;font-size:20px">👁</button></div></div><button class="btn pri full" id="lGo">دخول</button><div class="hint" id="lMsg"></div></div>';document.body.appendChild(d);
-  const go=async()=>{const b=$('lGo');b.disabled=true;$('lMsg').textContent='جاري الدخول…';
-    try{if($('lP').value==='admin'||$('lP').value==='Demo@1234')lsSet('fv-warn',1);
-      const r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:$('lU').value,p:$('lP').value})});
-      if(!r.ok){$('lMsg').textContent=r.status===401?'بيانات الدخول غلط':r.status===429?'محاولات كتير، جرّب بعد شوية':'خطأ من السيرفر ('+r.status+') '+(await r.text()).slice(0,200);b.disabled=false;return}
-      const j=await r.json();lsSet(AK,j.token);lsSet('fv-me2',{role:j.role,repId:j.repId});if(j.repId)lsSet('fv-me',j.repId);$('lMsg').textContent='تم، جاري التحميل…';location.reload()}
-    catch(e){$('lMsg').textContent='تعذّر الاتصال بالسيرفر: '+(e&&e.message||'');b.disabled=false}};
-  $('lEye').onclick=()=>{const s=$('lP').type==='password';$('lP').type=s?'text':'password';$('lEye').textContent=s?'🙈':'👁'};if(pe)$('lMsg').textContent='السيرفر رفض الجلسة بعد الدخول ('+pe+')';$('lGo').onclick=go;$('lP').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+
+function showLogin(view){if($('login'))return;const pe=lsGet('fv-err','');localStorage.removeItem('fv-err');const RT=new URLSearchParams(location.search).get('reset');view=view||(RT?'reset':'login');
+  const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto';document.body.appendChild(d);
+  const say=(t,k)=>{const m=$('lMsg');m.textContent=t||'';m.className='lm'+(k?' '+k:'');if(k==='err')BOT.err()};
+  const frame=(inner)=>{d.innerHTML='<div style="width:min(390px,100%)"><div class="botlg">'+BOT.svg+'</div><div class="slip">'+inner+'<div class="lm" id="lMsg" role="status"></div></div></div>'};
+  const login=(note)=>{frame('<h2>تسجيل الدخول</h2><div class="f"><label for="lU">اسم المستخدم</label><input id="lU" dir="ltr" autocomplete="username" autocapitalize="none"></div>'+pwf('lP','كلمة السر','current-password')+'<div class="wrapr" style="justify-content:space-between;margin-bottom:12px"><label class="rem"><input type="checkbox" id="lRem" class="chk" checked> تذكرني</label><button type="button" class="lnk" id="lForgot">نسيت كلمة المرور؟</button></div><button class="btn pri full" id="lGo">دخول</button>');
+    if(note)say(note,'ok');else if(pe)say('السيرفر رفض الجلسة بعد الدخول ('+pe+')','err');
+    const go=async()=>{const u=$('lU').value.trim(),pw=$('lP').value;if(!u||!pw){say(!u?'اكتب اسم المستخدم':'اكتب كلمة السر','err');return}
+      const b=$('lGo');b.disabled=true;say('جاري الدخول…');
+      try{if(pw==='admin'||pw==='Demo@1234')lsSet('fv-warn',1);
+        const rem=$('lRem').checked,r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p:pw,remember:rem})});
+        if(!r.ok){say(r.status===401?'اليوزر أو كلمة السر غلط':r.status===429?'محاولات كتير، جرّب بعد شوية':'خطأ من السيرفر ('+r.status+') '+(await r.text()).slice(0,200),'err');b.disabled=false;return}
+        const j=await r.json();tokSet(j.token,rem);lsSet('fv-me2',{role:j.role,repId:j.repId});if(j.repId)lsSet('fv-me',j.repId);say('تم، جاري التحميل…','ok');location.reload()}
+      catch(e){say('تعذّر الاتصال بالسيرفر: '+(e&&e.message||''),'err');b.disabled=false}};
+    $('lGo').onclick=go;$('lU').addEventListener('keydown',e=>{if(e.key==='Enter')$('lP').focus()});$('lP').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('lForgot').onclick=forgot;$('lU').focus()};
+  const forgot=()=>{frame('<h2>نسيت كلمة المرور</h2><div class="f"><label for="lE">البريد المسجّل في حسابك</label><input id="lE" type="email" dir="ltr" autocomplete="email"></div><button class="btn pri full" id="lSend">إرسال رابط الاستعادة</button><div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="lBack">رجوع لتسجيل الدخول</button></div>');
+    $('lBack').onclick=()=>login();$('lE').focus();
+    const send=async()=>{const em=$('lE').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){say('اكتب بريد صحيح','err');return}
+      const b=$('lSend');b.disabled=true;say('جاري الإرسال…');
+      try{const r=await fetch('api/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+        if(r.status===501)say('استعادة كلمة المرور مش مفعّلة لسه (محتاجة إعداد البريد في السيرفر). كلّم المسؤول.','err');
+        else if(r.status===429)say('محاولات كتير، جرّب بعد شوية','err');
+        else if(!r.ok)say('خطأ من السيرفر ('+r.status+')','err');
+        else say('لو البريد ده مسجّل هيوصلك رابط الاستعادة خلال دقايق (صالح ساعة).','ok')}
+      catch{say('تعذّر الاتصال بالسيرفر','err')}b.disabled=false};
+    $('lSend').onclick=send;$('lE').addEventListener('keydown',e=>{if(e.key==='Enter')send()})};
+  const reset=()=>{frame('<h2>كلمة سر جديدة</h2>'+pwf('lN','كلمة السر الجديدة (٦ حروف على الأقل)','new-password')+pwf('lC','تأكيد كلمة السر','new-password')+'<button class="btn pri full" id="lSet">حفظ كلمة السر</button>');$('lN').focus();
+    const set=async()=>{const n=$('lN').value,c=$('lC').value;if(n.length<6){say('كلمة السر لازم تكون ٦ حروف على الأقل','err');return}if(n!==c){say('كلمتا السر مش متطابقتين','err');return}
+      const b=$('lSet');b.disabled=true;say('جاري الحفظ…');
+      try{const r=await fetch('api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:RT,password:n})});
+        if(r.status===400){say('الرابط منتهي أو اتستخدم قبل كده. اطلب رابط جديد.','err');b.disabled=false;return}
+        if(!r.ok){say('خطأ من السيرفر ('+r.status+')','err');b.disabled=false;return}
+        history.replaceState(null,'',location.pathname+location.hash);tokClear();login('تم تغيير كلمة السر. سجّل الدخول بالجديدة.')}
+      catch{say('تعذّر الاتصال بالسيرفر','err');b.disabled=false}};
+    $('lSet').onclick=set;$('lC').addEventListener('keydown',e=>{if(e.key==='Enter')set()})};
+  view==='reset'?reset():login()}
+function pwModal(){return new Promise(res=>{const d=document.createElement('div');d.className='mdl';
+  d.innerHTML='<div class="slip"><h2>تغيير كلمة السر</h2>'+pwf('mO','كلمة السر الحالية','current-password')+pwf('mN','كلمة السر الجديدة (٦ حروف على الأقل)','new-password')+pwf('mC','تأكيد كلمة السر الجديدة','new-password')+'<div class="lm" id="mE" role="status"></div><div class="wrapr"><button class="btn pri" id="mOk">حفظ</button><button class="btn" id="mNo">إلغاء</button></div></div>';document.body.appendChild(d);
+  const done=v=>{d.remove();res(v)},err=t=>{$('mE').textContent=t;$('mE').className='lm err';BOT.err()};$('mO').focus();
+  $('mNo').onclick=()=>done(null);d.addEventListener('keydown',e=>{if(e.key==='Escape')done(null)});
+  $('mOk').onclick=()=>{const o=$('mO').value,n=$('mN').value,c=$('mC').value;if(!o)return err('اكتب كلمة السر الحالية');if(n.length<6)return err('الجديدة لازم تكون ٦ حروف على الأقل');if(n!==c)return err('كلمتا السر مش متطابقتين');done({o,n})}})}
 async function api(method,path,body){
-  const r=await fetch('api/'+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(lsGet(AK,'')||'')},body:body===undefined?undefined:JSON.stringify(body)});
-  if(r.status===401){try{window.FVNative&&FVNative.stop()}catch{}localStorage.removeItem(AK);lsSet('fv-err',method+' '+path);showLogin();throw{code:'unauthorized'}}
+  const r=await fetch('api/'+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(tokGet()||'')},body:body===undefined?undefined:JSON.stringify(body)});
+  if(r.status===401){try{window.FVNative&&FVNative.stop()}catch{}tokClear();lsSet('fv-err',method+' '+path);showLogin();throw{code:'unauthorized'}}
   if(r.status===409)throw{code:'conflict'};
   if(!r.ok){let tx='';try{tx=(await r.text()).slice(0,160)}catch{}throw{code:r.status===413?'quota_exceeded':'invalid_argument',status:r.status,text:tx}}
   return r.status===204?null:r.json()}
@@ -1063,8 +1134,9 @@ function makeApiDb(){
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
       set:b=>api('PUT',c+'/'+encodeURIComponent(id),b),
       delete:()=>api('DELETE',c+'/'+encodeURIComponent(id))}}}}
-function applyRole(){$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(lsGet(AK,'')||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
-  $('chpw').onclick=async()=>{const o=prompt('كلمة السر الحالية');if(!o)return;const n=prompt('كلمة السر الجديدة (٦ حروف على الأقل)');if(!n)return;try{await api('POST','password',{old:o,new:n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط أو الجديدة قصيرة',1)}};$('logout').onclick=()=>{localStorage.removeItem(AK);localStorage.removeItem('fv-me2');location.reload()};
+function applyRole(){$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
+  $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
+  $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-me2');location.reload()};
   if(ME.role==='rep'){['live','users','teams','settings'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
 
@@ -1153,8 +1225,8 @@ function renderUsers(){const m={};USERS.forEach(u=>m[u.repId]=u);const T=S.setti
 $('uAdd').addEventListener('click',()=>{const n=$('uName').value.trim();if(!n)return;S.settings.reps.push({id:uid(),name:n,email:''});$('uName').value='';putSettings()});
 $('uList').addEventListener('change',e=>{const s=e.target.closest('[data-team]');if(!s)return;const r=S.settings.reps.find(x=>x.id===s.dataset.team);r.team=s.value;putSettings()});
 $('uList').addEventListener('click',async e=>{const a=e.target.closest('[data-acc]'),g=e.target.closest('[data-tog]');
-  try{if(a){const u=USERS.find(x=>x.repId===a.dataset.acc),un=prompt('اليوزر (٣ حروف على الأقل، إنجليزي)',u?u.username:'');if(!un)return;const pw=prompt(u?'كلمة سر جديدة (سيبها فاضية لو مش عايز تغيّرها)':'كلمة السر (٦ حروف على الأقل)','');if(!u&&!pw)return;
-      await api('PUT','users/'+a.dataset.acc,{username:un,password:pw||undefined,active:u?u.active:true});toast('تم الحفظ');loadUsers()}
+  try{if(a){const u=USERS.find(x=>x.repId===a.dataset.acc),un=prompt('اليوزر (٣ حروف على الأقل، إنجليزي)',u?u.username:'');if(!un)return;const pw=prompt(u?'كلمة سر جديدة (سيبها فاضية لو مش عايز تغيّرها)':'كلمة السر (٦ حروف على الأقل)','');if(!u&&!pw)return;const em=prompt('بريد استعادة كلمة السر (اختياري)',u&&u.email||'');
+      await api('PUT','users/'+a.dataset.acc,{username:un,password:pw||undefined,email:em||undefined,active:u?u.active:true});toast('تم الحفظ');loadUsers()}
     if(g){const u=USERS.find(x=>x.repId===g.dataset.tog);await api('PUT','users/'+u.repId,{username:u.username,active:!u.active});loadUsers()}}
   catch(x){toast(x&&x.code==='conflict'?'اليوزر مستخدم':'تأكد من اليوزر وكلمة السر',1)}});
 function renderTeams(){const T=S.settings.teams||[],t=iso(today());
@@ -1165,7 +1237,8 @@ $('tList').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if
 async function bootApi(){
   let info=null;try{const r=await fetch('api/ping');if(r.ok)info=await r.json()}catch{}
   if(!info||!info.ok){loadLocal();return}   /* مفيش سيرفر (ملف عادي / GitHub Pages) → تخزين المتصفح */
-  if(!lsGet(AK,'')){showLogin();return}
+  if(new URLSearchParams(location.search).get('reset')){showLogin('reset');return}
+  if(!tokGet()){showLogin();return}
   applyRole();
   const d=makeApiDb();db=d;
   const me=lsGet('fv-me','');let first=0;const ready=()=>{if(++first===4){repOptions($('rRep'));if(me)$('rRep').value=me;show(location.hash.slice(1));bootAlert()}else renderData()};
