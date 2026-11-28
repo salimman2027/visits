@@ -302,6 +302,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 .tacts a.apk{background:#c8a96a;color:#0b1220;border-radius:999px;font:600 13px "Readex Pro",sans-serif;padding:0 15px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none}
 .tacts a.apk:hover{filter:brightness(1.1)}
 .apkl{display:block;text-align:center;margin-top:14px;font:500 14.5px "Readex Pro",sans-serif;color:var(--acc)}
+.offb{color:#b26a00;font-weight:600}.offb.ok{color:#19b37a}.onb{color:#5f6b7a}
 </style>
 </head>
 <body class="nomic">
@@ -496,7 +497,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <button class="btn pri full" type="submit" id="aSave">حفظ الزيارة</button>
     <div class="row" style="margin-top:8px"><button type="button" class="btn" id="aClear" style="flex:1">زيارة جديدة / تفريغ</button></div>
   </form>
-  <div class="slip"><h2>الزيارات غير المجدولة <span class="hint" id="aCount"></span></h2><div id="aList"></div></div>
+  <div class="slip"><h2>الزيارات غير المجدولة <span class="hint" id="aCount"></span></h2><div class="seg" id="aSeg"><button type="button" data-v="all" aria-pressed="true">كل الزيارات</button><button type="button" data-v="pend" aria-pressed="false">غير مرفوعة <span id="aPendN"></span></button></div><div id="aList"></div></div>
 </section>
 
 <!-- ============ REPORT ============ -->
@@ -874,7 +875,7 @@ function renderRep(){repOptions($('rRep'));const p=repPlan();const key=$('rRep')
   $('rEmpty').hidden=true;const done=p.stops.filter(s=>s.status==='done').length,nd=p.stops.filter(s=>s.status==='notdone').length,all=p.stops.length;
   $('rProg').innerHTML=`<div class="bar"><i style="width:${Math.round((done+nd)/all*100)}%"></i></div><div class="hint">${done+nd} من ${all} · تمت ${done} · لم تتم ${nd}${routeLinks(p.stops.filter(s=>!s.status),null).length?' · <a href="'+esc(routeLinks(p.stops.filter(s=>!s.status),null)[0])+'" target="_blank" rel="noopener">مسار الباقي في الخرائط</a>':''}</div>`;
   if(key!==curKey||curIdx>=all||(curIdx<0&&nextPending(p,0)>=0)){curKey=key;loadStop(p,nextPending(p,0))}
-  $('rList').innerHTML=p.stops.map((s,i)=>`<div class="item"><span class="n ${s.status==='done'?'done':s.status==='notdone'?'no':''}">${i+1}</span><div><b>${esc(s.name)}</b><small>${s.status==='done'?'تمت':s.status==='notdone'?'لم تتم'+(s.reason?' — '+esc(s.reason):''):i===curIdx?'الزيارة الحالية':'منتظرة'}${s.startAt&&s.endAt?' · المدة '+durTxt(durMin(s.startAt,s.endAt)):''}${s.next?' · القادمة '+esc(fmt(s.next)):''}</small></div><div class="acts"><a class="btn sm" href="${esc(goUrl(s))}" target="_blank" rel="noopener">اذهب للموقع</a><button class="btn sm" data-open="${i}">${s.status?'تعديل':'فتح'}</button></div></div>`).join('');updateCTimer()}
+  $('rList').innerHTML=p.stops.map((s,i)=>`<div class="item"><span class="n ${s.status==='done'?'done':s.status==='notdone'?'no':''}">${i+1}</span><div><b>${esc(s.name)}</b><small>${s.status==='done'?'تمت':s.status==='notdone'?'لم تتم'+(s.reason?' — '+esc(s.reason):''):i===curIdx?'الزيارة الحالية':'منتظرة'}${s.startAt&&s.endAt?' · المدة '+durTxt(durMin(s.startAt,s.endAt)):''}${s.status&&isPend('plans/'+p.id)?' · <span class="offb">⏳ أوفلاين — لم تُرفع</span>':''}${s.next?' · القادمة '+esc(fmt(s.next)):''}</small></div><div class="acts"><a class="btn sm" href="${esc(goUrl(s))}" target="_blank" rel="noopener">اذهب للموقع</a><button class="btn sm" data-open="${i}">${s.status?'تعديل':'فتح'}</button></div></div>`).join('');updateCTimer()}
 function loadStop(p,i){curIdx=i;f={loaded:true,editing:false,status:'',reason:'',photo:null,conf:null,otp:null,thanked:0};
   if(i<0){$('rCur').hidden=true;$('rDone').hidden=false;return}
   $('rDone').hidden=true;$('rCur').hidden=false;const s=p.stops[i];f.editing=!!s.status;
@@ -1064,11 +1065,20 @@ $('aForm').addEventListener('submit',e=>{e.preventDefault();const name=$('aName'
     notes:$('aNotes').value.trim(),next,nextTime:next?$('aNextTime').value:'',nextNote:next?$('aNextNote').value.trim():'',conf:aF.conf,photo:aF.photo||null,startAt:aStartAt||old.startAt||null,endAt:(aEdit&&old.endAt)?old.endAt:Date.now(),savedAt:Date.now(),created:old.created||Date.now()};
   setFollow(c,rep,date,v);putClient(c);putVisit(v);
   toast('تم حفظ زيارة '+name+(isNew?' وإضافته للعملاء':'')+(next?' — المتابعة '+fmt(next):''));aReset();msg('aMsg','');window.scrollTo({top:0,behavior:'smooth'})});
+let aView='all';
+const isPend=p=>!!(db&&db.isPend&&db.isPend(p));
+const srcB=v=>isPend('visits/'+v.id)?'<span class="offb">⏳ أوفلاين — لم تُرفع</span>':v.off?'<span class="offb ok">سُجّلت أوفلاين ✓ رُفعت</span>':'<span class="onb">أونلاين</span>';
+function pendItems(rep){const o=[];S.visits.forEach(v=>{if(v.rep===rep&&isPend('visits/'+v.id))o.push({name:v.name,date:v.date,status:v.status})});
+  Object.values(S.plans).forEach(pl=>{if(pl.rep===rep&&isPend('plans/'+pl.id))(pl.stops||[]).forEach(s=>{if(s.status)o.push({name:s.name,date:pl.date,status:s.status})})});return o}
+$('aSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aView=b.dataset.v;renderAdhoc()});
+window.addEventListener('fvq',()=>{if(cur==='adhoc'||cur==='rep')try{renderAdhoc();if(cur==='rep')renderRep()}catch{}});
 function renderAdhoc(){repOptions($('aRep'));if(!$('aRep').value&&lsGet('fv-me',''))$('aRep').value=lsGet('fv-me','');
   $('cliNames').innerHTML=S.clients.map(c=>'<option value="'+esc(c.name)+'">').join('');
   const rep=$('aRep').value,list=S.visits.filter(v=>v.rep===rep).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.savedAt||0)-(a.savedAt||0));
   $('aCount').textContent='('+list.length+')';
-  $('aList').innerHTML=list.length?list.slice(0,40).map(v=>`<div class="item"><span class="n ${v.status==='notdone'?'no':''}">${dOf(v.date).getDate()}</span><div><b>${esc(v.name)}</b><small>${esc(fmt(v.date))} · ${v.status==='notdone'?'لم تتم'+(v.reason?' — '+esc(v.reason):''):esc(outN(v.outcome)||'تمت')}${v.prio?' · أولوية '+esc(v.prio):''}${v.meetOk?' · اجتماع مؤكد':''}${v.next?' · المتابعة '+esc(fmt(v.next))+(v.nextTime?' '+fmtT(v.nextTime):''):''}</small>${v.notes?'<div class="note">'+esc(v.notes)+'</div>':''}</div><div class="acts"><button class="btn sm" data-ae="${v.id}">تعديل</button><button class="btn sm warn" data-ad="${v.id}">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد زيارات غير مجدولة لهذا المندوب</div>'}
+  const pend=pendItems(rep);$('aPendN').textContent=pend.length?'('+pend.length+')':'';$('aSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aView));
+  if(aView==='pend'){$('aList').innerHTML=pend.length?pend.map(x=>`<div class="item"><span class="n ${x.status==='notdone'?'no':''}">${dOf(x.date).getDate()}</span><div><b>${esc(x.name)}</b><small>${esc(fmt(x.date))} · ${x.status==='notdone'?'لم تتم':'تمت'} · <span class="offb">لم تُرفع بعد</span></small></div></div>`).join(''):'<div class="empty">كل زياراتك مرفوعة ✓</div>';return}
+  $('aList').innerHTML=list.length?list.slice(0,40).map(v=>`<div class="item"><span class="n ${v.status==='notdone'?'no':''}">${dOf(v.date).getDate()}</span><div><b>${esc(v.name)}</b><small>${esc(fmt(v.date))} · ${v.status==='notdone'?'لم تتم'+(v.reason?' — '+esc(v.reason):''):esc(outN(v.outcome)||'تمت')} · ${srcB(v)}${v.prio?' · أولوية '+esc(v.prio):''}${v.meetOk?' · اجتماع مؤكد':''}${v.next?' · المتابعة '+esc(fmt(v.next))+(v.nextTime?' '+fmtT(v.nextTime):''):''}</small>${v.notes?'<div class="note">'+esc(v.notes)+'</div>':''}</div><div class="acts"><button class="btn sm" data-ae="${v.id}">تعديل</button><button class="btn sm warn" data-ad="${v.id}">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد زيارات غير مجدولة لهذا المندوب</div>'}
 $('aRep').addEventListener('change',()=>{lsSet('fv-me',$('aRep').value);renderAdhoc()});
 $('aList').addEventListener('click',e=>{const ed=e.target.closest('[data-ae]'),dl=e.target.closest('[data-ad]');
   if(ed){const v=S.visits.find(x=>x.id===ed.dataset.ae);if(!v)return;aReset();aEdit=v.id;$('aRep').value=v.rep;$('aDate').value=v.date;$('aName').value=v.name;$('aPhone').value=v.phone||'';$('aSector').value=v.sector||'';$('aLoc').value=v.loc||'';$('aNotes').value=v.notes||'';$('aNext').value=v.next||'';$('aNextTime').value=v.nextTime||'';$('aNextNote').value=v.nextNote||'';
@@ -1215,7 +1225,7 @@ async function api(method,path,body){
 function makeApiDb(){
   const subs=[];let stamp=null,cache=lsGet('fv-cache',null),busy=false,online=navigator.onLine!==false,Q=lsGet('fv-q',[]);
   const saveQ=()=>lsSet('fv-q',Q),saveC=()=>{try{localStorage.setItem('fv-cache',JSON.stringify(cache))}catch{}};
-  const ind=()=>{const e=$('offInd');if(!e)return;e.hidden=online&&!Q.length;e.textContent=(online?'جاري المزامنة':'بدون اتصال')+(Q.length?' · '+Q.length+' معلّق':'')};
+  const ind=()=>{window.dispatchEvent(new Event('fvq'));const e=$('offInd');if(!e)return;e.hidden=online&&!Q.length;e.textContent=(online?'جاري المزامنة':'بدون اتصال')+(Q.length?' · '+Q.length+' معلّق':'')};
   const isNet=e=>e instanceof TypeError||(e&&e.name==='TypeError');
   function touch(m,path,body){if(!cache)return;const[c,id]=path.split('/');
     if(c==='settings'){if(m==='PUT')cache.settings=body;return}
@@ -1230,13 +1240,13 @@ function makeApiDb(){
       const s=await api('GET','stamp');online=true;if(force||s.stamp!==stamp||!cache){const d=await api('GET','data');stamp=s.stamp;cache=d;saveC();subs.forEach(f=>f(d))}ind()}
     catch(e){if(isNet(e)){online=false;ind()}if(!cache)subs.forEach(f=>f(null,e))}finally{busy=false}}
   async function send(m,path,body){try{const r=await api(m,path,body);online=true;ind();return r}
-    catch(e){if(!isNet(e))throw e;online=false;Q=Q.filter(o=>!(o.m===m&&o.p===path));Q.push({m,p:path,b:body});saveQ();ind();touch(m,path,body)}}
+    catch(e){if(!isNet(e))throw e;online=false;if(m==='PUT'&&/^visits\//.test(path)&&body&&typeof body==='object')body.off=1;Q=Q.filter(o=>!(o.m===m&&o.p===path));Q.push({m,p:path,b:body});saveQ();ind();touch(m,path,body)}}
   setInterval(()=>{if(!document.hidden)pull()},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
   window.addEventListener('online',()=>pull(true));window.addEventListener('offline',()=>{online=false;ind()});
   const sub=(pick,ok,err)=>{subs.push((d,e)=>d?ok(pick(d)):err&&err(e));if(cache)ok(pick(cache))};
   ind();
-  return{start:()=>pull(true),
+  return{isPend:p=>Q.some(o=>o.m==='PUT'&&o.p===p),start:()=>pull(true),
     collection:n=>({onSnapshot:(ok,err)=>sub(d=>({docs:(d[n]||[]).map(o=>({id:o.id,data:()=>o}))}),ok,err)}),
     doc:p=>{const[c,id]=p.split('/');return{
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
