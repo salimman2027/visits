@@ -155,11 +155,11 @@ app.MapPost("/api/password", async (HttpContext ctx, JsonElement b) =>
 
 // ===== نسيت كلمة السر: رابط على الإيميل (توكن عشوائي بيتخزن هاش بس، ساعة واحدة، مرة واحدة) =====
 var ipHits = new System.Collections.Concurrent.ConcurrentDictionary<string, (int n, DateTime t)>();
-bool Limited(HttpContext ctx, string k)
+bool Limited(HttpContext ctx, string k, int max = 6)
 {
     var key = k + (ctx.Connection.RemoteIpAddress?.ToString() ?? "?"); var now = DateTime.UtcNow;
     var v = ipHits.AddOrUpdate(key, (1, now), (_, o) => now - o.t > TimeSpan.FromMinutes(10) ? (1, now) : (o.n + 1, o.t));
-    return v.n > 6;
+    return v.n > max;
 }
 static string Sha256Hex(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
 
@@ -220,6 +220,99 @@ app.MapPost("/api/email", async (HttpContext ctx, JsonElement b) =>
     u.Parameters.AddWithValue("@e", em); u.Parameters.AddWithValue("@i", (string?)ctx.Items["uid"] ?? "");
     await u.ExecuteNonQueryAsync();
     return Results.NoContent();
+});
+
+// ===== الذكاء الاصطناعي: المسؤول يختار المزوّد (Claude / ChatGPT / Gemini) ويكتب الـAPI key (متشفّر في قاعدة البيانات) =====
+var aiHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+var aiKey = SHA256.HashData(Encoding.UTF8.GetBytes(cs + "fv-ai-key"));
+string AiEnc(string s)
+{
+    var nonce = RandomNumberGenerator.GetBytes(12); var pt = Encoding.UTF8.GetBytes(s); var ct = new byte[pt.Length]; var tag = new byte[16];
+    using var g = new AesGcm(aiKey, 16); g.Encrypt(nonce, pt, ct, tag);
+    return Convert.ToBase64String(nonce.Concat(tag).Concat(ct).ToArray());
+}
+string? AiDec(string? s)
+{
+    if (string.IsNullOrEmpty(s)) return null;
+    try { var a = Convert.FromBase64String(s); using var g = new AesGcm(aiKey, 16); var pt = new byte[a.Length - 28]; g.Decrypt(a[..12], a[28..], a[12..28], pt); return Encoding.UTF8.GetString(pt); }
+    catch { return null; }
+}
+async Task<(string prov, string? model, string? key)> AiLoad()
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand("SELECT Provider,Model,KeyEnc FROM dbo.AiConfig WHERE Id=1", c);
+    await using var r = await q.ExecuteReaderAsync();
+    if (!await r.ReadAsync()) return ("claude", null, null);
+    return (r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1), AiDec(r.IsDBNull(2) ? null : r.GetString(2)));
+}
+
+app.MapGet("/api/ai/config", async (HttpContext ctx) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    var (prov, model, key) = await AiLoad();
+    return Results.Json(new { provider = prov, model = model ?? "", hasKey = !string.IsNullOrEmpty(key), last4 = string.IsNullOrEmpty(key) ? "" : key[^Math.Min(4, key.Length)..] });
+});
+
+app.MapPut("/api/ai/config", async (HttpContext ctx, JsonElement b) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    var prov = (Str(b, "provider", 20) ?? "claude").ToLowerInvariant();
+    if (prov is not ("claude" or "openai" or "gemini")) return Results.BadRequest();
+    var model = (Str(b, "model", 100) ?? "").Trim(); var key = (Str(b, "apiKey", 400) ?? "").Trim();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var u = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.AiConfig WHERE Id=1)
+        UPDATE dbo.AiConfig SET Provider=@p, Model=@m, KeyEnc=ISNULL(@k,KeyEnc) WHERE Id=1
+      ELSE INSERT dbo.AiConfig(Id,Provider,Model,KeyEnc) VALUES(1,@p,@m,@k)", c);
+    u.Parameters.AddWithValue("@p", prov); u.Parameters.AddWithValue("@m", string.IsNullOrEmpty(model) ? DBNull.Value : model);
+    u.Parameters.AddWithValue("@k", string.IsNullOrEmpty(key) ? DBNull.Value : AiEnc(key));
+    await u.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
+app.MapPost("/api/ai/visit", async (HttpContext ctx, JsonElement b) =>
+{
+    var (prov, model, key) = await AiLoad();
+    if (string.IsNullOrWhiteSpace(key)) return Results.Json(new { error = "notenabled" }, statusCode: 501);
+    if (Limited(ctx, "a" + ((string?)ctx.Items["uid"] ?? ""), 60)) return Results.StatusCode(429);
+    var text = (Str(b, "text", 4000) ?? "").Trim();
+    if (text.Length < 5) return Results.BadRequest();
+    var today = Str(b, "today", 20) ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
+    const string sys = "أنت مساعد لمندوب مبيعات ميداني. هتاخد ملاحظات زيارة بالعربي (لهجة مصرية أو سعودية) وترجّع JSON فقط بدون أي كلام تاني بالمفاتيح: " +
+        "outcome (واحدة بالظبط من: فرصة مفتوحة | تحتاج تأهيل | مغلقة), priority (عالية | متوسطة | منخفضة | فاضي لو مش واضح), " +
+        "next_step (الخطوة الجاية مختصرة بالعربي أو فاضي), next_date (YYYY-MM-DD أو فاضي — احسب التواريخ النسبية زي «بعد أسبوع» أو «يوم الخميس» من تاريخ النهارده، والأسبوع بيبدأ الأحد), " +
+        "next_time (HH:MM بنظام 24 ساعة أو فاضي), meeting_confirmed (true لو اتفق على موعد/اجتماع مؤكد), summary (جملة واحدة تلخّص الزيارة). متخترعش معلومات مش موجودة في الملاحظات.";
+    var user = "تاريخ النهارده: " + today + "\nملاحظات الزيارة:\n" + text;
+    HttpRequestMessage rq; Func<JsonElement, string?> pick;
+    if (prov == "openai")
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/chat/completions") { Content = new StringContent(JsonSerializer.Serialize(new { model = model ?? "gpt-4o-mini", response_format = new { type = "json_object" }, messages = new object[] { new { role = "system", content = sys }, new { role = "user", content = user } } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("Authorization", "Bearer " + key);
+        pick = e => e.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+    }
+    else if (prov == "gemini")
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://generativelanguage.googleapis.com/v1beta/models/" + Uri.EscapeDataString(model ?? "gemini-2.5-flash") + ":generateContent") { Content = new StringContent(JsonSerializer.Serialize(new { systemInstruction = new { parts = new[] { new { text = sys } } }, contents = new[] { new { role = "user", parts = new[] { new { text = user } } } }, generationConfig = new { responseMimeType = "application/json" } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("x-goog-api-key", key);
+        pick = e => e.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+    }
+    else
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://api.anthropic.com/v1/messages") { Content = new StringContent(JsonSerializer.Serialize(new { model = model ?? "claude-haiku-5-5", max_tokens = 500, system = sys, messages = new[] { new { role = "user", content = user } } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("x-api-key", key); rq.Headers.Add("anthropic-version", "2023-06-01");
+        pick = e => e.GetProperty("content")[0].GetProperty("text").GetString();
+    }
+    try
+    {
+        using var rs = await aiHttp.SendAsync(rq);
+        var body = await rs.Content.ReadAsStringAsync();
+        if (!rs.IsSuccessStatusCode) { app.Logger.LogError("AI {Prov} error {Code}: {Body}", prov, (int)rs.StatusCode, body.Length > 300 ? body[..300] : body); return Results.Json(new { error = "provider", status = (int)rs.StatusCode }, statusCode: 502); }
+        using var doc = JsonDocument.Parse(body);
+        var t = pick(doc.RootElement) ?? "";
+        var i = t.IndexOf('{'); var j = t.LastIndexOf('}');
+        if (i < 0 || j < i) return Results.StatusCode(502);
+        return Results.Content(t.Substring(i, j - i + 1), "application/json");
+    }
+    catch (Exception ex) { app.Logger.LogError(ex, "AI call failed"); return Results.StatusCode(502); }
 });
 
 static double? Num(JsonElement e, string name) =>

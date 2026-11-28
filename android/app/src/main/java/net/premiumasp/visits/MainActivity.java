@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().putString("tok", tok).apply();
                 runOnUiThread(() -> startTrack());
             }
+            @JavascriptInterface public void remind(String json) { Reminders.schedule(MainActivity.this, json); }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));

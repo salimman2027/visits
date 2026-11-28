@@ -55,3 +55,6 @@ IF COL_LENGTH('dbo.Users','Email') IS NULL ALTER TABLE dbo.Users ADD Email nvarc
 IF COL_LENGTH('dbo.Users','Ver') IS NULL ALTER TABLE dbo.Users ADD Ver int NOT NULL DEFAULT 0;
 IF OBJECT_ID(N'dbo.PwReset') IS NULL
 CREATE TABLE dbo.PwReset(TokenHash char(64) NOT NULL PRIMARY KEY, UserId nvarchar(100) NOT NULL, Expires datetime2 NOT NULL, Used bit NOT NULL DEFAULT 0);
+
+IF OBJECT_ID(N'dbo.AiConfig') IS NULL
+CREATE TABLE dbo.AiConfig(Id int NOT NULL PRIMARY KEY, Provider nvarchar(20) NOT NULL, Model nvarchar(100) NULL, KeyEnc nvarchar(max) NULL);
