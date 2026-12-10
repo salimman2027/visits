@@ -14,6 +14,20 @@ public class MainActivity extends Activity {
     WebView web;
     ValueCallback<Uri[]> chooser;
 
+    // روابط intent: (واتساب بيزنس/عادي): نفتحها، ولو التطبيق مش موجود نروح للرابط البديل
+    void openIntent(String u) {
+        try {
+            Intent i = Intent.parseUri(u, Intent.URI_INTENT_SCHEME);
+            i.addCategory(Intent.CATEGORY_BROWSABLE); i.setComponent(null); i.setSelector(null);
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                String f = Intent.parseUri(u, Intent.URI_INTENT_SCHEME).getStringExtra("browser_fallback_url");
+                if (f != null) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(f)));
+            } catch (Exception ignored) {}
+        }
+    }
+
     // اتصال: يفتح NQ Phone (sa.nq.phone) ويتصل بالرقم على طول، ولو مش متسطّب يفتح برنامج الاتصال العادي
     void dial(Uri tel) {
         try {
@@ -43,6 +57,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if ("tel".equals(r.getUrl().getScheme())) { dial(r.getUrl()); return true; }
+                if ("intent".equals(r.getUrl().getScheme())) { openIntent(r.getUrl().toString()); return true; }
                 if ("openext".equals(r.getUrl().getScheme())) {
                     try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(URL))); } catch (Exception ignored) {}
                     return true;

@@ -796,13 +796,14 @@ async function msgModal(ch,o){const to=ch==='wa'?waNum(o.phone):mailOf(o);if(!to
     rn0=repName(o.rep||ME.repId||''),rn=rn0&&rn0!=='—'?rn0:'',vars={client:o.name||'',rep:rn},d=document.createElement('div');d.className='mdl';
   const opt=t=>'<option value="'+esc(t.k)+'">'+esc(t.name)+'</option>';
   d.innerHTML='<div class="slip"><h2>'+(ch==='wa'?'رسالة واتساب':'رسالة إيميل')+' — '+esc(o.name||'')+'</h2><div class="f"><label for="mgT">القالب</label><select id="mgT"><optgroup label="قوالب الشركة">'+T.filter(t=>!t.mine).map(opt).join('')+'</optgroup>'+(mine.length?'<optgroup label="قوالبي">'+T.filter(t=>t.mine).map(opt).join('')+'</optgroup>':'')+'</select></div>'
-    +(ch==='mail'?'<div class="f"><label for="mgS">العنوان</label><input id="mgS" type="text"></div>':'')+'<div class="f"><label for="mgX">نص الرسالة (تقدر تعدّله قبل الإرسال)</label><textarea id="mgX" rows="6"></textarea></div><div class="wrapr"><button class="btn pri" id="mgOk">'+(ch==='wa'?'فتح واتساب':'فتح الإيميل')+'</button><button class="btn" id="mgNo">إلغاء</button></div>'
+    +(ch==='mail'?'<div class="f"><label for="mgS">العنوان</label><input id="mgS" type="text"></div>':'<div class="f"><label for="mgW">تطبيق واتساب</label><select id="mgW"><option value="w4b">واتساب بيزنس</option><option value="wa">واتساب العادي</option></select></div>')+'<div class="f"><label for="mgX">نص الرسالة (تقدر تعدّله قبل الإرسال)</label><textarea id="mgX" rows="6"></textarea></div><div class="wrapr"><button class="btn pri" id="mgOk">'+(ch==='wa'?'فتح واتساب':'فتح الإيميل')+'</button><button class="btn" id="mgNo">إلغاء</button></div>'
     +'<div class="wrapr" style="margin-top:6px"><button class="btn sm" id="mgNew">حفظ كقالب جديد ليّا</button><button class="btn sm" id="mgUpd" hidden>تحديث قالبي</button><button class="btn sm warn" id="mgDel" hidden>حذف قالبي</button></div></div>';
   document.body.appendChild(d);const cur=()=>T.find(x=>x.k===$('mgT').value);
   const fill=()=>{const t=cur();$('mgX').value=tpl(t.text,vars).replace(/\s*معكم\s*[.،]\s*/g,' ').replace(/ {2,}/g,' ').replace(/ \n/g,'\n');if(ch==='mail')$('mgS').value=tpl(t.subject,vars);$('mgUpd').hidden=$('mgDel').hidden=!t.mine};fill();$('mgT').onchange=fill;
   // نرجّع الاسمين لمتغيرات علشان القالب يفضل صالح لأي عميل
   const gen=s=>{let r=s;if(o.name)r=r.split(o.name).join('{client}');if(rn)r=r.split(rn).join('{rep}');return r.trim()};
   const close=()=>d.remove();$('mgNo').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  if(ch==='wa'){$('mgW').value=waPkg();$('mgW').onchange=()=>lsSet('fv-wapkg',$('mgW').value)}
   $('mgOk').onclick=()=>{const tx=$('mgX').value.trim();if(!tx)return;if(ch==='wa')waOpen(to,tx);else location.href='mailto:'+to+'?subject='+encodeURIComponent($('mgS').value)+'&body='+encodeURIComponent(tx);close()};
   $('mgNew').onclick=async()=>{const tx=gen($('mgX').value);if(!tx)return;const n=(prompt('اسم القالب',cur().mine?'':cur().name+' (تعديلي)')||'').trim();if(!n)return;
     await saveMyTpls(mine.concat([{id:uid(),name:n,subject:ch==='mail'?gen($('mgS').value):'',text:tx}]));toast('اتحفظ في قوالبي');close()};
@@ -1064,7 +1065,12 @@ $('cStatus').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed'
 const waNum=p=>{let d=String(p||'').replace(/[^0-9]/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d=(S.settings.cc||'966')+d.slice(1);else if(d.length<=9)d=(S.settings.cc||'966')+d;return d};
 const THK_DEF='شكرًا لك {client} على وقتك وزيارتنا اليوم 🌟 نسعد بخدمتك دائمًا. {rep}',OTP_DEF='رمز تأكيد زيارة {rep} اليوم: {code}\nمن فضلك أعطه للمندوب لتأكيد الزيارة. شكرًا لك.';
 const tpl=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
-const waOpen=(n,t)=>window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
+/* واتساب: على الأندرويد بنفتح واتساب بيزنس (الافتراضي) أو العادي حسب اختيار المندوب، ولو مش متسطّب بيفتح wa.me */
+const waPkg=()=>lsGet('fv-wapkg','w4b');
+function waOpen(n,t){const tx=encodeURIComponent(t),web='https://wa.me/'+n+'?text='+tx;
+  if(/Android/i.test(navigator.userAgent)){const pk=waPkg()==='wa'?'com.whatsapp':'com.whatsapp.w4b';
+    location.href='intent://send?phone='+n+'&text='+tx+'#Intent;scheme=whatsapp;package='+pk+';S.browser_fallback_url='+encodeURIComponent(web)+';end';return}
+  window.open(web,'_blank')}
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function curStop(){const p=repPlan();return p&&curIdx>=0?{p,s:p.stops[curIdx]}:null}
 $('cOtpNeed').addEventListener('change',syncForm);
