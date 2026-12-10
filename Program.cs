@@ -105,10 +105,36 @@ app.Use(async (ctx, next) =>
 static string HashPw(string p) { var salt = RandomNumberGenerator.GetBytes(16); return Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(p, salt, 100000, HashAlgorithmName.SHA256, 32)); }
 static bool CheckPw(string p, string s) { var a = s.Split(':'); return a.Length == 2 && CryptographicOperations.FixedTimeEquals(Rfc2898DeriveBytes.Pbkdf2(p, Convert.FromBase64String(a[0]), 100000, HashAlgorithmName.SHA256, 32), Convert.FromBase64String(a[1])); }
 static bool IsRep(HttpContext c) => (string?)c.Items["role"] == "rep";
+static bool IsMgr(HttpContext c) => (string?)c.Items["role"] == "manager";
+static bool NotAdmin(HttpContext c) => (string?)c.Items["role"] != "admin";
+
+// أرقام مناديب الفريق (من الإعدادات): المدير بيشوف دول بس
+static async Task<List<string>> TeamReps(SqlConnection c, string team)
+{
+    var l = new List<string>();
+    await using var cmd = new SqlCommand("SELECT TOP 1 Data FROM dbo.Settings", c);
+    var d = (await cmd.ExecuteScalarAsync()) as string;
+    if (string.IsNullOrEmpty(d) || team == "") return l;
+    try
+    {
+        using var doc = JsonDocument.Parse(d);
+        if (doc.RootElement.TryGetProperty("reps", out var rs) && rs.ValueKind == JsonValueKind.Array)
+            foreach (var x in rs.EnumerateArray())
+                if (x.TryGetProperty("team", out var t) && t.GetString() == team && x.TryGetProperty("id", out var i) && i.GetString() is string id) l.Add(id);
+    }
+    catch (JsonException) { }
+    return l;
+}
+static string InList(List<string> ids, SqlCommand cmd)
+{
+    if (ids.Count == 0) return "(NULL)";
+    for (var k = 0; k < ids.Count; k++) cmd.Parameters.AddWithValue("@m" + k, ids[k]);
+    return "(" + string.Join(",", ids.Select((_, k) => "@m" + k)) + ")";
+}
 
 app.MapGet("/api/users", async (HttpContext ctx) =>
 {
-    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
     await using var c = new SqlConnection(cs); await c.OpenAsync();
     await using var cmd = new SqlCommand("SELECT RepId,Username,Active,Email FROM dbo.Users WHERE Role='rep'", c);
     await using var r = await cmd.ExecuteReaderAsync();
@@ -119,7 +145,7 @@ app.MapGet("/api/users", async (HttpContext ctx) =>
 
 app.MapPut("/api/users/{repId}", async (HttpContext ctx, string repId, JsonElement b) =>
 {
-    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
     var u = (Str(b, "username", 100) ?? "").Trim().ToLowerInvariant(); var pw = Str(b, "password", 200);
     if (u.Length < 3 || (pw != null && pw.Length is > 0 and < 6)) return Results.BadRequest();
     var act = !(b.TryGetProperty("active", out var av) && av.ValueKind == JsonValueKind.False);
@@ -129,6 +155,39 @@ app.MapPut("/api/users/{repId}", async (HttpContext ctx, string repId, JsonEleme
         await using var cmd = new SqlCommand(@"UPDATE dbo.Users SET Username=@u, Active=@a, Hash=ISNULL(@h,Hash), Email=ISNULL(@m,Email) WHERE Id=@i AND Role='rep';
             IF @@ROWCOUNT=0 AND @h IS NOT NULL INSERT dbo.Users(Id,Username,Hash,Role,RepId,Active,Email) VALUES(@i,@u,@h,'rep',@i,@a,@m);", c);
         cmd.Parameters.AddWithValue("@u", u); cmd.Parameters.AddWithValue("@a", act); cmd.Parameters.AddWithValue("@i", repId);
+        cmd.Parameters.AddWithValue("@h", string.IsNullOrEmpty(pw) ? DBNull.Value : HashPw(pw));
+        var em = (Str(b, "email", 200) ?? "").Trim().ToLowerInvariant();
+        cmd.Parameters.AddWithValue("@m", em.Contains('@') ? em : DBNull.Value);
+        await cmd.ExecuteNonQueryAsync();
+    }
+    catch (SqlException ex) when (ex.Number is 2601 or 2627) { return Results.Conflict(); }
+    return Results.NoContent();
+});
+
+// مدراء الفرق: كل فريق له مدير واحد بيوزر وباسورد
+app.MapGet("/api/managers", async (HttpContext ctx) =>
+{
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var cmd = new SqlCommand("SELECT RepId,Username,Active,Email FROM dbo.Users WHERE Role='manager'", c);
+    await using var r = await cmd.ExecuteReaderAsync();
+    var l = new List<object>();
+    while (await r.ReadAsync()) l.Add(new { team = r.GetString(0), username = r.GetString(1), active = r.GetBoolean(2), email = r.IsDBNull(3) ? "" : r.GetString(3) });
+    return Results.Json(l);
+});
+
+app.MapPut("/api/managers/{team}", async (HttpContext ctx, string team, JsonElement b) =>
+{
+    if (NotAdmin(ctx) || team.Length is 0 or > 90) return Results.StatusCode(403);
+    var u = (Str(b, "username", 100) ?? "").Trim().ToLowerInvariant(); var pw = Str(b, "password", 200);
+    if (u.Length < 3 || (pw != null && pw.Length is > 0 and < 6)) return Results.BadRequest();
+    var act = !(b.TryGetProperty("active", out var av) && av.ValueKind == JsonValueKind.False);
+    try
+    {
+        await using var c = new SqlConnection(cs); await c.OpenAsync();
+        await using var cmd = new SqlCommand(@"UPDATE dbo.Users SET Username=@u, Active=@a, Hash=ISNULL(@h,Hash), Email=ISNULL(@m,Email) WHERE RepId=@t AND Role='manager';
+            IF @@ROWCOUNT=0 AND @h IS NOT NULL INSERT dbo.Users(Id,Username,Hash,Role,RepId,Active,Email) VALUES(@i,@u,@h,'manager',@t,@a,@m);", c);
+        cmd.Parameters.AddWithValue("@u", u); cmd.Parameters.AddWithValue("@a", act); cmd.Parameters.AddWithValue("@t", team); cmd.Parameters.AddWithValue("@i", "mgr_" + team);
         cmd.Parameters.AddWithValue("@h", string.IsNullOrEmpty(pw) ? DBNull.Value : HashPw(pw));
         var em = (Str(b, "email", 200) ?? "").Trim().ToLowerInvariant();
         cmd.Parameters.AddWithValue("@m", em.Contains('@') ? em : DBNull.Value);
@@ -248,14 +307,14 @@ async Task<(string prov, string? model, string? key)> AiLoad()
 
 app.MapGet("/api/ai/config", async (HttpContext ctx) =>
 {
-    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
     var (prov, model, key) = await AiLoad();
     return Results.Json(new { provider = prov, model = model ?? "", hasKey = !string.IsNullOrEmpty(key), last4 = string.IsNullOrEmpty(key) ? "" : key[^Math.Min(4, key.Length)..] });
 });
 
 app.MapPut("/api/ai/config", async (HttpContext ctx, JsonElement b) =>
 {
-    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
     var prov = (Str(b, "provider", 20) ?? "claude").ToLowerInvariant();
     if (prov is not ("claude" or "openai" or "gemini")) return Results.BadRequest();
     var model = (Str(b, "model", 100) ?? "").Trim(); var key = (Str(b, "apiKey", 400) ?? "").Trim();
@@ -318,7 +377,7 @@ app.MapPost("/api/ai/visit", async (HttpContext ctx, JsonElement b) =>
 // تقييم أهمية العملاء بالذكاء الاصطناعي (دفعات صغيرة من المتصفح)
 app.MapPost("/api/ai/score", async (HttpContext ctx, JsonElement b) =>
 {
-    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
     var (prov, model, key) = await AiLoad();
     if (string.IsNullOrWhiteSpace(key)) return Results.Json(new { error = "notenabled" }, statusCode: 501);
     if (Limited(ctx, "s" + ((string?)ctx.Items["uid"] ?? ""), 120)) return Results.StatusCode(429);
@@ -389,11 +448,14 @@ app.MapPost("/api/track", async (HttpContext ctx, JsonElement b) =>
 app.MapGet("/api/track", async (HttpContext ctx, string from, string to) =>
 {
     if (IsRep(ctx)) return Results.StatusCode(403);
+    List<string>? mine = null;
+    if (IsMgr(ctx)) { await using var cm = new SqlConnection(cs); await cm.OpenAsync(); mine = await TeamReps(cm, (string?)ctx.Items["rep"] ?? ""); }
     const DateTimeStyles st = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
     if (!DateTime.TryParse(from, CultureInfo.InvariantCulture, st, out var f) || !DateTime.TryParse(to, CultureInfo.InvariantCulture, st, out var t)) return Results.BadRequest();
     await using var c = new SqlConnection(cs); await c.OpenAsync();
-    await using var cmd = new SqlCommand("SELECT TOP 20000 Rep,T,Lat,Lng,Speed FROM dbo.Tracks WHERE T>=@f AND T<@t ORDER BY T", c);
+    await using var cmd = new SqlCommand("SELECT TOP 20000 Rep,T,Lat,Lng,Speed FROM dbo.Tracks WHERE T>=@f AND T<@t" + (mine == null ? "" : " AND Rep IN @@IN@@") + " ORDER BY T", c);
     cmd.Parameters.AddWithValue("@f", f); cmd.Parameters.AddWithValue("@t", t);
+    if (mine != null) cmd.CommandText = cmd.CommandText.Replace("@@IN@@", InList(mine, cmd));
     await using var r = await cmd.ExecuteReaderAsync();
     var l = new List<object>();
     while (await r.ReadAsync()) l.Add(new { rep = r.GetString(0), t = DateTime.SpecifyKind(r.GetDateTime(1), DateTimeKind.Utc).ToString("o"), lat = r.GetDouble(2), lng = r.GetDouble(3), speed = r.IsDBNull(4) ? (double?)null : r.GetDouble(4) });
@@ -436,10 +498,49 @@ app.MapGet("/api/data", async (HttpContext ctx) =>
     await using var c = new SqlConnection(cs);
     await c.OpenAsync();
     var clients = await ReadJson(c, "SELECT Data FROM dbo.Clients");
-    var plans = await ReadJson(c, "SELECT Data FROM dbo.Plans" + w, rep);
-    var visits = await ReadJson(c, "SELECT Data FROM dbo.Visits" + w, rep);
-    var st = await ReadJson(c, rep == null ? "SELECT Data FROM dbo.Settings" : "SELECT JSON_MODIFY(JSON_MODIFY(Data,'$.hook',''),'$.to','') FROM dbo.Settings");
-    var settings = st.Length > 2 ? st[1..^1] : "null";
+    string plans, visits, settings;
+    if (IsMgr(ctx))
+    {
+        var team = (string?)ctx.Items["rep"] ?? "";
+        var ids = await TeamReps(c, team);
+        async Task<string> Mine(string tbl)
+        {
+            var q = new SqlCommand("", c); q.CommandText = "SELECT Data FROM dbo." + tbl + " WHERE Rep IN " + InList(ids, q);
+            await using var rd = await q.ExecuteReaderAsync();
+            var sb = new StringBuilder("["); var first = true;
+            while (await rd.ReadAsync()) { if (!first) sb.Append(','); first = false; sb.Append(rd.GetString(0)); }
+            return sb.Append(']').ToString();
+        }
+        plans = await Mine("Plans"); visits = await Mine("Visits");
+        var st0 = await ReadJson(c, "SELECT Data FROM dbo.Settings");
+        settings = "null";
+        if (st0.Length > 2)
+        {
+            try
+            {
+                var node = System.Text.Json.Nodes.JsonNode.Parse(st0[1..^1]) as System.Text.Json.Nodes.JsonObject;
+                if (node != null)
+                {
+                    node["hook"] = ""; node["to"] = "";
+                    var rr = new System.Text.Json.Nodes.JsonArray();
+                    if (node["reps"] is System.Text.Json.Nodes.JsonArray ra) foreach (var x in ra) if (x != null && x["team"]?.GetValue<string>() == team) rr.Add(x.DeepClone());
+                    node["reps"] = rr;
+                    var tt = new System.Text.Json.Nodes.JsonArray();
+                    if (node["teams"] is System.Text.Json.Nodes.JsonArray ta) foreach (var x in ta) if (x != null && x["id"]?.GetValue<string>() == team) tt.Add(x.DeepClone());
+                    node["teams"] = tt;
+                    settings = node.ToJsonString();
+                }
+            }
+            catch (Exception) { }
+        }
+    }
+    else
+    {
+        plans = await ReadJson(c, "SELECT Data FROM dbo.Plans" + w, rep);
+        visits = await ReadJson(c, "SELECT Data FROM dbo.Visits" + w, rep);
+        var st = await ReadJson(c, rep == null ? "SELECT Data FROM dbo.Settings" : "SELECT JSON_MODIFY(JSON_MODIFY(Data,'$.hook',''),'$.to','') FROM dbo.Settings");
+        settings = st.Length > 2 ? st[1..^1] : "null";
+    }
     return Results.Content("{\"clients\":" + clients + ",\"plans\":" + plans + ",\"visits\":" + visits + ",\"settings\":" + settings + "}", "application/json; charset=utf-8");
 });
 
@@ -461,6 +562,13 @@ app.MapGet("/api/stamp", async () =>
 app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, JsonElement body) =>
 {
     if (!map.TryGetValue(col, out var m) || id.Length is 0 or > 100) return Results.BadRequest();
+    if (IsMgr(ctx))
+    {
+        if (col is not ("plans" or "visits")) return Results.StatusCode(403);
+        await using var cm = new SqlConnection(cs); await cm.OpenAsync();
+        var okIds = await TeamReps(cm, (string?)ctx.Items["rep"] ?? "");
+        if (!okIds.Contains(Str(body, "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
+    }
     if (IsRep(ctx) && (col == "settings" || (col is "plans" or "visits" && Str(body, "rep", 100) != (string?)ctx.Items["rep"]))) return Results.StatusCode(403);
     var names = m.Cols.Select(x => x.Col).ToArray();
     var sql = $"UPDATE dbo.{m.Table} SET " + string.Concat(names.Select(n => $"{n}=@{n},")) +
@@ -482,7 +590,7 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
 // حذف
 app.MapDelete("/api/{col}/{id}", async (HttpContext ctx, string col, string id) =>
 {
-    if (IsRep(ctx) || !map.TryGetValue(col, out var m)) return Results.BadRequest();
+    if (NotAdmin(ctx) || !map.TryGetValue(col, out var m)) return Results.BadRequest();
     await using var c = new SqlConnection(cs);
     await c.OpenAsync();
     await using var cmd = new SqlCommand($"DELETE FROM dbo.{m.Table} WHERE Id=@Id", c);
