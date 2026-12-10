@@ -383,6 +383,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   <div class="slip">
     <h2>قائمة العملاء المرشحين <span class="hint" id="cliCount"></span></h2>
     <div class="wrapr" style="margin-bottom:8px"><button type="button" class="btn sm" id="cMerge" hidden>دمج العملاء المكررين</button><button type="button" class="btn sm warn" id="cDelAll" hidden>مسح كل العملاء</button><button type="button" class="btn sm warn" id="vDelAll" hidden>مسح كل الزيارات والخطط</button></div>
+    <div class="wrapr" id="cAsgRow" hidden style="margin-bottom:8px"><select id="cAsgSel" aria-label="المندوب"></select><button type="button" class="btn sm" id="cAsg">تسليم كل العملاء وزياراتهم لهذا المندوب</button></div>
     <div class="row" style="margin-bottom:8px"><input id="cQ" placeholder="بحث بالاسم أو التليفون أو الموقع"><button type="button" class="mic" data-mic="cQ" data-kind="replace" aria-label="بحث بالصوت"></button></div>
     <div class="two"><select id="cSec"><option value="">كل القطاعات</option></select><select id="cSize"><option value="">كل الأحجام</option><option>كبير</option><option>متوسط</option><option>صغير</option></select></div>
     <div id="cMissBar" class="slip" hidden style="margin:8px 0;border-inline-start:4px solid var(--coral)"></div>
@@ -820,7 +821,8 @@ function callChip(c){const l=cCalls(c);if(!l.length)return'';const ans=l.filter(
   return '<span class="chip" title="مكالمات السنترال آخر ٦٠ يوم">📞 '+l.length+' مكالمة'+(ans.length?' · كلّمنا '+fmtDur(sec):' · لم يتم الرد')+' · آخرها '+esc(dayLbl(ldate(l[0].time)))+'</span>'}
 function callsIn(X){const ext=X.rep==='*'?null:String((S.settings.reps.find(r=>r.id===X.rep)||{}).ext||'');if(X.rep!=='*'&&!ext)return null;
   const l=CALLS.filter(k=>{const d=ldate(k.time);return d>=X.a&&d<=X.b&&(ext===null||String(k.ext)===ext)});return{n:l.length,ans:l.filter(k=>k.talkSec>0).length,sec:l.reduce((a,k)=>a+(k.talkSec||0),0),out:l.filter(k=>k.dir==='out').length}}
-function renderClients(){const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();$('sectors').innerHTML=secs.map(s=>'<option value="'+esc(s)+'">').join('');fillSel($('cSec'),secs,'كل القطاعات');fillSel($('pSec'),secs,'كل القطاعات');
+function renderClients(){if(ME.role==='admin'){$('cAsgRow').hidden=false;const sel=$('cAsgSel'),cur=sel.value;sel.innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');sel.value=cur}
+  const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();$('sectors').innerHTML=secs.map(s=>'<option value="'+esc(s)+'">').join('');fillSel($('cSec'),secs,'كل القطاعات');fillSel($('pSec'),secs,'كل القطاعات');
   const mine=c=>ME.role!=='rep'||c.owner===ME.repId,list0=filterCli($('cQ').value,$('cSec').value,$('cSize').value).filter(mine),mineAll=S.clients.filter(mine),missAll=mineAll.filter(c=>missingOf(c).length),list=cMissOnly?list0.filter(c=>missingOf(c).length):list0;
   {const bar=$('cMissBar');bar.hidden=!missAll.length;if(missAll.length){const cnt=MISS_LBL.map(l=>[l,missAll.filter(c=>missingOf(c).includes(l)).length]).filter(x=>x[1]);
     bar.innerHTML='<b>⚠ '+missAll.length+' عميل بياناتهم ناقصة</b><div class="hint" style="margin:4px 0 8px">'+cnt.map(x=>esc(x[0])+': '+x[1]).join(' · ')+'</div><div class="wrapr"><button type="button" class="btn sm'+(cMissOnly?' pri':'')+'" id="cMissBtn">'+(cMissOnly?'اعرض كل العملاء':'اعرض الناقصين بس')+'</button></div>'}}
@@ -829,6 +831,14 @@ $('cliCount').textContent='('+S.clients.filter(mine).length+')';
     <div class="acts">${c.phone?`<a class="btn sm" href="tel:${esc(c.phone)}">اتصال</a>`:''}${waNum(c.phone)?`<button class="btn sm" data-wa="${c.id}">واتساب</button>`:''}${mailOf(c)?`<button class="btn sm" data-ml="${c.id}">إيميل</button>`:'<button class="btn sm" disabled style="opacity:.45" title="مفيش إيميل للعميل ده">مفيش إيميل</button>'}<a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.filter(mine).length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
 ['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
 $('cMissBar').addEventListener('click',e=>{if(e.target.closest('#cMissBtn')){cMissOnly=!cMissOnly;renderClients()}});
+$('cAsg').addEventListener('click',async()=>{const b=$('cAsg'),rid=$('cAsgSel').value;if(!rid){toast('اختار المندوب',1);return}
+  const rn=repName(rid),vs=S.visits.filter(v=>v.src==='import');
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='هتسلّم '+S.clients.length+' عميل و'+vs.length+' زيارة لـ'+rn+' — اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='تسليم كل العملاء وزياراتهم لهذا المندوب'},6000);return}
+  delete b.dataset.sure;b.disabled=true;let i=0;const tot=S.clients.length+vs.length,tick=()=>{b.textContent='بسلّم… '+Math.round(++i/tot*100)+'%'};
+  try{for(const c of S.clients){c.owner=rid;if(c.nextRep)c.nextRep=rid;await write('clients/'+c.id,c);tick()}
+    for(const v of vs){v.rep=rid;await write('visits/'+v.id,v);tick()}
+    renderData();toast('اتسلّم '+S.clients.length+' عميل و'+vs.length+' زيارة لـ'+rn)}catch{toast('حصل خطأ في النص — جرّب تاني',1)}
+  b.disabled=false;b.textContent='تسليم كل العملاء وزياراتهم لهذا المندوب'});
 $('cDelAll').addEventListener('click',async()=>{const b=$('cDelAll'),n=S.clients.length;if(!n){toast('مفيش عملاء');return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='هتمسح '+n+' عميل نهائيًا — اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح كل العملاء'},5000);return}
   delete b.dataset.sure;b.textContent='مسح كل العملاء';const code=prompt('اكتب كود المسح للتأكيد');if(!code)return;
@@ -944,7 +954,7 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
   for(const r of xRows){di++;if(di%4===0){prog(di/tot);await new Promise(z=>setTimeout(z,0))}const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;const la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln))c=[la,ln];c=c||coords(loc);
     const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=byName.get(norm(name)+'|'+phone);
     const cl={...(ex||{}),id:ex?ex.id:uid(),name,phone,loc,lat:c?c[0]:(ex?ex.lat:null),lng:c?c[1]:(ex?ex.lng:null),sector:v(r,'sector')||(ex&&ex.sector)||'',emp:emp||(ex&&ex.emp)||null,size:sizeFromText(v(r,'size'))||sizeFromEmp(emp)||(ex&&ex.size)||'',created:ex?ex.created:Date.now()};
-    if(ME.role==='rep')cl.owner=ME.repId;
+    if(ME.role==='rep')cl.owner=ME.repId;else if(!cl.owner&&$('xRepSel').value)cl.owner=$('xRepSel').value;
     const sv=k=>v(r,k);
     for(const [f,k] of [['contact','contact'],['title','title'],['email','email'],['web','web'],['notes','notes'],['upd','upd'],['step','step']])if(sv(k))cl[f]=sv(k);
     {const im=sv('imp');if(im){const l=/عالي|high|مهم جد/i.test(im)?'high':/متوسط|mid/i.test(im)?'mid':/ضعيف|منخفض|low/i.test(im)?'low':'';if(l)cl.imp=l}}

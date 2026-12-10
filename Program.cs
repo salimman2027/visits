@@ -640,21 +640,21 @@ app.MapGet("/api/data", async (HttpContext ctx) =>
     var w = rep == null ? "" : " WHERE Rep=@r";
     await using var c = new SqlConnection(cs);
     await c.OpenAsync();
-    var clients = await ReadJson(c, "SELECT Data FROM dbo.Clients");
-    string plans, visits, settings;
+    string clients, plans, visits, settings;
     if (IsMgr(ctx))
     {
         var team = (string?)ctx.Items["rep"] ?? "";
         var ids = await TeamReps(c, team);
-        async Task<string> Mine(string tbl)
+        async Task<string> Mine(string tbl, string col = "Rep")
         {
-            var q = new SqlCommand("", c); q.CommandText = "SELECT Data FROM dbo." + tbl + " WHERE Rep IN " + InList(ids, q);
+            var q = new SqlCommand("", c); q.CommandText = "SELECT Data FROM dbo." + tbl + " WHERE " + col + " IN " + InList(ids, q);
             await using var rd = await q.ExecuteReaderAsync();
             var sb = new StringBuilder("["); var first = true;
             while (await rd.ReadAsync()) { if (!first) sb.Append(','); first = false; sb.Append(rd.GetString(0)); }
             return sb.Append(']').ToString();
         }
         plans = await Mine("Plans"); visits = await Mine("Visits");
+        clients = await Mine("Clients", "JSON_VALUE(Data,'$.owner')");
         var st0 = await ReadJson(c, "SELECT Data FROM dbo.Settings");
         settings = "null";
         if (st0.Length > 2)
@@ -679,6 +679,8 @@ app.MapGet("/api/data", async (HttpContext ctx) =>
     }
     else
     {
+        clients = rep == null ? await ReadJson(c, "SELECT Data FROM dbo.Clients")
+                              : await ReadJson(c, "SELECT Data FROM dbo.Clients WHERE JSON_VALUE(Data,'$.owner')=@r", rep);
         plans = await ReadJson(c, "SELECT Data FROM dbo.Plans" + w, rep);
         visits = await ReadJson(c, "SELECT Data FROM dbo.Visits" + w, rep);
         var st = await ReadJson(c, rep == null ? "SELECT Data FROM dbo.Settings" : "SELECT JSON_MODIFY(JSON_MODIFY(Data,'$.hook',''),'$.to','') FROM dbo.Settings");
@@ -712,6 +714,7 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
         var okIds = await TeamReps(cm, (string?)ctx.Items["rep"] ?? "");
         if (!okIds.Contains(Str(body, "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
     }
+    if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"]) return Results.StatusCode(403);
     if (IsRep(ctx) && (col == "settings" || (col is "plans" or "visits" && Str(body, "rep", 100) != (string?)ctx.Items["rep"]))) return Results.StatusCode(403);
     var names = m.Cols.Select(x => x.Col).ToArray();
     var sql = $"UPDATE dbo.{m.Table} SET " + string.Concat(names.Select(n => $"{n}=@{n},")) +
