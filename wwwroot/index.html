@@ -376,6 +376,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="wrapr"><span class="btn pri file">ارفع ملف Excel<input type="file" id="xIn" accept=".xlsx,.xls,.csv"></span><button type="button" class="btn pri" id="xGo" disabled>استيراد العملاء</button><button type="button" class="btn" id="xDl">⬇ تنزيل قالب Excel فاضي</button><button type="button" class="btn" id="xTpl">نسخ قالب الأعمدة</button></div>
     <div class="hint">الأعمدة: اسم العميل، التليفون، الموقع (عنوان أو رابط أو إحداثيات)، القطاع، الحجم أو عدد الموظفين.</div>
     <div id="xMap" hidden style="margin-top:12px"><div class="two" id="xSel"></div><label class="row" style="gap:8px;margin:10px 0;font-weight:600"><input type="checkbox" id="xVis" checked> سجّل كل صف له «تاريخ آخر زيارة» كزيارة في التقارير</label><div class="f" id="xRepRow"><label for="xRepSel">المندوب صاحب الزيارات</label><select id="xRepSel"></select></div></div>
+    <div id="xProg" hidden style="margin-top:10px"><div class="bar"><i id="xProgI" style="width:0%"></i></div><div class="hint" id="xProgT" role="status">0%</div></div>
     <div class="msg" id="xMsg" role="status"></div>
   </div>
 
@@ -845,7 +846,9 @@ $('xDl').addEventListener('click',async()=>{try{await loadXLSX();const ws=XLSX.u
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'العملاء');XLSX.writeFile(wb,'قالب-العملاء.xlsx')}catch{msg('xMsg','تعذّر تنزيل القالب، اتأكد من الإنترنت',1)}});
 $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'';if(!g('name')){msg('xMsg','اختر عمود اسم العميل',1);return}
   let n=0,u=0,vN=0;const byName=new Map(S.clients.filter(c=>ME.role!=='rep'||c.owner===ME.repId).map(c=>[norm(c.name)+'|'+digits(c.phone),c]));
-  for(const r of xRows){const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;const la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln))c=[la,ln];c=c||coords(loc);
+  const tot=xRows.length;let di=0;const prog=f=>{const pc=Math.round(f*100);$('xProgI').style.width=pc+'%';$('xProgT').textContent=pc+'% — '+Math.min(di,tot)+' من '+tot};
+  $('xProg').hidden=false;$('xGo').disabled=true;prog(0);
+  for(const r of xRows){di++;if(di%4===0){prog(di/tot);await new Promise(z=>setTimeout(z,0))}const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;const la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln))c=[la,ln];c=c||coords(loc);
     const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=byName.get(norm(name)+'|'+phone);
     const cl={...(ex||{}),id:ex?ex.id:uid(),name,phone,loc,lat:c?c[0]:(ex?ex.lat:null),lng:c?c[1]:(ex?ex.lng:null),sector:v(r,'sector')||(ex&&ex.sector)||'',emp:emp||(ex&&ex.emp)||null,size:sizeFromText(v(r,'size'))||sizeFromEmp(emp)||(ex&&ex.size)||'',created:ex?ex.created:Date.now()};
     if(ME.role==='rep')cl.owner=ME.repId;
@@ -860,7 +863,7 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
     if($('xVis').checked&&cl.lastVisit&&$('xRepSel').value&&!S.visits.some(x=>x.cid===cl.id&&x.date===cl.lastVisit)){
       const vv={id:uid(),rep:$('xRepSel').value,date:cl.lastVisit,cid:cl.id,name:cl.name,phone:cl.phone||'',sector:cl.sector||'',size:cl.size||'',loc:cl.loc||'',lat:cl.lat??null,lng:cl.lng??null,status:cl.lastStatus==='notdone'?'notdone':'done',reason:cl.lastStatus==='notdone'?'أخرى':'',outcome:cl.lastOutcome||'',prio:cl.lastOutcome===OUTS[0]?(cl.lastPrio||''):'',meetOk:false,notes:cl.notes||'',next:cl.next||'',nextTime:cl.nextTime||'',nextNote:cl.nextNote||'',conf:null,photo:null,startAt:null,endAt:null,savedAt:Date.now(),created:Date.now(),src:'import'};
       S.visits.push(vv);vN++;if(db)await write('visits/'+vv.id,vv)}}
-  if(!db)lsSave();renderData();$('xMap').hidden=true;$('xGo').disabled=true;msg('xMsg','تم: '+n+' عميل جديد'+(u?' و'+u+' تحديث':'')+(vN?' و'+vN+' زيارة اتسجّلت في التقارير':'')+'.')});
+  if(!db)lsSave();renderData();di=tot;prog(1);setTimeout(()=>{$('xProg').hidden=true},2500);$('xMap').hidden=true;$('xGo').disabled=true;msg('xMsg','تم: '+n+' عميل جديد'+(u?' و'+u+' تحديث':'')+(vN?' و'+vN+' زيارة اتسجّلت في التقارير':'')+'.')});
 $('xTpl').addEventListener('click',()=>copy('اسم العميل\tالتليفون\tالموقع\tالقطاع\tالحجم\tعدد الموظفين\nمؤسسة مثال\t0500000000\t24.7743, 46.7386\tتجزئة\tمتوسط\t45',$('xTpl'),'نسخ قالب الأعمدة'));
 async function copy(t,btn,lbl){try{await navigator.clipboard.writeText(t);btn.textContent='تم النسخ'}catch{btn.textContent='تعذّر النسخ'}setTimeout(()=>btn.textContent=lbl,2500)}
 
