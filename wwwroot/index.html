@@ -312,6 +312,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
   <button data-tab="dash">لوحة المتابعة<span class="badge" id="dashBadge" hidden></span></button>
+  <button data-tab="sum">الملخص</button>
   <button data-tab="clients">العملاء المرشحون</button>
   <button data-tab="plan">التخطيط</button>
   <button data-tab="rep">زيارات اليوم</button>
@@ -327,7 +328,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-(function(){const IC={dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
+(function(){const IC={sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
   b.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[t]||'')+'</svg>')});
@@ -501,6 +502,17 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 </section>
 
 <!-- ============ REPORT ============ -->
+<section class="tab" id="t-sum">
+  <div class="slip">
+    <h2>ملخص العملاء <span class="hint" id="sCount"></span></h2>
+    <div class="figs" id="sFigs"></div>
+    <div class="f"><label for="sCtx">إيه اللي بتبيعه؟ (بيساعد الذكاء الاصطناعي في التقييم)</label><input id="sCtx" placeholder="مثلاً: نظام ERP للمصانع"></div>
+    <div class="row"><button type="button" class="btn pri" id="sAi">قيّم الجدد بالذكاء الاصطناعي</button><button type="button" class="btn" id="sAiAll">أعد تقييم الكل</button></div>
+    <div class="hint" id="sMsg" role="status"></div>
+  </div>
+  <div class="slip"><h2>العملاء حسب الأهمية</h2><div class="row" style="margin-bottom:8px"><span class="seg" id="sSeg"></span></div><div id="sList"></div></div>
+  <div class="slip"><h2>المتابعات القادمة</h2><div id="sFollow"></div></div>
+</section>
 <section class="tab" id="t-report">
   <div class="slip noprint">
     <div class="f"><span class="lbl">نوع التقرير</span><div class="seg" id="xPer"><button type="button" data-v="day" aria-pressed="true">يومي</button><button type="button" data-v="week" aria-pressed="false">أسبوعي</button><button type="button" data-v="month" aria-pressed="false">شهري</button></div></div>
@@ -720,9 +732,9 @@ function applyFinal(text){text=text.trim();if(!text||!target)return;const el=$(t
   el.value=(el.value?el.value.trimEnd()+' ':'')+text;el.dispatchEvent(new Event('input'))}
 
 /* ================= tabs ================= */
-const TABS=['dash','clients','plan','rep','adhoc','report','live','users','teams','settings'];
+const TABS=['dash','sum','clients','plan','rep','adhoc','report','live','users','teams','settings'];
 let ME=lsGet('fv-me2',{role:'admin'});
-function show(t){if(ME.role==='rep'&&['live','users','teams','settings'].includes(t))t='rep';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
+function show(t){if(ME.role==='rep'&&['live','users','teams','settings','sum'].includes(t))t='rep';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
   TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch{};cur=t;if(t==='users')loadUsers();if(t==='live')initLive();renderData();window.scrollTo(0,0)}
 let cur='';
@@ -750,7 +762,7 @@ function cliStatus(c){const t=iso(today()),oc=c.lastOutcome?'<span class="chip '
 function filterCli(q,sec,size,due){const t=iso(today());q=norm(q).toLowerCase();return S.clients.filter(c=>(!sec||c.sector===sec)&&(!size||c.size===size)&&(!q||norm([c.name,c.phone,c.loc,c.sector].join(' ')).toLowerCase().includes(q))&&(!due||(due==='due'?c.next&&c.next<=($('pDate').value||t):!c.lastStatus))).sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
 function renderClients(){const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();$('sectors').innerHTML=secs.map(s=>'<option value="'+esc(s)+'">').join('');fillSel($('cSec'),secs,'كل القطاعات');fillSel($('pSec'),secs,'كل القطاعات');
   const list=filterCli($('cQ').value,$('cSec').value,$('cSize').value);$('cliCount').textContent='('+S.clients.length+')';
-  $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}</div></div>
+  $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}${impChip(c)}</div>${c.contact||c.title?'<small>'+esc([c.contact,c.title].filter(Boolean).join(' — '))+'</small>':''}${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}</div>
     <div class="acts"><a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
 ['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
 $('cMerge').addEventListener('click',async()=>{const b=$('cMerge'),g={};S.clients.forEach(c=>{(g[nkey(c.name)]=g[nkey(c.name)]||[]).push(c)});
@@ -769,9 +781,38 @@ $('cliList').addEventListener('click',e=>{const ed=e.target.closest('[data-ce]')
   if(ed){const c=clientById(ed.dataset.ce);if(!c)return;editCli=c.id;$('kName').value=c.name;$('kPhone').value=c.phone||'';$('kSector').value=c.sector||'';$('kLoc').value=c.loc||(c.lat!=null?c.lat+', '+c.lng:'');$('kEmp').value=c.emp||'';setSize(c.size||'');$('cliTitle').textContent='تعديل '+c.name;$('kSave').textContent='حفظ التعديل';$('kLoc').dispatchEvent(new Event('input'));window.scrollTo({top:0,behavior:'smooth'})}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='تأكيد الحذف';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='حذف'}},4000);return}delClient(dl.dataset.cd)}});
 
+/* ---- ملخص العملاء والتقييم بالذكاء الاصطناعي ---- */
+const IMPN={high:'أهمية عالية',mid:'أهمية متوسطة',low:'أهمية ضعيفة'};
+const impOf=c=>(c.ai&&c.ai.level)||c.imp||'';
+const scoreOf=c=>c.ai&&c.ai.score!=null?c.ai.score:({high:80,mid:55,low:20}[c.imp]??-1);
+const impChip=c=>{const l=impOf(c);return l?'<span class="chip '+(l==='high'?'hot':l==='low'?'gray':'')+'">'+IMPN[l]+(c.ai&&c.ai.score!=null?' · 🤖 '+c.ai.score:'')+'</span>':''};
+let sFilter='all';
+function renderSum(){
+  const T=iso(today()),cl=S.clients,cnt=l=>cl.filter(c=>impOf(c)===l).length,none=cl.filter(c=>!impOf(c)).length,scored=cl.filter(c=>c.ai&&c.ai.score!=null).length;
+  $('sCount').textContent='('+cl.length+' عميل)';
+  const due=cl.filter(c=>c.next&&c.next<=T).length;
+  $('sFigs').innerHTML=`<div class="${cnt('high')?'bad':''}"><b>${cnt('high')}</b><span>أهمية عالية</span></div><div><b>${cnt('mid')}</b><span>متوسطة</span></div><div><b>${cnt('low')}</b><span>ضعيفة</span></div><div><b>${due}</b><span>متابعات مستحقة</span></div><div><b>${scored}</b><span>اتقيّموا بالذكاء الاصطناعي</span></div>`;
+  if(!$('sCtx').dataset.init){$('sCtx').dataset.init=1;$('sCtx').value=lsGet('fv-aictx','نظام ERP للمصانع والشركات')}
+  $('sSeg').replaceChildren(...[['all','الكل'],['high','عالية'],['mid','متوسطة'],['low','ضعيفة'],['none','بدون تقييم']].map(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t+(k==='none'?' '+none:k!=='all'?' '+cnt(k):'');b.setAttribute('aria-pressed',sFilter===k);b.onclick=()=>{sFilter=k;renderSum()};return b}));
+  const list=cl.filter(c=>sFilter==='all'||(sFilter==='none'?!impOf(c):impOf(c)===sFilter)).sort((a,b)=>scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ar')).slice(0,80);
+  $('sList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${impOf(c)==='high'?'var(--coral)':impOf(c)==='low'?'#9aa7b8':'var(--g2)'}">${scoreOf(c)>=0?scoreOf(c):'—'}</span><div><b>${esc(c.name)}</b><small>${esc([c.contact,c.title,c.phone].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${impChip(c)}${c.sector?'<span class="chip gray">'+esc(c.sector)+'</span>':''}${cliStatus(c)}</div>${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}${c.step||c.nextNote?'<div class="hint">الخطوة: '+esc(c.nextNote||c.step)+'</div>':''}</div></div>`).join(''):'<div class="empty">مفيش عملاء في الفلتر ده</div>';
+  const fl=cl.filter(c=>c.next).sort((a,b)=>(a.next+(a.nextTime||'')).localeCompare(b.next+(b.nextTime||''))).slice(0,40);
+  $('sFollow').innerHTML=fl.length?fl.map(c=>`<div class="item"><span class="n ${c.next<T?'no':''}">${dOf(c.next).getDate()}</span><div><b>${esc(c.name)}</b><small>${esc(fmt(c.next))}${c.nextTime?' '+esc(fmtT(c.nextTime)):''}${c.next<T?' · متأخرة':''}${c.nextNote?' · '+esc(c.nextNote):''}</small></div></div>`).join(''):'<div class="empty">مفيش متابعات مجدولة</div>'}
+async function aiScore(all){
+  const T=$('sMsg'),todo=S.clients.filter(c=>all||!(c.ai&&c.ai.score!=null));if(!todo.length){T.textContent='كل العملاء متقيّمين. اضغط «أعد تقييم الكل» لو عايز تحدّث.';return}
+  const ctx=$('sCtx').value.trim();lsSet('fv-aictx',ctx);$('sAi').disabled=$('sAiAll').disabled=true;let done=0,fail=0;
+  for(let i=0;i<todo.length;i+=12){const batch=todo.slice(i,i+12);T.textContent='بقيّم '+Math.min(i+12,todo.length)+' من '+todo.length+'…';
+    try{const j=await api('POST','ai/score',{context:ctx,clients:batch.map(c=>({id:c.id,name:c.name,sector:c.sector||'',title:c.title||'',notes:c.notes||'',update:c.upd||'',next:c.nextNote||c.step||'',lastVisit:c.lastVisit||'',phone:c.phone||''}))});
+      for(const it of (j.items||[])){const c=batch.find(x=>x.id===it.id);if(!c)continue;const s=Math.max(0,Math.min(100,Math.round(+it.score)));if(isNaN(s))continue;
+        c.ai={score:s,level:['high','mid','low'].includes(it.level)?it.level:(s>=70?'high':s>=40?'mid':'low'),reason:String(it.reason||'').slice(0,200),at:Date.now()};if(db)await write('clients/'+c.id,c);done++}
+    }catch(e){if(e&&e.status===501){T.textContent='الذكاء الاصطناعي مش متفعّل. ادخل «الإعدادات» واختار المزوّد واكتب الـAPI key.';$('sAi').disabled=$('sAiAll').disabled=false;return}fail++}
+    renderSum()}
+  if(!db)lsSave();$('sAi').disabled=$('sAiAll').disabled=false;T.textContent='تم تقييم '+done+' عميل'+(fail?' — '+fail+' دفعة فشلت، جرّب تاني.':'.');renderSum()}
+$('sAi').addEventListener('click',()=>aiScore(false));$('sAiAll').addEventListener('click',()=>aiScore(true));
+
 /* ---- Excel import ---- */
 let xRows=[],xCols=[];
-const XF=[['name','اسم العميل',/(عميل|شركه|محل|client|customer|name|اسم)/],['phone','التليفون',/(تليفون|جوال|موبايل|هاتف|رقم|phone|mobile|tel)/],['loc','الموقع / العنوان',/(موقع|عنوان|لوكيشن|لوكيسن|رابط|حي|address|location|map|link)/],['lat','خط العرض',/(خط العرض|^lat|latitude)/],['lng','خط الطول',/(خط الطول|^lng|^lon|longitude)/],['sector','القطاع',/(قطاع|نشاط|مجال|sector|industry)/],['size','الحجم',/(حجم|size|تصنيف)/],['emp','عدد الموظفين',/(موظف|عماله|employees|staff)/]];
+const XF=[['name','اسم العميل',/(عميل|شركه|محل|client|customer|name|اسم)/],['phone','التليفون',/(تليفون|جوال|موبايل|هاتف|رقم|phone|mobile|tel)/],['loc','الموقع / العنوان',/^(?!.*كترون).*(موقع|عنوان|لوكيشن|لوكيسن|رابط|حي|address|location|map|link)/],['lat','خط العرض',/(خط العرض|^lat|latitude)/],['lng','خط الطول',/(خط الطول|^lng|^lon|longitude)/],['sector','القطاع',/(قطاع|نشاط|مجال|sector|industry)/],['size','الحجم',/(حجم|size|تصنيف)/],['emp','عدد الموظفين',/(موظف|عماله|employees|staff)/],['contact','اسم المسؤول',/(اسم المسوول|مسوول|مسؤول|جهه الاتصال|contact)/],['title','المسمى الوظيفي',/(مسمي|مسمى|وظيف|title)/],['email','البريد الإلكتروني',/(بريد|ايميل|email|mail)/],['web','الموقع الإلكتروني',/(كترون|website|web)/],['notes','تفاصيل الزيارة',/(تفاصيل|ملاحظات|notes)/],['upd','آخر أبديت',/(ابديت|تحديث|update)/],['step','الخطوة القادمة',/(خطوه|step)/],['lv','تاريخ آخر زيارة',/(اخر زياره|last)/],['nd','تاريخ المتابعة',/(تاريخ المتابعه)/],['nt','وقت المتابعة',/(وقت المتابعه)/],['outc','نتيجة الزيارة',/(نتيجه|حاله الفرصه)/],['prio','الأولوية',/(اولويه)/],['imp','الأهمية',/(اهميه|importance)/]];
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('xMsg','أقرأ الملف…');
   try{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
@@ -786,6 +827,12 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
   for(const r of xRows){const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;const la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln))c=[la,ln];c=c||coords(loc);
     const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=byName.get(norm(name)+'|'+phone);
     const cl={...(ex||{}),id:ex?ex.id:uid(),name,phone,loc,lat:c?c[0]:(ex?ex.lat:null),lng:c?c[1]:(ex?ex.lng:null),sector:v(r,'sector')||(ex&&ex.sector)||'',emp:emp||(ex&&ex.emp)||null,size:sizeFromText(v(r,'size'))||sizeFromEmp(emp)||(ex&&ex.size)||'',created:ex?ex.created:Date.now()};
+    const sv=k=>v(r,k);
+    for(const [f,k] of [['contact','contact'],['title','title'],['email','email'],['web','web'],['notes','notes'],['upd','upd'],['step','step']])if(sv(k))cl[f]=sv(k);
+    {const im=sv('imp');if(im){const l=/عالي|high|مهم جد/i.test(im)?'high':/متوسط|mid/i.test(im)?'mid':/ضعيف|منخفض|low/i.test(im)?'low':'';if(l)cl.imp=l}}
+    {const iso8=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s:'',lv=iso8(sv('lv')),nd=iso8(sv('nd')),oc=sv('outc'),pr=sv('prio');
+     if(lv&&!(ex&&ex.lastVisit&&ex.lastVisit>lv)){cl.lastVisit=lv;cl.lastStatus='done';if(OUTS.includes(oc))cl.lastOutcome=oc;if(PRIOS.includes(pr))cl.lastPrio=pr;
+       cl.next=nd;cl.nextTime=nd&&/^\d\d:\d\d$/.test(sv('nt'))?sv('nt'):'';cl.nextNote=nd?sv('step'):''}}
     ex?u++:n++;const i=S.clients.findIndex(x=>x.id===cl.id);i<0?S.clients.push(cl):S.clients[i]=cl;if(db)await write('clients/'+cl.id,cl)}
   if(!db)lsSave();renderData();$('xMap').hidden=true;msg('xMsg','تم: '+n+' عميل جديد'+(u?' و'+u+' تحديث':'')+'.')});
 $('xTpl').addEventListener('click',()=>copy('اسم العميل\tالتليفون\tالموقع\tالقطاع\tالحجم\tعدد الموظفين\nمؤسسة مثال\t0500000000\t24.7743, 46.7386\tتجزئة\tمتوسط\t45',$('xTpl'),'نسخ قالب الأعمدة'));
@@ -1166,7 +1213,7 @@ $('demo').addEventListener('click',loadDemo);$('demoClear').addEventListener('cl
 
 /* ================= render + boot ================= */
 function renderData(){remSync();if(ME.role==='rep')startTracking();if(cur==='clients')renderClients();else{const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();fillSel($('pSec'),secs,'كل القطاعات')}
-  if(cur==='dash')renderDash();if(cur==='plan')renderPlan();if(cur==='rep')renderRep();if(cur==='adhoc')renderAdhoc();if(cur==='report')renderReport();if(cur==='settings')renderSettings();if(cur==='users')renderUsers();if(cur==='teams')renderTeams();renderBadge();
+  if(cur==='dash')renderDash();if(cur==='sum')renderSum();if(cur==='plan')renderPlan();if(cur==='rep')renderRep();if(cur==='adhoc')renderAdhoc();if(cur==='report')renderReport();if(cur==='settings')renderSettings();if(cur==='users')renderUsers();if(cur==='teams')renderTeams();renderBadge();
   $('sub').textContent=S.clients.length+' عميل مرشح · '+S.settings.reps.length+' مندوب · '+Object.values(S.plans).filter(p=>p.date===iso(today())).reduce((a,p)=>a+p.stops.length,0)+' زيارة اليوم'}
 $('pDate').value=iso(addD(1));$('rDate').value=iso(today());$('xDate').value=iso(today());$('aDate').value=iso(today());
 function loadLocal(){const L=lsGet(LK,null);if(!L&&!lsGet('fv-demo-done',0)){lsSet('fv-demo-done',1);const d=demoData();S.clients=d.clients;S.plans=d.plans;S.visits=d.visits;S.settings=d.settings;lsSave();lsSet('fv-me','rep_ahmed');setTimeout(()=>toast('دي بيانات تجريبية للتجربة — امسحها من الإعدادات'),600)}else if(L){S.clients=L.clients||[];S.plans=L.plans||{};S.visits=L.visits||[];S.settings=Object.assign(S.settings,L.settings||{})}
@@ -1252,12 +1299,12 @@ function makeApiDb(){
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
       set:b=>send('PUT',c+'/'+encodeURIComponent(id),b).then(()=>{touch('PUT',c+'/'+encodeURIComponent(id),b)}),
       delete:()=>send('DELETE',c+'/'+encodeURIComponent(id))}}}}
-const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',clients:'العملاء',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={dash:'المتابعة',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
+const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',clients:'العملاء',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={dash:'المتابعة',sum:'الملخص',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
 function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const t=b.dataset.tab,s=b.querySelector('.lb');if(m[t]&&s)s.textContent=m[t];if(order&&order[t]!=null)b.style.order=order[t]})}
 function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,adhoc:3,report:4}:null);if(ME.role!=='rep')$('cMerge').hidden=false;$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
-  if(ME.role==='rep'){['live','users','teams','settings','plan','clients'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
+  if(ME.role==='rep'){['live','users','teams','settings','plan','clients','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
 
 /* ================= تحليل الملاحظات (ذكاء اصطناعي + تحليل محلي احتياطي) ================= */

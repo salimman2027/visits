@@ -315,6 +315,57 @@ app.MapPost("/api/ai/visit", async (HttpContext ctx, JsonElement b) =>
     catch (Exception ex) { app.Logger.LogError(ex, "AI call failed"); return Results.StatusCode(502); }
 });
 
+// تقييم أهمية العملاء بالذكاء الاصطناعي (دفعات صغيرة من المتصفح)
+app.MapPost("/api/ai/score", async (HttpContext ctx, JsonElement b) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    var (prov, model, key) = await AiLoad();
+    if (string.IsNullOrWhiteSpace(key)) return Results.Json(new { error = "notenabled" }, statusCode: 501);
+    if (Limited(ctx, "s" + ((string?)ctx.Items["uid"] ?? ""), 120)) return Results.StatusCode(429);
+    if (!b.TryGetProperty("clients", out var arr) || arr.ValueKind != JsonValueKind.Array || arr.GetArrayLength() == 0 || arr.GetArrayLength() > 20) return Results.BadRequest();
+    var lines = new List<string>();
+    foreach (var c in arr.EnumerateArray())
+        lines.Add(JsonSerializer.Serialize(new { id = Str(c, "id", 40), name = Str(c, "name", 120), sector = Str(c, "sector", 80), title = Str(c, "title", 60), notes = Str(c, "notes", 900), update = Str(c, "update", 500), next = Str(c, "next", 200), lastVisit = Str(c, "lastVisit", 12), phone = !string.IsNullOrEmpty(Str(c, "phone", 30)) }));
+    var ctxTxt = (Str(b, "context", 400) ?? "").Trim();
+    const string sys = "أنت محلل مبيعات. هتاخد قايمة عملاء مصانع وشركات مع ملاحظات زيارات مندوب مبيعات ميداني، وتقيّم أهمية كل عميل كفرصة بيع. " +
+        "ارجع JSON فقط بالشكل {\"items\":[{\"id\":\"...\",\"score\":0-100,\"level\":\"high|mid|low\",\"reason\":\"سبب مختصر بالعربي في جملة واحدة\"}]} بنفس id اللي اتبعت. " +
+        "معايير الدرجة: ارفع الدرجة لو في موعد أو ديمو أو عرض سعر، أو مقابلة صاحب القرار، أو مشكلة واضحة في النظام الحالي، أو ميزانية أو خطة قريبة، أو مصنع كبير. " +
+        "اخفضها لو العميل مقفول أو راضي عن نظامه أو دفع لنظام تاني حديثًا أو مفيش نية أو مفيش جهة اتصال. high من 70 فوق، mid من 40 لـ 69، low تحت 40. متخترعش معلومات مش في البيانات.";
+    var user = (ctxTxt == "" ? "" : "سياق المنتج اللي بنبيعه: " + ctxTxt + "\n") + "العملاء (سطر JSON لكل عميل):\n" + string.Join("\n", lines);
+    HttpRequestMessage rq; Func<JsonElement, string?> pick;
+    if (prov == "openai")
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/chat/completions") { Content = new StringContent(JsonSerializer.Serialize(new { model = model ?? "gpt-4o-mini", response_format = new { type = "json_object" }, messages = new object[] { new { role = "system", content = sys }, new { role = "user", content = user } } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("Authorization", "Bearer " + key);
+        pick = e => e.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+    }
+    else if (prov == "gemini")
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://generativelanguage.googleapis.com/v1beta/models/" + Uri.EscapeDataString(model ?? "gemini-2.5-flash") + ":generateContent") { Content = new StringContent(JsonSerializer.Serialize(new { systemInstruction = new { parts = new[] { new { text = sys } } }, contents = new[] { new { role = "user", parts = new[] { new { text = user } } } }, generationConfig = new { responseMimeType = "application/json" } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("x-goog-api-key", key);
+        pick = e => e.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+    }
+    else
+    {
+        rq = new HttpRequestMessage(HttpMethod.Post, "https://api.anthropic.com/v1/messages") { Content = new StringContent(JsonSerializer.Serialize(new { model = model ?? "claude-haiku-5-5", max_tokens = 3000, system = sys, messages = new[] { new { role = "user", content = user } } }), Encoding.UTF8, "application/json") };
+        rq.Headers.Add("x-api-key", key); rq.Headers.Add("anthropic-version", "2023-06-01");
+        pick = e => e.GetProperty("content")[0].GetProperty("text").GetString();
+    }
+    try
+    {
+        using var scoreHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
+        using var rs = await scoreHttp.SendAsync(rq);
+        var body = await rs.Content.ReadAsStringAsync();
+        if (!rs.IsSuccessStatusCode) { app.Logger.LogError("AI score {Prov} error {Code}: {Body}", prov, (int)rs.StatusCode, body.Length > 300 ? body[..300] : body); return Results.Json(new { error = "provider", status = (int)rs.StatusCode }, statusCode: 502); }
+        using var doc = JsonDocument.Parse(body);
+        var t = pick(doc.RootElement) ?? "";
+        var i = t.IndexOf('{'); var j = t.LastIndexOf('}');
+        if (i < 0 || j < i) return Results.StatusCode(502);
+        return Results.Content(t.Substring(i, j - i + 1), "application/json");
+    }
+    catch (Exception ex) { app.Logger.LogError(ex, "AI score failed"); return Results.StatusCode(502); }
+});
+
 static double? Num(JsonElement e, string name) =>
     e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
 
