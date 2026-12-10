@@ -321,6 +321,110 @@ app.MapPost("/api/wipe", async (HttpContext ctx, JsonElement b) =>
     return Results.NoContent();
 });
 
+// ---------- مكالمات السنترال (قراءة بس): السيرفر بيدخل لوحة السنترال بحساب مراقب ويجيب /api/calls ----------
+// الإعدادات (في appsettings.Production.json): Pbx:Url (مثال https://host/calls) و Pbx:User و Pbx:Password
+var pbxUrl = (builder.Configuration["Pbx:Url"] ?? "").Trim().TrimEnd('/');
+var pbxUser = builder.Configuration["Pbx:User"] ?? "";
+var pbxPass = builder.Configuration["Pbx:Password"] ?? "";
+var pbxHttp = new HttpClient(new HttpClientHandler { UseCookies = false }) { Timeout = TimeSpan.FromSeconds(25) };
+var pbxCookie = "";
+var pbxCache = new System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime t, string json)>();
+var pbxLock = new SemaphoreSlim(1, 1);
+
+async Task<string> PbxLogin()
+{
+    using var rq = new HttpRequestMessage(HttpMethod.Post, pbxUrl + "/api/auth/login")
+    { Content = new StringContent(JsonSerializer.Serialize(new { username = pbxUser, password = pbxPass, remember = true }), Encoding.UTF8, "application/json") };
+    using var rs = await pbxHttp.SendAsync(rq);
+    if (!rs.IsSuccessStatusCode || !rs.Headers.TryGetValues("Set-Cookie", out var cks)) return "";
+    return string.Join("; ", cks.Select(x => x.Split(';')[0]).Where(x => x.Contains('=')));
+}
+
+async Task<string?> PbxCalls(string from, string to)
+{
+    var ckey = from + "|" + to;
+    if (pbxCache.TryGetValue(ckey, out var hit) && DateTime.UtcNow - hit.t < TimeSpan.FromSeconds(60)) return hit.json;
+    for (var attempt = 0; attempt < 2; attempt++)
+    {
+        if (pbxCookie == "")
+        {
+            await pbxLock.WaitAsync();
+            try { if (pbxCookie == "") pbxCookie = await PbxLogin(); } finally { pbxLock.Release(); }
+        }
+        if (pbxCookie == "") return null;
+        using var rq = new HttpRequestMessage(HttpMethod.Get, pbxUrl + "/api/calls?from=" + from + "&to=" + to);
+        rq.Headers.Add("Cookie", pbxCookie);
+        using var rs = await pbxHttp.SendAsync(rq);
+        if ((int)rs.StatusCode == 401) { pbxCookie = ""; continue; }
+        if (!rs.IsSuccessStatusCode) return null;
+        var j = await rs.Content.ReadAsStringAsync();
+        pbxCache[ckey] = (DateTime.UtcNow, j);
+        return j;
+    }
+    return null;
+}
+
+app.MapGet("/api/pbx/calls", async (HttpContext ctx, string from, string to) =>
+{
+    if (pbxUrl == "" || pbxUser == "") return Results.Json(new { enabled = false, calls = Array.Empty<object>() });
+    if (!DateTime.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var f)
+        || !DateTime.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t)
+        || t < f || (t - f).TotalDays > 92) return Results.BadRequest();
+    if (Limited(ctx, "p" + ((string?)ctx.Items["uid"] ?? ""), 120)) return Results.StatusCode(429);
+    // المندوب يشوف مكالمات تحويلته بس، ومدير الفريق تحويلات فريقه، والأدمن الكل
+    HashSet<string>? exts = null;
+    if (NotAdmin(ctx))
+    {
+        exts = new HashSet<string>();
+        var me = (string?)ctx.Items["rep"] ?? "";
+        await using var c = new SqlConnection(cs); await c.OpenAsync();
+        await using var cmd = new SqlCommand("SELECT TOP 1 Data FROM dbo.Settings", c);
+        if ((await cmd.ExecuteScalarAsync()) is string d && d != "")
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(d);
+                if (doc.RootElement.TryGetProperty("reps", out var rs0) && rs0.ValueKind == JsonValueKind.Array)
+                    foreach (var x in rs0.EnumerateArray())
+                    {
+                        var ext = x.TryGetProperty("ext", out var ev) ? ev.ToString().Trim() : "";
+                        if (ext == "") continue;
+                        var mine = IsMgr(ctx) ? x.TryGetProperty("team", out var tv) && tv.GetString() == me
+                                              : x.TryGetProperty("id", out var iv) && iv.GetString() == me;
+                        if (mine) exts.Add(ext);
+                    }
+            }
+            catch (JsonException) { }
+        }
+    }
+    string? json;
+    try { json = await PbxCalls(from, to); }
+    catch (Exception) { json = null; }
+    if (json == null) return Results.StatusCode(502);
+    var list = new List<object>();
+    try
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            foreach (var x in doc.RootElement.EnumerateArray())
+            {
+                var ext = x.TryGetProperty("ext", out var ev) ? ev.ToString() : "";
+                if (exts != null && !exts.Contains(ext)) continue;
+                list.Add(new
+                {
+                    time = x.TryGetProperty("time", out var tm) ? tm.GetString() : null,
+                    ext,
+                    dir = x.TryGetProperty("dir", out var dv) ? dv.GetString() : null,
+                    status = x.TryGetProperty("status", out var sv) ? sv.GetString() : null,
+                    talkSec = x.TryGetProperty("talkSec", out var ts) && ts.ValueKind == JsonValueKind.Number ? ts.GetInt32() : 0,
+                    number = x.TryGetProperty("number", out var nv) ? nv.ToString() : ""
+                });
+            }
+    }
+    catch (JsonException) { return Results.StatusCode(502); }
+    return Results.Json(new { enabled = true, calls = list });
+});
+
 app.MapGet("/api/ai/config", async (HttpContext ctx) =>
 {
     if (NotAdmin(ctx)) return Results.StatusCode(403);
