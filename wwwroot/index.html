@@ -773,13 +773,17 @@ function renderClients(){const secs=[...new Set(S.clients.map(c=>c.sector).filte
 ['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
 $('cDelAll').addEventListener('click',async()=>{const b=$('cDelAll'),n=S.clients.length;if(!n){toast('مفيش عملاء');return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='هتمسح '+n+' عميل نهائيًا — اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح كل العملاء'},5000);return}
-  delete b.dataset.sure;b.disabled=true;b.textContent='بمسح…';const all=[...S.clients];S.clients=[];renderData();
-  for(const c of all)await erase('clients/'+c.id);b.disabled=false;b.textContent='مسح كل العملاء';toast('اتمسح '+n+' عميل')});
+  delete b.dataset.sure;b.textContent='مسح كل العملاء';const code=prompt('اكتب كود المسح للتأكيد');if(!code)return;
+  b.disabled=true;b.textContent='بمسح…';
+  try{await api('POST','wipe',{what:'clients',code});S.clients=[];renderData();if(db&&db.start)db.start();toast('اتمسح '+n+' عميل')}
+  catch(e){toast(e&&e.status===403?'الكود غلط':'تعذّر المسح، اتأكد من النت',1)}
+  b.disabled=false;b.textContent='مسح كل العملاء'});
 $('vDelAll').addEventListener('click',async()=>{const b=$('vDelAll'),pl=Object.values(S.plans),nv=S.visits.length;if(!nv&&!pl.length){toast('مفيش زيارات ولا خطط');return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='هتمسح '+nv+' زيارة و'+pl.length+' خطة نهائيًا — اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح كل الزيارات والخطط'},5000);return}
-  delete b.dataset.sure;b.disabled=true;b.textContent='بمسح…';const vs=[...S.visits];S.visits=[];S.plans={};
+  delete b.dataset.sure;b.textContent='مسح كل الزيارات والخطط';const code=prompt('اكتب كود المسح للتأكيد');if(!code)return;
+  b.disabled=true;b.textContent='بمسح…';try{await api('POST','wipe',{what:'visits',code})}catch(e){toast(e&&e.status===403?'الكود غلط':'تعذّر المسح، اتأكد من النت',1);b.disabled=false;return}
+  S.visits=[];S.plans={};
   S.clients.forEach(c=>{['lastVisit','lastStatus','lastOutcome','lastPrio','next','nextTime','nextNote','nextRep','nextOk'].forEach(f=>delete c[f])});renderData();
-  for(const v of vs)await erase('visits/'+v.id);for(const p of pl)await erase('plans/'+p.id);
   for(const c of S.clients)if(db)await write('clients/'+c.id,c);
   b.disabled=false;b.textContent='مسح كل الزيارات والخطط';toast('اتمسحت '+nv+' زيارة و'+pl.length+' خطة')});
 $('cMerge').addEventListener('click',async()=>{const b=$('cMerge'),g={};S.clients.forEach(c=>{(g[nkey(c.name)]=g[nkey(c.name)]||[]).push(c)});

@@ -197,6 +197,22 @@ app.MapPut("/api/managers/{team}", async (HttpContext ctx, string team, JsonElem
     return Results.NoContent();
 });
 
+// مسح جماعي: للأدمن فقط وبكود مسح (WipeCode في الإعدادات، الافتراضي 0450)
+app.MapPost("/api/wipe", async (HttpContext ctx, JsonElement b) =>
+{
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
+    if (Limited(ctx, "w" + ((string?)ctx.Items["uid"] ?? ""), 10)) return Results.StatusCode(429);
+    var want = (builder.Configuration["WipeCode"] ?? "0450").Trim();
+    var got = (Str(b, "code", 50) ?? "").Trim();
+    if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(want), Encoding.UTF8.GetBytes(got))) { await Task.Delay(500); return Results.StatusCode(403); }
+    var what = Str(b, "what", 20);
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    var sql = what == "clients" ? "DELETE FROM dbo.Clients" : what == "visits" ? "DELETE FROM dbo.Visits; DELETE FROM dbo.Plans" : "";
+    if (sql == "") return Results.BadRequest();
+    await using var cmd = new SqlCommand(sql, c); await cmd.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
 app.MapPost("/api/password", async (HttpContext ctx, JsonElement b) =>
 {
     var old = Str(b, "old", 200) ?? ""; var nw = Str(b, "new", 200) ?? "";
