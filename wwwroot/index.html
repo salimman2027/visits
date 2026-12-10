@@ -512,6 +512,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   </div>
   <div class="slip"><h2>العملاء حسب الأهمية</h2><div class="row" style="margin-bottom:8px"><span class="seg" id="sSeg"></span></div><div id="sList"></div></div>
   <div class="slip"><h2>المتابعات القادمة</h2><div id="sFollow"></div></div>
+  <div class="slip"><h2>القطاعات</h2><div id="sSec"></div></div>
+  <div class="slip"><h2>الأنظمة اللي ذكرها العملاء</h2><div id="sSys"></div><div class="hint">العدد من مرات ذكر الاسم في ملاحظات الزيارات، فممكن يكون أقل من الواقع.</div></div>
 </section>
 <section class="tab" id="t-report">
   <div class="slip noprint">
@@ -808,6 +810,10 @@ function renderSum(){
   $('sSeg').replaceChildren(...[['all','الكل'],['high','عالية'],['mid','متوسطة'],['low','ضعيفة'],['none','بدون تقييم']].map(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t+(k==='none'?' '+none:k!=='all'?' '+cnt(k):'');b.setAttribute('aria-pressed',sFilter===k);b.onclick=()=>{sFilter=k;renderSum()};return b}));
   const list=cl.filter(c=>sFilter==='all'||(sFilter==='none'?!impOf(c):impOf(c)===sFilter)).sort((a,b)=>scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ar')).slice(0,80);
   $('sList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${impOf(c)==='high'?'var(--coral)':impOf(c)==='low'?'#9aa7b8':'var(--g2)'}">${scoreOf(c)>=0?scoreOf(c):'—'}</span><div><b>${esc(c.name)}</b><small>${esc([c.contact,c.title,c.phone].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${impChip(c)}${c.sector?'<span class="chip gray">'+esc(c.sector)+'</span>':''}${cliStatus(c)}</div>${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}${c.step||c.nextNote?'<div class="hint">الخطوة: '+esc(c.nextNote||c.step)+'</div>':''}</div></div>`).join(''):'<div class="empty">مفيش عملاء في الفلتر ده</div>';
+  const bars=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([t,n])=>`<div style="display:grid;grid-template-columns:minmax(80px,140px) 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:14px"><span>${esc(t)}</span><span style="background:var(--line);border-radius:99px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(n/mx*100)}%;background:var(--g2);border-radius:99px"></i></span><b>${n}</b></div>`).join(''):'<div class="empty">مفيش بيانات</div>'};
+  {const m={};cl.forEach(c=>{const s=(c.sector||'').split(/\s*-\s*/)[0].trim()||'غير محدد';m[s]=(m[s]||0)+1});$('sSec').innerHTML=bars(Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10))}
+  {const SY=[['أودو',/أودو|odoo/i],['سماك',/سماك/],['موداد',/موداد|مداد/],['مايكروتك',/مايكروتك/],['SAP / لوجيكس',/SAP|لوجيكس/i],['أوراكل',/أوراكل|oracle/i]];
+   $('sSys').innerHTML=bars(SY.map(([t,re])=>[t,cl.filter(c=>re.test((c.notes||'')+' '+(c.upd||'')+' '+(c.step||''))).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]))}
   const fl=cl.filter(c=>c.next).sort((a,b)=>(a.next+(a.nextTime||'')).localeCompare(b.next+(b.nextTime||''))).slice(0,40);
   $('sFollow').innerHTML=fl.length?fl.map(c=>`<div class="item"><span class="n ${c.next<T?'no':''}">${dOf(c.next).getDate()}</span><div><b>${esc(c.name)}</b><small>${esc(fmt(c.next))}${c.nextTime?' '+esc(fmtT(c.nextTime)):''}${c.next<T?' · متأخرة':''}${c.nextNote?' · '+esc(c.nextNote):''}</small></div></div>`).join(''):'<div class="empty">مفيش متابعات مجدولة</div>'}
 async function aiScore(all){
