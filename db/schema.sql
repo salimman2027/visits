@@ -58,3 +58,5 @@ CREATE TABLE dbo.PwReset(TokenHash char(64) NOT NULL PRIMARY KEY, UserId nvarcha
 
 IF OBJECT_ID(N'dbo.AiConfig') IS NULL
 CREATE TABLE dbo.AiConfig(Id int NOT NULL PRIMARY KEY, Provider nvarchar(20) NOT NULL, Model nvarchar(100) NULL, KeyEnc nvarchar(max) NULL);
+
+IF COL_LENGTH('dbo.Users','Tpl') IS NULL ALTER TABLE dbo.Users ADD Tpl nvarchar(max) NULL;

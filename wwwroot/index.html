@@ -787,13 +787,27 @@ function tplDefaults(){return[
 /* القايمة بتتحفظ في الإعدادات (msgList): الأدمن يضيف ويمسح ويعدّل. القالب القديم (msgTpls) بيتنقل مرة واحدة */
 function tplList(){if(Array.isArray(S.settings.msgList))return S.settings.msgList;const sv=S.settings.msgTpls||{};return tplDefaults().map(d=>sv[d.id]?{id:d.id,name:sv[d.id].name||d.name,subject:sv[d.id].subject||d.subject,text:sv[d.id].text||d.text}:d)}
 function msgTpls(){return tplList().concat([{id:'thanks',name:'شكر بعد الزيارة',subject:'شكرًا لوقتكم',text:S.settings.thkTpl||THK_DEF}]).map(t=>({k:t.id,name:t.name||'قالب',subject:t.subject||'',text:t.text||''}))}
-function msgModal(ch,o){const to=ch==='wa'?waNum(o.phone):mailOf(o);if(!to){toast(ch==='wa'?'مفيش رقم واتساب للعميل':'مفيش إيميل للعميل',1);return}
-  const T=msgTpls(),rn0=repName(o.rep||ME.repId||''),rn=rn0&&rn0!=='—'?rn0:'',vars={client:o.name||'',rep:rn},d=document.createElement('div');d.className='mdl';
-  d.innerHTML='<div class="slip"><h2>'+(ch==='wa'?'رسالة واتساب':'رسالة إيميل')+' — '+esc(o.name||'')+'</h2><div class="f"><label for="mgT">القالب</label><select id="mgT">'+T.map(t=>'<option value="'+t.k+'">'+esc(t.name)+'</option>').join('')+'</select></div>'
-    +(ch==='mail'?'<div class="f"><label for="mgS">العنوان</label><input id="mgS" type="text"></div>':'')+'<div class="f"><label for="mgX">نص الرسالة (تقدر تعدّله قبل الإرسال)</label><textarea id="mgX" rows="6"></textarea></div><div class="wrapr"><button class="btn pri" id="mgOk">'+(ch==='wa'?'فتح واتساب':'فتح الإيميل')+'</button><button class="btn" id="mgNo">إلغاء</button></div></div>';
-  document.body.appendChild(d);const fill=()=>{const t=T.find(x=>x.k===$('mgT').value);$('mgX').value=tpl(t.text,vars).replace(/\s*معكم\s*[.،]\s*/g,' ').replace(/ {2,}/g,' ').replace(/ \n/g,'\n');if(ch==='mail')$('mgS').value=tpl(t.subject,vars)};fill();$('mgT').onchange=fill;
+/* قوالبي: بتتحفظ على السيرفر لكل مستخدم (وعلى الجهاز كنسخة احتياطية) */
+let MYTPL=null;
+async function myTpls(){if(MYTPL)return MYTPL;try{const r=await api('GET','me/templates');MYTPL=Array.isArray(r)?r:[];lsSet('fv-mytpl',MYTPL)}catch{MYTPL=lsGet('fv-mytpl',[])}return MYTPL}
+async function saveMyTpls(l){MYTPL=l;lsSet('fv-mytpl',l);try{await api('PUT','me/templates',l)}catch{toast('اتحفظ على الجهاز بس — هيتحفظ على السيرفر لما النت يرجع',1)}}
+async function msgModal(ch,o){const to=ch==='wa'?waNum(o.phone):mailOf(o);if(!to){toast(ch==='wa'?'مفيش رقم واتساب للعميل':'مفيش إيميل للعميل',1);return}
+  const mine=await myTpls(),T=msgTpls().map(t=>({...t,mine:0})).concat(mine.map(t=>({k:'u_'+t.id,id:t.id,name:t.name||'قالبي',subject:t.subject||'',text:t.text||'',mine:1}))),
+    rn0=repName(o.rep||ME.repId||''),rn=rn0&&rn0!=='—'?rn0:'',vars={client:o.name||'',rep:rn},d=document.createElement('div');d.className='mdl';
+  const opt=t=>'<option value="'+esc(t.k)+'">'+esc(t.name)+'</option>';
+  d.innerHTML='<div class="slip"><h2>'+(ch==='wa'?'رسالة واتساب':'رسالة إيميل')+' — '+esc(o.name||'')+'</h2><div class="f"><label for="mgT">القالب</label><select id="mgT"><optgroup label="قوالب الشركة">'+T.filter(t=>!t.mine).map(opt).join('')+'</optgroup>'+(mine.length?'<optgroup label="قوالبي">'+T.filter(t=>t.mine).map(opt).join('')+'</optgroup>':'')+'</select></div>'
+    +(ch==='mail'?'<div class="f"><label for="mgS">العنوان</label><input id="mgS" type="text"></div>':'')+'<div class="f"><label for="mgX">نص الرسالة (تقدر تعدّله قبل الإرسال)</label><textarea id="mgX" rows="6"></textarea></div><div class="wrapr"><button class="btn pri" id="mgOk">'+(ch==='wa'?'فتح واتساب':'فتح الإيميل')+'</button><button class="btn" id="mgNo">إلغاء</button></div>'
+    +'<div class="wrapr" style="margin-top:6px"><button class="btn sm" id="mgNew">حفظ كقالب جديد ليّا</button><button class="btn sm" id="mgUpd" hidden>تحديث قالبي</button><button class="btn sm warn" id="mgDel" hidden>حذف قالبي</button></div></div>';
+  document.body.appendChild(d);const cur=()=>T.find(x=>x.k===$('mgT').value);
+  const fill=()=>{const t=cur();$('mgX').value=tpl(t.text,vars).replace(/\s*معكم\s*[.،]\s*/g,' ').replace(/ {2,}/g,' ').replace(/ \n/g,'\n');if(ch==='mail')$('mgS').value=tpl(t.subject,vars);$('mgUpd').hidden=$('mgDel').hidden=!t.mine};fill();$('mgT').onchange=fill;
+  // نرجّع الاسمين لمتغيرات علشان القالب يفضل صالح لأي عميل
+  const gen=s=>{let r=s;if(o.name)r=r.split(o.name).join('{client}');if(rn)r=r.split(rn).join('{rep}');return r.trim()};
   const close=()=>d.remove();$('mgNo').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  $('mgOk').onclick=()=>{const tx=$('mgX').value.trim();if(!tx)return;if(ch==='wa')waOpen(to,tx);else location.href='mailto:'+to+'?subject='+encodeURIComponent($('mgS').value)+'&body='+encodeURIComponent(tx);close()}}
+  $('mgOk').onclick=()=>{const tx=$('mgX').value.trim();if(!tx)return;if(ch==='wa')waOpen(to,tx);else location.href='mailto:'+to+'?subject='+encodeURIComponent($('mgS').value)+'&body='+encodeURIComponent(tx);close()};
+  $('mgNew').onclick=async()=>{const tx=gen($('mgX').value);if(!tx)return;const n=(prompt('اسم القالب',cur().mine?'':cur().name+' (تعديلي)')||'').trim();if(!n)return;
+    await saveMyTpls(mine.concat([{id:uid(),name:n,subject:ch==='mail'?gen($('mgS').value):'',text:tx}]));toast('اتحفظ في قوالبي');close()};
+  $('mgUpd').onclick=async()=>{const t=cur(),tx=gen($('mgX').value);if(!t.mine||!tx)return;await saveMyTpls(mine.map(x=>x.id===t.id?{...x,text:tx,subject:ch==='mail'?gen($('mgS').value):x.subject}:x));toast('اتحدّث قالبك');close()};
+  $('mgDel').onclick=async()=>{const t=cur();if(!t.mine)return;if(!$('mgDel').dataset.sure){$('mgDel').dataset.sure=1;$('mgDel').textContent='اضغط تاني للتأكيد';return}await saveMyTpls(mine.filter(x=>x.id!==t.id));toast('اتحذف قالبك');close()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wa],[data-ml]');if(!b)return;const c=S.clients.find(x=>x.id===(b.dataset.wa||b.dataset.ml));if(c)msgModal(b.dataset.wa?'wa':'mail',{name:c.name,phone:c.phone,email:c.email,rep:c.owner})});
 const last9=s=>String(s||'').replace(/\D/g,'').slice(-9);
 const fmtDur=s=>{const m=Math.floor(s/60);return m>=60?Math.floor(m/60)+'س '+(m%60)+'د':m+':'+String(s%60).padStart(2,'0')+'د'};

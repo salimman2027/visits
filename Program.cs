@@ -197,6 +197,29 @@ app.MapPut("/api/managers/{team}", async (HttpContext ctx, string team, JsonElem
     return Results.NoContent();
 });
 
+// قوالب الرسائل الشخصية: كل مستخدم (مندوب/مدير/أدمن) يحفظ قوالبه هو بس
+app.MapGet("/api/me/templates", async (HttpContext ctx) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var cmd = new SqlCommand("SELECT Tpl FROM dbo.Users WHERE Id=@i", c);
+    cmd.Parameters.AddWithValue("@i", (string?)ctx.Items["uid"] ?? "");
+    var tp = (await cmd.ExecuteScalarAsync()) as string;
+    return Results.Content(string.IsNullOrWhiteSpace(tp) ? "[]" : tp, "application/json; charset=utf-8");
+});
+
+app.MapPut("/api/me/templates", async (HttpContext ctx, JsonElement b) =>
+{
+    if (b.ValueKind != JsonValueKind.Array || b.GetArrayLength() > 40) return Results.BadRequest();
+    var raw = b.GetRawText();
+    if (raw.Length > 60000) return Results.BadRequest();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var cmd = new SqlCommand("UPDATE dbo.Users SET Tpl=@t WHERE Id=@i", c);
+    cmd.Parameters.AddWithValue("@t", raw);
+    cmd.Parameters.AddWithValue("@i", (string?)ctx.Items["uid"] ?? "");
+    await cmd.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
 app.MapPost("/api/password", async (HttpContext ctx, JsonElement b) =>
 {
     var old = Str(b, "old", 200) ?? ""; var nw = Str(b, "new", 200) ?? "";
