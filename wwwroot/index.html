@@ -380,7 +380,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 
   <div class="slip">
     <h2>قائمة العملاء المرشحين <span class="hint" id="cliCount"></span></h2>
-    <div class="wrapr" style="margin-bottom:8px"><button type="button" class="btn sm" id="cMerge" hidden>دمج العملاء المكررين</button></div>
+    <div class="wrapr" style="margin-bottom:8px"><button type="button" class="btn sm" id="cMerge" hidden>دمج العملاء المكررين</button><button type="button" class="btn sm warn" id="cDelAll" hidden>مسح كل العملاء</button></div>
     <div class="row" style="margin-bottom:8px"><input id="cQ" placeholder="بحث بالاسم أو التليفون أو الموقع"><button type="button" class="mic" data-mic="cQ" data-kind="replace" aria-label="بحث بالصوت"></button></div>
     <div class="two"><select id="cSec"><option value="">كل القطاعات</option></select><select id="cSize"><option value="">كل الأحجام</option><option>كبير</option><option>متوسط</option><option>صغير</option></select></div>
     <div id="cliList" style="margin-top:8px"></div>
@@ -753,6 +753,7 @@ $('kClear').addEventListener('click',()=>{cliReset();msg('kMsg','')});
 $('cliForm').addEventListener('submit',e=>{e.preventDefault();const name=$('kName').value.trim();if(!name){msg('kMsg','اكتب أو قل اسم العميل',1);return}
   const loc=$('kLoc').value.trim(),c=coords(loc),old=editCli&&clientById(editCli)||{};
   const cl={...old,id:editCli||uid(),name,phone:$('kPhone').value.trim(),sector:$('kSector').value.trim(),size:kSize||sizeFromEmp(+$('kEmp').value),emp:$('kEmp').value?+$('kEmp').value:null,loc,lat:c?c[0]:(old.lat??null),lng:c?c[1]:(old.lng??null),created:old.created||Date.now()};
+  if(ME.role==='rep')cl.owner=ME.repId;
   if(loc&&!c&&old.loc!==loc){cl.lat=null;cl.lng=null}
   {const ph=digits(cl.phone),dup=S.clients.find(x=>x.id!==cl.id&&(nkey(x.name)===nkey(name)||(ph.length>=7&&digits(x.phone)===ph)));
    if(dup){msg('kMsg','العميل موجود بالفعل باسم «'+dup.name+'»'+(dup.phone?' ('+dup.phone+')':'')+' — افتحه من القايمة وعدّله بدل ما تضيفه تاني.',1);return}}
@@ -761,10 +762,14 @@ function fillSel(sel,vals,first){const v=sel.value;sel.innerHTML='<option value=
 function cliStatus(c){const t=iso(today()),oc=c.lastOutcome?'<span class="chip '+outCls(c.lastOutcome)+'">'+esc(outN(c.lastOutcome))+'</span>':'';if(c.next&&c.next<=t)return oc+'<span class="chip hot">متابعة مستحقة '+esc(fmt(c.next))+'</span>';if(c.next)return oc+'<span class="chip">متابعة '+esc(fmt(c.next))+(c.nextTime?' '+fmtT(c.nextTime):'')+'</span>';if(oc)return oc;if(c.lastStatus==='done')return'<span class="chip ok">زِير '+esc(fmt(c.lastVisit))+'</span>';if(c.lastStatus==='notdone')return'<span class="chip hot">لم تتم '+esc(fmt(c.lastVisit))+'</span>';return'<span class="chip gray">لم يُزر</span>'}
 function filterCli(q,sec,size,due){const t=iso(today());q=norm(q).toLowerCase();return S.clients.filter(c=>(!sec||c.sector===sec)&&(!size||c.size===size)&&(!q||norm([c.name,c.phone,c.loc,c.sector].join(' ')).toLowerCase().includes(q))&&(!due||(due==='due'?c.next&&c.next<=($('pDate').value||t):!c.lastStatus))).sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
 function renderClients(){const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();$('sectors').innerHTML=secs.map(s=>'<option value="'+esc(s)+'">').join('');fillSel($('cSec'),secs,'كل القطاعات');fillSel($('pSec'),secs,'كل القطاعات');
-  const list=filterCli($('cQ').value,$('cSec').value,$('cSize').value);$('cliCount').textContent='('+S.clients.length+')';
+  const mine=c=>ME.role!=='rep'||c.owner===ME.repId,list=filterCli($('cQ').value,$('cSec').value,$('cSize').value).filter(mine);$('cliCount').textContent='('+S.clients.filter(mine).length+')';
   $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}${impChip(c)}</div>${c.contact||c.title?'<small>'+esc([c.contact,c.title].filter(Boolean).join(' — '))+'</small>':''}${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}</div>
-    <div class="acts"><a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
+    <div class="acts"><a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.filter(mine).length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
 ['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
+$('cDelAll').addEventListener('click',async()=>{const b=$('cDelAll'),n=S.clients.length;if(!n){toast('مفيش عملاء');return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='هتمسح '+n+' عميل نهائيًا — اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح كل العملاء'},5000);return}
+  delete b.dataset.sure;b.disabled=true;b.textContent='بمسح…';const all=[...S.clients];S.clients=[];renderData();
+  for(const c of all)await erase('clients/'+c.id);b.disabled=false;b.textContent='مسح كل العملاء';toast('اتمسح '+n+' عميل')});
 $('cMerge').addEventListener('click',async()=>{const b=$('cMerge'),g={};S.clients.forEach(c=>{(g[nkey(c.name)]=g[nkey(c.name)]||[]).push(c)});
   const groups=Object.values(g).filter(a=>a.length>1);if(!groups.length){toast('مفيش عملاء مكررين');return}
   const n=groups.reduce((s,a)=>s+a.length-1,0);
@@ -823,10 +828,11 @@ $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
 $('xDl').addEventListener('click',async()=>{try{await loadXLSX();const ws=XLSX.utils.aoa_to_sheet([XF.map(x=>x[1])]);ws['!cols']=[30,16,40,14,14,22,12,14].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'العملاء');XLSX.writeFile(wb,'قالب-العملاء.xlsx')}catch{msg('xMsg','تعذّر تنزيل القالب، اتأكد من الإنترنت',1)}});
 $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'';if(!g('name')){msg('xMsg','اختر عمود اسم العميل',1);return}
-  let n=0,u=0;const byName=new Map(S.clients.map(c=>[norm(c.name)+'|'+digits(c.phone),c]));
+  let n=0,u=0;const byName=new Map(S.clients.filter(c=>ME.role!=='rep'||c.owner===ME.repId).map(c=>[norm(c.name)+'|'+digits(c.phone),c]));
   for(const r of xRows){const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;const la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln))c=[la,ln];c=c||coords(loc);
     const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=byName.get(norm(name)+'|'+phone);
     const cl={...(ex||{}),id:ex?ex.id:uid(),name,phone,loc,lat:c?c[0]:(ex?ex.lat:null),lng:c?c[1]:(ex?ex.lng:null),sector:v(r,'sector')||(ex&&ex.sector)||'',emp:emp||(ex&&ex.emp)||null,size:sizeFromText(v(r,'size'))||sizeFromEmp(emp)||(ex&&ex.size)||'',created:ex?ex.created:Date.now()};
+    if(ME.role==='rep')cl.owner=ME.repId;
     const sv=k=>v(r,k);
     for(const [f,k] of [['contact','contact'],['title','title'],['email','email'],['web','web'],['notes','notes'],['upd','upd'],['step','step']])if(sv(k))cl[f]=sv(k);
     {const im=sv('imp');if(im){const l=/عالي|high|مهم جد/i.test(im)?'high':/متوسط|mid/i.test(im)?'mid':/ضعيف|منخفض|low/i.test(im)?'low':'';if(l)cl.imp=l}}
@@ -1299,12 +1305,12 @@ function makeApiDb(){
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
       set:b=>send('PUT',c+'/'+encodeURIComponent(id),b).then(()=>{touch('PUT',c+'/'+encodeURIComponent(id),b)}),
       delete:()=>send('DELETE',c+'/'+encodeURIComponent(id))}}}}
-const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',clients:'العملاء',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={dash:'المتابعة',sum:'الملخص',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
+const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',clients:'عملائي',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={dash:'المتابعة',sum:'الملخص',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
 function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const t=b.dataset.tab,s=b.querySelector('.lb');if(m[t]&&s)s.textContent=m[t];if(order&&order[t]!=null)b.style.order=order[t]})}
-function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,adhoc:3,report:4}:null);if(ME.role!=='rep')$('cMerge').hidden=false;$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
+function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,adhoc:3,clients:4,report:5}:null);if(ME.role!=='rep'){$('cMerge').hidden=false;$('cDelAll').hidden=false}$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
-  if(ME.role==='rep'){['live','users','teams','settings','plan','clients','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
+  if(ME.role==='rep'){['live','users','teams','settings','plan','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
 
 /* ================= تحليل الملاحظات (ذكاء اصطناعي + تحليل محلي احتياطي) ================= */
