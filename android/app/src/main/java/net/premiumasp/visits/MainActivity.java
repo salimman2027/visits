@@ -14,6 +14,16 @@ public class MainActivity extends Activity {
     WebView web;
     ValueCallback<Uri[]> chooser;
 
+    // اتصال: يفتح NQ Phone (sa.nq.phone) ويتصل بالرقم على طول، ولو مش متسطّب يفتح برنامج الاتصال العادي
+    void dial(Uri tel) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, tel).setPackage("sa.nq.phone");
+            startActivity(i);
+        } catch (Exception e) {
+            try { startActivity(new Intent(Intent.ACTION_DIAL, tel)); } catch (Exception ignored) {}
+        }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         java.util.ArrayList<String> need = new java.util.ArrayList<>(java.util.Arrays.asList(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA));
@@ -32,6 +42,7 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replaceAll("Version/[0-9.]+ ", ""));
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if ("tel".equals(r.getUrl().getScheme())) { dial(r.getUrl()); return true; }
                 if ("openext".equals(r.getUrl().getScheme())) {
                     try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(URL))); } catch (Exception ignored) {}
                     return true;
