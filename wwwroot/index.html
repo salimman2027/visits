@@ -353,7 +353,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 
 <!-- ============ CLIENTS ============ -->
 <section class="tab" id="t-clients">
-  <form class="slip" id="cliForm" autocomplete="off">
+  <div class="slip" style="padding-block:10px"><div class="seg" id="cMode" role="tablist"><button type="button" role="tab" data-v="imp" aria-pressed="true">استيراد من Excel</button><button type="button" role="tab" data-v="man" aria-pressed="false">إدخال يدوي</button></div></div>
+  <form class="slip" id="cliForm" autocomplete="off" hidden>
     <h2 id="cliTitle">إضافة عميل مرشح</h2>
     <div class="f"><label for="kName">اسم العميل</label><div class="row"><input id="kName" placeholder="اسم الشركة أو المحل"><button type="button" class="mic" data-mic="kName" aria-label="قل اسم العميل"></button></div></div>
     <div class="two">
@@ -370,7 +371,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="row" style="margin-top:8px"><button type="button" class="btn" id="kClear" style="flex:1">تفريغ</button></div>
   </form>
 
-  <div class="slip">
+  <div class="slip" id="cImpBox">
     <h2>استيراد من Excel</h2>
     <div class="wrapr"><span class="btn pri file">ارفع ملف Excel<input type="file" id="xIn" accept=".xlsx,.xls,.csv"></span><button type="button" class="btn pri" id="xGo" disabled>استيراد العملاء</button><button type="button" class="btn" id="xDl">⬇ تنزيل قالب Excel فاضي</button><button type="button" class="btn" id="xTpl">نسخ قالب الأعمدة</button></div>
     <div class="hint">الأعمدة: اسم العميل، التليفون، الموقع (عنوان أو رابط أو إحداثيات)، القطاع، الحجم أو عدد الموظفين.</div>
@@ -791,8 +792,10 @@ $('cMerge').addEventListener('click',async()=>{const b=$('cMerge'),g={};S.client
       await delClient(d.id)}
     await putClient(k)}
   toast('تم دمج '+n+' سجل مكرر')});
+function cMode(m){$('cliForm').hidden=m!=='man';$('cImpBox').hidden=m!=='imp';$('cMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
+$('cMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cMode(b.dataset.v)});
 $('cliList').addEventListener('click',e=>{const ed=e.target.closest('[data-ce]'),dl=e.target.closest('[data-cd]');
-  if(ed){const c=clientById(ed.dataset.ce);if(!c)return;editCli=c.id;$('kName').value=c.name;$('kPhone').value=c.phone||'';$('kSector').value=c.sector||'';$('kLoc').value=c.loc||(c.lat!=null?c.lat+', '+c.lng:'');$('kEmp').value=c.emp||'';setSize(c.size||'');$('cliTitle').textContent='تعديل '+c.name;$('kSave').textContent='حفظ التعديل';$('kLoc').dispatchEvent(new Event('input'));window.scrollTo({top:0,behavior:'smooth'})}
+  if(ed){const c=clientById(ed.dataset.ce);if(!c)return;cMode('man');editCli=c.id;$('kName').value=c.name;$('kPhone').value=c.phone||'';$('kSector').value=c.sector||'';$('kLoc').value=c.loc||(c.lat!=null?c.lat+', '+c.lng:'');$('kEmp').value=c.emp||'';setSize(c.size||'');$('cliTitle').textContent='تعديل '+c.name;$('kSave').textContent='حفظ التعديل';$('kLoc').dispatchEvent(new Event('input'));window.scrollTo({top:0,behavior:'smooth'})}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='تأكيد الحذف';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='حذف'}},4000);return}delClient(dl.dataset.cd)}});
 
 /* ---- ملخص العملاء والتقييم بالذكاء الاصطناعي ---- */
