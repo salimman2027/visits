@@ -574,6 +574,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <div class="f"><label for="stThk">نص رسالة الشكر</label><textarea id="stThk" rows="3"></textarea></div>
     <div class="f"><label for="stOtp">نص رسالة رمز التأكيد (OTP)</label><textarea id="stOtp" rows="3"></textarea></div>
     <h3 style="margin:16px 0 4px">قوالب رسائل واتساب والإيميل</h3><div class="hint">المتغيرات: {client} اسم العميل، {rep} اسم المندوب. المندوب يقدر يعدّل النص قبل ما يبعت.</div><div id="stTpls"></div>
+    <div class="wrapr" style="margin-top:8px"><button type="button" class="btn sm pri" id="stTplAdd">＋ قالب جديد</button></div>
     <div class="hint">المتغيرات: {client} اسم العميل، {rep} اسم المندوب، {code} الرمز (في رسالة الـOTP بس).</div></div>
   <div class="slip">
     <h2>المناديب</h2>
@@ -778,14 +779,14 @@ const waLink=p=>'https://wa.me/'+waNum(p);
 let cMissOnly=false;
 function missingOf(c){const m=[];if(!waNum(c.phone))m.push('التليفون');if(!mailOf(c))m.push('الإيميل');if(c.lat==null&&!String(c.loc||'').trim())m.push('الموقع');if(!String(c.contact||'').trim())m.push('اسم المسؤول');return m}
 const MISS_LBL=['التليفون','الإيميل','الموقع','اسم المسؤول'];
-const TPL_KEYS=['intro','followup','remind','offer'];
-function msgTpls(){const sv=S.settings.msgTpls||{},D={
-  intro:{name:'تعريف وطلب موعد',subject:'تعريف وطلب موعد',text:'السلام عليكم {client}،\nمعكم {rep}. يسعدني أعرّفكم بخدماتنا وأتمنى نحدد موعد قصير يناسبكم.\nشاكر لكم وقتكم.'},
-  followup:{name:'متابعة بعد الزيارة',subject:'متابعة بعد زيارتنا',text:'السلام عليكم {client}،\nمعكم {rep}. بخصوص زيارتنا الأخيرة، حبيت أتابع معكم وأجاوب على أي استفسار. متى يناسبكم نكمل؟'},
-  remind:{name:'تذكير بموعد',subject:'تذكير بموعدنا',text:'السلام عليكم {client}،\nتذكير ودّي بموعدنا القادم. معكم {rep}، هل الموعد مناسب لكم؟'},
-  offer:{name:'إرسال عرض',subject:'العرض المطلوب',text:'السلام عليكم {client}،\nمعكم {rep}. أرسلت لكم العرض كما اتفقنا، وأنا جاهز لأي ملاحظات أو تعديل.'},
-  thanks:{name:'شكر بعد الزيارة',subject:'شكرًا لوقتكم',text:S.settings.thkTpl||THK_DEF}};
-  return Object.keys(D).map(k=>({k,name:(sv[k]&&sv[k].name)||D[k].name,subject:(sv[k]&&sv[k].subject)||D[k].subject,text:(sv[k]&&sv[k].text)||D[k].text}))}
+function tplDefaults(){return[
+  {id:'intro',name:'تعريف وطلب موعد',subject:'تعريف وطلب موعد',text:'السلام عليكم {client}،\nمعكم {rep}. يسعدني أعرّفكم بخدماتنا وأتمنى نحدد موعد قصير يناسبكم.\nشاكر لكم وقتكم.'},
+  {id:'followup',name:'متابعة بعد الزيارة',subject:'متابعة بعد زيارتنا',text:'السلام عليكم {client}،\nمعكم {rep}. بخصوص زيارتنا الأخيرة، حبيت أتابع معكم وأجاوب على أي استفسار. متى يناسبكم نكمل؟'},
+  {id:'remind',name:'تذكير بموعد',subject:'تذكير بموعدنا',text:'السلام عليكم {client}،\nتذكير ودّي بموعدنا القادم. معكم {rep}، هل الموعد مناسب لكم؟'},
+  {id:'offer',name:'إرسال عرض',subject:'العرض المطلوب',text:'السلام عليكم {client}،\nمعكم {rep}. أرسلت لكم العرض كما اتفقنا، وأنا جاهز لأي ملاحظات أو تعديل.'}]}
+/* القايمة بتتحفظ في الإعدادات (msgList): الأدمن يضيف ويمسح ويعدّل. القالب القديم (msgTpls) بيتنقل مرة واحدة */
+function tplList(){if(Array.isArray(S.settings.msgList))return S.settings.msgList;const sv=S.settings.msgTpls||{};return tplDefaults().map(d=>sv[d.id]?{id:d.id,name:sv[d.id].name||d.name,subject:sv[d.id].subject||d.subject,text:sv[d.id].text||d.text}:d)}
+function msgTpls(){return tplList().concat([{id:'thanks',name:'شكر بعد الزيارة',subject:'شكرًا لوقتكم',text:S.settings.thkTpl||THK_DEF}]).map(t=>({k:t.id,name:t.name||'قالب',subject:t.subject||'',text:t.text||''}))}
 function msgModal(ch,o){const to=ch==='wa'?waNum(o.phone):mailOf(o);if(!to){toast(ch==='wa'?'مفيش رقم واتساب للعميل':'مفيش إيميل للعميل',1);return}
   const T=msgTpls(),rn0=repName(o.rep||ME.repId||''),rn=rn0&&rn0!=='—'?rn0:'',vars={client:o.name||'',rep:rn},d=document.createElement('div');d.className='mdl';
   d.innerHTML='<div class="slip"><h2>'+(ch==='wa'?'رسالة واتساب':'رسالة إيميل')+' — '+esc(o.name||'')+'</h2><div class="f"><label for="mgT">القالب</label><select id="mgT">'+T.map(t=>'<option value="'+t.k+'">'+esc(t.name)+'</option>').join('')+'</select></div>'
@@ -1284,8 +1285,14 @@ $('aiKey').closest('.pw').querySelector('.eye').innerHTML=EYE_ON;
 $('aiSave').addEventListener('click',async()=>{try{await api('PUT','ai/config',{provider:$('aiProv').value,model:$('aiModel').value.trim(),apiKey:$('aiKey').value.trim()});msg('aiMsg','تم الحفظ');aiLoad()}catch{msg('aiMsg','تعذّر الحفظ',1)}});
 $('aiTest').addEventListener('click',async()=>{msg('aiMsg','بجرّب…');try{const j=await api('POST','ai/visit',{text:'العميل مهتم جدا وعايز عرض سعر وهنتقابل يوم الخميس الساعة 3 العصر',today:iso(today())});msg('aiMsg','✓ شغال: '+(j.outcome||'')+' — المتابعة '+(j.next_date||'')+' '+(j.next_time||''))}catch(e){msg('aiMsg',e&&e.status===501?'مفيش مفتاح محفوظ':'فشل الاتصال بالمزوّد — راجع المفتاح والموديل',1)}});
 function fillMsgs(){if(ME.role!=='rep')aiLoad();$('stProof').checked=S.settings.proof!==false;$('stGeo').value=S.settings.geo||200;$('stMin').value=S.settings.minMin!=null&&S.settings.minMin!==''?S.settings.minMin:5;$('stCc').value=S.settings.cc||'966';$('stThk').value=S.settings.thkTpl||THK_DEF;$('stOtp').value=S.settings.otpTpl||OTP_DEF;renderTplEd()}
-function renderTplEd(){const m=msgTpls().filter(t=>TPL_KEYS.includes(t.k));$('stTpls').innerHTML=m.map(t=>`<div class="f"><label>${esc(t.name)}</label><input type="text" data-tn="${t.k}" value="${esc(t.name)}" aria-label="اسم القالب"><input type="text" data-ts="${t.k}" value="${esc(t.subject)}" aria-label="عنوان الإيميل" placeholder="عنوان الإيميل"><textarea rows="3" data-tt="${t.k}">${esc(t.text)}</textarea></div>`).join('')}
-$('stTpls').addEventListener('change',e=>{const el=e.target.closest('[data-tn],[data-ts],[data-tt]');if(!el)return;const k=el.dataset.tn||el.dataset.ts||el.dataset.tt,cur=msgTpls().find(t=>t.k===k),sv=S.settings.msgTpls=S.settings.msgTpls||{};sv[k]={name:cur.name,subject:cur.subject,text:cur.text};if(el.dataset.tn)sv[k].name=el.value.trim()||cur.name;if(el.dataset.ts)sv[k].subject=el.value.trim()||cur.subject;if(el.dataset.tt)sv[k].text=el.value.trim()||cur.text;putSettings()});
+function renderTplEd(){const m=tplList();$('stTpls').innerHTML=m.length?m.map(t=>`<div class="f" style="border-bottom:1px solid var(--line);padding-bottom:10px"><label>${esc(t.name||'قالب')}</label><input type="text" data-tn="${esc(t.id)}" value="${esc(t.name||'')}" aria-label="اسم القالب" placeholder="اسم القالب"><input type="text" data-ts="${esc(t.id)}" value="${esc(t.subject||'')}" aria-label="عنوان الإيميل" placeholder="عنوان الإيميل"><textarea rows="3" data-tt="${esc(t.id)}" placeholder="نص الرسالة">${esc(t.text||'')}</textarea><div class="wrapr"><button type="button" class="btn sm warn" data-tdel="${esc(t.id)}">حذف القالب</button></div></div>`).join(''):'<div class="empty">مفيش قوالب — دوس «قالب جديد»</div>'}
+function saveTpls(l){S.settings.msgList=l;putSettings()}
+$('stTpls').addEventListener('change',e=>{const el=e.target.closest('[data-tn],[data-ts],[data-tt]');if(!el)return;const id=el.dataset.tn||el.dataset.ts||el.dataset.tt,l=tplList().map(t=>({...t}));const t=l.find(x=>x.id===id);if(!t)return;
+  if(el.dataset.tn)t.name=el.value.trim()||t.name;if(el.dataset.ts)t.subject=el.value.trim();if(el.dataset.tt)t.text=el.value.trim()||t.text;saveTpls(l)});
+$('stTpls').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط تاني للتأكيد';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف القالب'}},4000);return}
+  saveTpls(tplList().filter(t=>t.id!==b.dataset.tdel))});
+$('stTplAdd').addEventListener('click',()=>{const l=tplList().map(t=>({...t}));l.push({id:uid(),name:'قالب جديد',subject:'',text:'السلام عليكم {client}،\nمعكم {rep}. '});saveTpls(l);setTimeout(()=>{const el=document.querySelector('#stTpls [data-tn]:last-of-type');const all=document.querySelectorAll('#stTpls [data-tn]');if(all.length)all[all.length-1].focus()},50)});
 $('stProof').addEventListener('change',()=>{S.settings.proof=$('stProof').checked;putSettings()});[['stGeo','geo'],['stMin','minMin']].forEach(([i,k])=>$(i).addEventListener('change',()=>{S.settings[k]=Math.max(0,+$(i).value||0);putSettings()}));
 [['stCc','cc'],['stThk','thkTpl'],['stOtp','otpTpl']].forEach(([i,k])=>$(i).addEventListener('change',()=>{S.settings[k]=$(i).value.trim();putSettings()}));
 function renderSettings(){fillMsgs();$('repList').innerHTML=S.settings.reps.length?S.settings.reps.map(r=>`<div class="item"><span class="n">${esc(r.name.trim()[0]||'؟')}</span><div><b>${esc(r.name)}</b><small dir="ltr" style="text-align:right">${esc(r.email||'')}</small></div><div class="acts"><button class="btn sm warn" data-rd="${esc(r.id)}">حذف</button></div></div>`).join(''):'<div class="empty">لا يوجد مناديب بعد</div>';
