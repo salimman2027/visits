@@ -125,6 +125,7 @@ static async Task<List<string>> TeamReps(SqlConnection c, string team)
     catch (JsonException) { }
     return l;
 }
+static string NKey(string s) => new string(s.Where(ch => !char.IsWhiteSpace(ch)).ToArray()).Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا').Replace('ة', 'ه').Replace('ى', 'ي');
 static string InList(List<string> ids, SqlCommand cmd)
 {
     if (ids.Count == 0) return "(NULL)";
@@ -743,6 +744,19 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     }
     if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"]) return Results.StatusCode(403);
     if (IsRep(ctx) && (col == "settings" || (col is "plans" or "visits" && Str(body, "rep", 100) != (string?)ctx.Items["rep"]))) return Results.StatusCode(403);
+    if (col == "clients")
+    {
+        // منع التكرار: عميل جديد (Id مش موجود) بنفس الاسم أو نفس آخر 9 أرقام في التليفون = موجود في الداتابيز → 409
+        var nm = NKey(Str(body, "name", 200) ?? "");
+        var pd = new string((Str(body, "phone", 50) ?? "").Where(char.IsDigit).ToArray());
+        var p9 = pd.Length >= 7 ? pd[^Math.Min(9, pd.Length)..] : "";
+        await using var dc = new SqlConnection(cs); await dc.OpenAsync();
+        await using var dq = new SqlCommand(@"IF NOT EXISTS (SELECT 1 FROM dbo.Clients WHERE Id=@Id)
+            SELECT TOP 1 Name FROM dbo.Clients WHERE (@n<>'' AND REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Name,N' ',N''),N'أ',N'ا'),N'إ',N'ا'),N'آ',N'ا'),N'ة',N'ه'),N'ى',N'ي')=@n)
+              OR (@p<>'' AND RIGHT(REPLACE(REPLACE(REPLACE(REPLACE(Phone,' ',''),'+',''),'-',''),'(',''),LEN(@p))=@p)", dc);
+        dq.Parameters.AddWithValue("@Id", id); dq.Parameters.AddWithValue("@n", nm); dq.Parameters.AddWithValue("@p", p9);
+        if (await dq.ExecuteScalarAsync() is string dupName) return Results.Json(new { dup = dupName }, statusCode: 409);
+    }
     var names = m.Cols.Select(x => x.Col).ToArray();
     var sql = $"UPDATE dbo.{m.Table} SET " + string.Concat(names.Select(n => $"{n}=@{n},")) +
               $"Data=@Data, Updated=SYSUTCDATETIME() WHERE Id=@Id; " +

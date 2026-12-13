@@ -330,7 +330,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--g2);outline:3px solid
 </head>
 <body class="nomic">
 <header class="top">
-  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 1.11</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
+  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 1.12</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
   <div class="tacts" id="tacts"><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
@@ -351,7 +351,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--g2);outline:3px solid
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='1.11';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='1.12';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -722,7 +722,7 @@ const LK='fieldvisits-v2';
 function lsSave(){if(!lsSet(LK,{clients:S.clients,plans:S.plans,visits:S.visits,settings:S.settings}))toast('مساحة المتصفح ممتلئة — احذف خطط قديمة أو صور',1)}
 const chain={};
 function write(path,body){if(!db){lsSave();return Promise.resolve()}
-  chain[path]=(chain[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(JSON.stringify(body)))).catch(e=>toast(e&&e.code==='quota_exceeded'?'المساحة ممتلئة':e&&e.code==='invalid_argument'?'ما عندك صلاحية تعديل، أو البيانات كبيرة':'تعذّر الحفظ، حاول مرة أخرى',1));return chain[path]}
+  chain[path]=(chain[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(JSON.stringify(body)))).catch(e=>toast(e&&e.code==='conflict'?'العميل ده متسجل قبل كده — ما اتضافش تاني':e&&e.code==='quota_exceeded'?'المساحة ممتلئة':e&&e.code==='invalid_argument'?'ما عندك صلاحية تعديل، أو البيانات كبيرة':'تعذّر الحفظ، حاول مرة أخرى',1));return chain[path]}
 function erase(path){if(!db){lsSave();return Promise.resolve()}return db.doc(path).delete().catch(()=>toast('تعذّر الحذف',1))}
 const putClient=c=>{const i=S.clients.findIndex(x=>x.id===c.id);i<0?S.clients.push(c):S.clients[i]=c;renderData();return write('clients/'+c.id,c)};
 const delClient=id=>{S.clients=S.clients.filter(x=>x.id!==id);renderData();return erase('clients/'+id)};
@@ -950,7 +950,18 @@ $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
     xRows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}).filter(r=>Object.values(r).some(v=>String(v).trim())&&!/^\s*مثال\s*[:：]/.test(String(Object.values(r)[0]||'')));if(!xRows.length){msg('xMsg','الملف فاضي',1);return}
     xCols=Object.keys(xRows[0]);const used=new Set();
     $('xSel').innerHTML=XF.map(([k,l,re])=>{const c=xCols.find(c=>!used.has(c)&&re.test(norm(c).toLowerCase()));if(c)used.add(c);return`<div class="f"><label for="x_${k}">${l}</label><select id="x_${k}"><option value="">— لا يوجد —</option>${xCols.map(o=>`<option ${o===c?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}).join('');
-    $('xRepRow').hidden=ME.role==='rep';$('xRepSel').innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');if(ME.role==='rep')$('xRepSel').innerHTML='<option value="'+esc(ME.repId)+'">أنا</option>';$('xMap').hidden=false;$('xGo').disabled=false;msg('xMsg',xRows.length+' صف في «'+f.name+'» — راجع الأعمدة واضغط استيراد')}catch{msg('xMsg','تعذّر قراءة الملف. تأكد إنه Excel أو CSV ومتصل بالنت.',1)}});
+    $('xRepRow').hidden=ME.role==='rep';$('xRepSel').innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');if(ME.role==='rep')$('xRepSel').innerHTML='<option value="'+esc(ME.repId)+'">أنا</option>';$('xMap').hidden=false;$('xGo').disabled=false;xFile=f.name;xPreview()}catch{msg('xMsg','تعذّر قراءة الملف. تأكد إنه Excel أو CSV ومتصل بالنت.',1)}});
+/* معاينة قبل الرفع: كام عميل جديد، كام موجود (هيتحدّث مش هيتكرر)، كام مكرر جوه الملف */
+let xFile='';
+function xPreview(){const g=k=>{const e=$('x_'+k);return e?e.value:''};if(!g('name')){msg('xMsg',xRows.length+' صف في «'+xFile+'» — اختر عمود اسم العميل',1);return}
+  const v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'',ph9=p=>{const d=digits(p);return d.length>=7?d.slice(-9):''};
+  const pool=S.clients.filter(c=>ME.role!=='rep'||c.owner===ME.repId),names=new Set(pool.map(c=>nkey(c.name))),phs=new Set(pool.map(c=>ph9(c.phone)).filter(Boolean));
+  const fn=new Set(),fp=new Set();let nw=0,ex=0,dupF=0;const exN=[];
+  for(const r of xRows){const nm=v(r,'name');if(!nm)continue;const k=nkey(nm),p=ph9(digits(v(r,'phone')));
+    if(fn.has(k)||(p&&fp.has(p))){dupF++;continue}fn.add(k);if(p)fp.add(p);
+    if(names.has(k)||(p&&phs.has(p))){ex++;if(exN.length<5)exN.push(nm)}else nw++}
+  msg('xMsg','«'+xFile+'»: '+nw+' عميل جديد'+(ex?' · '+ex+' متسجل قبل كده هيتساب زي ما هو ('+exN.join('، ')+(ex>5?'…':'')+')':'')+(dupF?' · '+dupF+' صف مكرر جوه الملف هيتدمج':'')+' — اختار المندوب واضغط استيراد')}
+$('xSel').addEventListener('change',xPreview);
 /* قالب Excel بقوائم اختيار وسطر مثال (من غير مكتبة خارجية) */
 const _crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function _crc(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -986,14 +997,14 @@ function tplXlsx(){
     ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]])}
 $('xDl').addEventListener('click',()=>{try{const b=tplXlsx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='قالب-العملاء.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch{msg('xMsg','تعذّر تنزيل القالب',1)}});
 $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'';if(!g('name')){msg('xMsg','اختر عمود اسم العميل',1);return}if(ME.role!=='rep'&&!$('xRepSel').value){msg('xMsg','اختار المندوب اللي هيترفع له الملف',1);$('xRepSel').focus();return}
-  let n=0,u=0,vN=0,badRep=0;const repOfRow=r=>{if(ME.role==='rep')return ME.repId;const t=norm(v(r,'rep'));if(!t)return $('xRepSel').value;const f=S.settings.reps.find(x=>norm(x.name)===t)||S.settings.reps.find(x=>norm(x.name).includes(t)||t.includes(norm(x.name)));if(f)return f.id;badRep++;return $('xRepSel').value};
+  let n=0,u=0,vN=0,badRep=0,skip=0,dbSkip=0;const skipN=[];const repOfRow=r=>{if(ME.role==='rep')return ME.repId;const t=norm(v(r,'rep'));if(!t)return $('xRepSel').value;const f=S.settings.reps.find(x=>norm(x.name)===t)||S.settings.reps.find(x=>norm(x.name).includes(t)||t.includes(norm(x.name)));if(f)return f.id;badRep++;return $('xRepSel').value};
   const pool=S.clients.filter(c=>ME.role!=='rep'||c.owner===ME.repId),ph9=p=>{const d=digits(p);return d.length>=7?d.slice(-9):''};
   /* منع التكرار: نفس الاسم (من غير مسافات) أو نفس رقم التليفون (آخر 9 أرقام، فـ+966 و05 واحد) = نفس العميل */
   const findEx=(name,phone)=>{const k=nkey(name),p=ph9(phone);return pool.find(x=>nkey(x.name)===k)||(p&&pool.find(x=>ph9(x.phone)===p))||null};
   const tot=xRows.length;let di=0;const prog=f=>{const pc=Math.round(f*100);$('xProgI').style.width=pc+'%';$('xProgT').textContent=pc+'% — '+Math.min(di,tot)+' من '+tot};
   $('xProg').hidden=false;$('xGo').disabled=true;prog(0);
   for(const r of xRows){di++;if(di%4===0){prog(di/tot);await new Promise(z=>setTimeout(z,0))}const name=v(r,'name');if(!name)continue;const loc=v(r,'loc');let c=null;let la=parseFloat(v(r,'lat')),ln=parseFloat(v(r,'lng'));if(!isNaN(la)&&!isNaN(ln)){if(la>34&&la<56&&ln>15&&ln<34)[la,ln]=[ln,la];c=[la,ln]}c=c||coords(loc);
-    const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=findEx(name,phone);
+    const emp=parseInt(digits(v(r,'emp')))||null;const phone=digits(v(r,'phone'));const ex=findEx(name,phone);if(ex){skip++;if(skipN.length<5)skipN.push(name);continue}
     const cl={...(ex||{}),id:ex?ex.id:uid(),name,phone:phone||(ex&&ex.phone)||'',loc:loc||(ex&&ex.loc)||'',lat:c?c[0]:(ex?ex.lat:null),lng:c?c[1]:(ex?ex.lng:null),sector:v(r,'sector')||(ex&&ex.sector)||'',emp:emp||(ex&&ex.emp)||null,size:sizeFromText(v(r,'size'))||sizeFromEmp(emp)||(ex&&ex.size)||'',created:ex?ex.created:Date.now()};
     const rr=repOfRow(r);if(ME.role==='rep')cl.owner=ME.repId;else if(rr&&(g('rep')||!cl.owner))cl.owner=rr;
     const sv=k=>v(r,k);
@@ -1004,11 +1015,12 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
      const okV=!/^\s*(لا|لأ|no|n|لم)/i.test(sv('done'));
      if(lv&&!(ex&&ex.lastVisit&&ex.lastVisit>lv)){cl.lastVisit=lv;cl.lastStatus=okV?'done':'notdone';cl.lastOutcome=okV?(OUTS.includes(oc)?oc:STG_OUT[stageFrom(oc)]||''):'';if(PRIOS.includes(pr))cl.lastPrio=pr;
        cl.next=nd;cl.nextTime=nd&&/^\d\d:\d\d$/.test(sv('nt'))?sv('nt'):'';cl.nextNote=nd?sv('step'):''}}
-    ex?u++:n++;const i=S.clients.findIndex(x=>x.id===cl.id);i<0?S.clients.push(cl):S.clients[i]=cl;{const j=pool.findIndex(x=>x.id===cl.id);j<0?pool.push(cl):pool[j]=cl}if(db)await write('clients/'+cl.id,cl);
+    if(db){try{await db.doc('clients/'+cl.id).set(JSON.parse(JSON.stringify(cl)))}catch(e){if(e&&e.code==='conflict'){dbSkip++;skip++;if(skipN.length<5)skipN.push(name);pool.push(cl);continue}toast('تعذّر حفظ '+name,1);continue}}
+    n++;S.clients.push(cl);pool.push(cl);
     if($('xVis').checked&&cl.lastVisit&&rr&&!S.visits.some(x=>x.cid===cl.id&&x.date===cl.lastVisit)){
       const vv={id:uid(),rep:rr,date:cl.lastVisit,cid:cl.id,name:cl.name,phone:cl.phone||'',sector:cl.sector||'',size:cl.size||'',loc:cl.loc||'',lat:cl.lat??null,lng:cl.lng??null,status:cl.lastStatus==='notdone'?'notdone':'done',reason:cl.lastStatus==='notdone'?'أخرى':'',outcome:cl.lastOutcome||'',prio:cl.lastOutcome===OUTS[0]?(cl.lastPrio||''):'',meetOk:false,notes:cl.notes||'',next:cl.next||'',nextTime:cl.nextTime||'',nextNote:cl.nextNote||'',conf:null,photo:null,startAt:null,endAt:null,savedAt:Date.now(),created:Date.now(),src:'import'};
       S.visits.push(vv);vN++;if(db)await write('visits/'+vv.id,vv)}}
-  if(!db)lsSave();renderData();di=tot;prog(1);setTimeout(()=>{$('xProg').hidden=true},2500);$('xMap').hidden=true;$('xGo').disabled=true;msg('xMsg','تم: '+n+' عميل جديد'+(u?' و'+u+' عميل كان موجود (اتحدّث بدل ما يتكرر)':'')+(vN?' و'+vN+' زيارة اتسجّلت في التقارير':'')+'.'+(badRep?' ⚠ '+badRep+' صف اسم المندوب فيه مش مطابق لحد — اتسجّل على المندوب المختار.':''))});
+  if(!db)lsSave();renderData();di=tot;prog(1);setTimeout(()=>{$('xProg').hidden=true},2500);$('xMap').hidden=true;$('xGo').disabled=true;msg('xMsg','تم: '+n+' عميل جديد'+(skip?' · '+skip+' متسجل قبل كده واتساب زي ما هو ('+skipN.join('، ')+(skip>5?'…':'')+')':'')+(vN?' و'+vN+' زيارة اتسجّلت في التقارير':'')+'.'+(badRep?' ⚠ '+badRep+' صف اسم المندوب فيه مش مطابق لحد — اتسجّل على المندوب المختار.':''))});
 $('xTpl').addEventListener('click',()=>copy('اسم العميل\tالتليفون\tالموقع\tالقطاع\tالحجم\tعدد الموظفين\nمؤسسة مثال\t0500000000\t24.7743, 46.7386\tتجزئة\tمتوسط\t45',$('xTpl'),'نسخ قالب الأعمدة'));
 async function copy(t,btn,lbl){try{await navigator.clipboard.writeText(t);btn.textContent='تم النسخ'}catch{btn.textContent='تعذّر النسخ'}setTimeout(()=>btn.textContent=lbl,2500)}
 
