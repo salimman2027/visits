@@ -774,6 +774,77 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     return Results.NoContent();
 });
 
+// ===== مرفقات العميل (عقد، عرض سعر، …) =====
+async Task<bool> CanClient(HttpContext ctx, SqlConnection c, string cid)
+{
+    if (!NotAdmin(ctx)) return true;
+    var ids = IsMgr(ctx) ? await TeamReps(c, (string?)ctx.Items["rep"] ?? "") : new List<string> { (string?)ctx.Items["rep"] ?? "\u0001" };
+    await using var q = new SqlCommand("", c); var lst = InList(ids, q);
+    q.CommandText = "SELECT COUNT(*) FROM dbo.Clients WHERE Id=@i AND (JSON_VALUE(Data,'$.owner') IN " + lst +
+        " OR Id IN (SELECT JSON_VALUE(Data,'$.cid') FROM dbo.Visits WHERE Rep IN " + lst + "))";
+    q.Parameters.AddWithValue("@i", cid);
+    return (int)(await q.ExecuteScalarAsync() ?? 0) > 0;
+}
+
+app.MapGet("/api/clients/{cid}/files", async (HttpContext ctx, string cid) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    if (!await CanClient(ctx, c, cid)) return Results.StatusCode(403);
+    await using var q = new SqlCommand("SELECT Id,Name,Kind,Size,Ctype,At,ByUser FROM dbo.Files WHERE ClientId=@c ORDER BY At DESC", c);
+    q.Parameters.AddWithValue("@c", cid);
+    await using var r = await q.ExecuteReaderAsync();
+    var l = new List<object>();
+    while (await r.ReadAsync()) l.Add(new { id = r.GetString(0), name = r.GetString(1), kind = r.IsDBNull(2) ? "" : r.GetString(2), size = r.GetInt32(3),
+        type = r.IsDBNull(4) ? "" : r.GetString(4), at = r.GetDateTime(5).ToString("yyyy-MM-dd"), by = r.IsDBNull(6) ? "" : r.GetString(6) });
+    return Results.Json(l);
+});
+
+app.MapPost("/api/clients/{cid}/files", async (HttpContext ctx, string cid, string name, string? kind) =>
+{
+    const int Max = 10 * 1024 * 1024;
+    name = Path.GetFileName(name ?? "").Trim();
+    if (name.Length is 0 or > 200 || cid.Length is 0 or > 100) return Results.BadRequest();
+    if (ctx.Request.ContentLength > Max) return Results.StatusCode(413);
+    using var ms = new MemoryStream();
+    var buf = new byte[81920]; int n;
+    while ((n = await ctx.Request.Body.ReadAsync(buf)) > 0) { ms.Write(buf, 0, n); if (ms.Length > Max) return Results.StatusCode(413); }
+    if (ms.Length == 0) return Results.BadRequest();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    if (!await CanClient(ctx, c, cid)) return Results.StatusCode(403);
+    var fid = Guid.NewGuid().ToString("N");
+    await using var q = new SqlCommand("INSERT dbo.Files(Id,ClientId,Name,Kind,Ctype,Size,Data,ByUser) VALUES(@i,@c,@n,@k,@t,@s,@d,@b)", c);
+    q.Parameters.AddWithValue("@i", fid); q.Parameters.AddWithValue("@c", cid); q.Parameters.AddWithValue("@n", name);
+    q.Parameters.AddWithValue("@k", (kind ?? "").Trim() is { Length: > 0 and <= 50 } k ? k : DBNull.Value);
+    q.Parameters.AddWithValue("@t", ctx.Request.ContentType is { Length: > 0 and <= 120 } t ? t : "application/octet-stream");
+    q.Parameters.AddWithValue("@s", (int)ms.Length); q.Parameters.Add("@d", System.Data.SqlDbType.VarBinary, -1).Value = ms.ToArray();
+    q.Parameters.AddWithValue("@b", (string?)ctx.Items["uid"] ?? "");
+    await q.ExecuteNonQueryAsync();
+    return Results.Json(new { id = fid });
+});
+
+app.MapGet("/api/files/{fid}", async (HttpContext ctx, string fid) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    string cid, name, type; byte[] data;
+    await using (var q = new SqlCommand("SELECT ClientId,Name,Ctype,Data FROM dbo.Files WHERE Id=@i", c))
+    {
+        q.Parameters.AddWithValue("@i", fid);
+        await using var r = await q.ExecuteReaderAsync();
+        if (!await r.ReadAsync()) return Results.NotFound();
+        cid = r.GetString(0); name = r.GetString(1); type = r.IsDBNull(2) ? "application/octet-stream" : r.GetString(2); data = (byte[])r[3];
+    }
+    if (!await CanClient(ctx, c, cid)) return Results.StatusCode(403);
+    return Results.File(data, type, name);
+});
+
+app.MapDelete("/api/files/{fid}", async (HttpContext ctx, string fid) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand("DELETE FROM dbo.Files WHERE Id=@i AND (@a=1 OR ByUser=@u)", c);
+    q.Parameters.AddWithValue("@i", fid); q.Parameters.AddWithValue("@a", NotAdmin(ctx) ? 0 : 1); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? "");
+    return await q.ExecuteNonQueryAsync() > 0 ? Results.NoContent() : Results.StatusCode(403);
+});
+
 // حذف الزيارات المكررة في الداتابيز نفسها (أدمن): نفس المندوب + نفس اليوم + نفس اسم العميل → يفضل واحدة
 app.MapPost("/api/dedupe", async (HttpContext ctx) =>
 {

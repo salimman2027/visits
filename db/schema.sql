@@ -60,3 +60,10 @@ IF OBJECT_ID(N'dbo.AiConfig') IS NULL
 CREATE TABLE dbo.AiConfig(Id int NOT NULL PRIMARY KEY, Provider nvarchar(20) NOT NULL, Model nvarchar(100) NULL, KeyEnc nvarchar(max) NULL);
 
 IF COL_LENGTH('dbo.Users','Tpl') IS NULL ALTER TABLE dbo.Users ADD Tpl nvarchar(max) NULL;
+
+IF OBJECT_ID(N'dbo.Files') IS NULL
+CREATE TABLE dbo.Files(Id nvarchar(40) NOT NULL PRIMARY KEY, ClientId nvarchar(100) NOT NULL, Name nvarchar(260) NOT NULL,
+  Kind nvarchar(50) NULL, Ctype nvarchar(120) NULL, Size int NOT NULL, Data varbinary(max) NOT NULL,
+  At datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), ByUser nvarchar(100) NULL);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Files_Client')
+  CREATE INDEX IX_Files_Client ON dbo.Files(ClientId);
