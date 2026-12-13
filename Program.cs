@@ -654,7 +654,16 @@ app.MapGet("/api/data", async (HttpContext ctx) =>
             return sb.Append(']').ToString();
         }
         plans = await Mine("Plans"); visits = await Mine("Visits");
-        clients = await Mine("Clients", "JSON_VALUE(Data,'$.owner')");
+        // عملاء الفريق: اللي صاحبهم مندوب من الفريق، أو اللي مندوب من الفريق زارهم
+        {
+            var q = new SqlCommand("", c); var lst = InList(ids, q);
+            q.CommandText = "SELECT Data FROM dbo.Clients WHERE JSON_VALUE(Data,'$.owner') IN " + lst +
+                " OR Id IN (SELECT JSON_VALUE(Data,'$.cid') FROM dbo.Visits WHERE Rep IN " + lst + ")";
+            await using var rd = await q.ExecuteReaderAsync();
+            var sb = new StringBuilder("["); var first = true;
+            while (await rd.ReadAsync()) { if (!first) sb.Append(','); first = false; sb.Append(rd.GetString(0)); }
+            clients = sb.Append(']').ToString();
+        }
         var st0 = await ReadJson(c, "SELECT Data FROM dbo.Settings");
         settings = "null";
         if (st0.Length > 2)
@@ -680,7 +689,7 @@ app.MapGet("/api/data", async (HttpContext ctx) =>
     else
     {
         clients = rep == null ? await ReadJson(c, "SELECT Data FROM dbo.Clients")
-                              : await ReadJson(c, "SELECT Data FROM dbo.Clients WHERE JSON_VALUE(Data,'$.owner')=@r", rep);
+                              : await ReadJson(c, "SELECT Data FROM dbo.Clients WHERE JSON_VALUE(Data,'$.owner')=@r OR Id IN (SELECT JSON_VALUE(Data,'$.cid') FROM dbo.Visits WHERE Rep=@r)", rep);
         plans = await ReadJson(c, "SELECT Data FROM dbo.Plans" + w, rep);
         visits = await ReadJson(c, "SELECT Data FROM dbo.Visits" + w, rep);
         var st = await ReadJson(c, rep == null ? "SELECT Data FROM dbo.Settings" : "SELECT JSON_MODIFY(JSON_MODIFY(Data,'$.hook',''),'$.to','') FROM dbo.Settings");
@@ -713,14 +722,23 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
         if (col is not ("plans" or "visits" or "clients")) return Results.StatusCode(403);
         await using var cm = new SqlConnection(cs); await cm.OpenAsync();
         var okIds = await TeamReps(cm, (string?)ctx.Items["rep"] ?? "");
-        if (!okIds.Contains(Str(body, col == "clients" ? "owner" : "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
+        if (col != "clients" && !okIds.Contains(Str(body, "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
+        if (col == "clients" && !okIds.Contains(Str(body, "owner", 100) ?? "\u0001"))
+        {
+            // مسموح يعدّل حالة عميل صاحبه برة الفريق، بشرط إن مندوب من الفريق زاره
+            await using var vc = new SqlCommand("", cm); var vl = InList(okIds, vc);
+            vc.CommandText = "SELECT COUNT(*) FROM dbo.Visits WHERE JSON_VALUE(Data,'$.cid')=@i AND Rep IN " + vl;
+            vc.Parameters.AddWithValue("@i", id);
+            if ((int)(await vc.ExecuteScalarAsync() ?? 0) == 0) return Results.StatusCode(403);
+        }
         if (col == "clients")
         {
             // عميل موجود لازم يكون أصلاً تبع الفريق، علشان المدير ما ياخدش عميل مندوب من فريق تاني
-            await using var oc = new SqlCommand("SELECT JSON_VALUE(Data,'$.owner') FROM dbo.Clients WHERE Id=@i", cm);
+            await using var oc = new SqlCommand("", cm); var lst = InList(okIds, oc);
+            oc.CommandText = "SELECT JSON_VALUE(Data,'$.owner'), (SELECT COUNT(*) FROM dbo.Visits WHERE JSON_VALUE(Data,'$.cid')=@i AND Rep IN " + lst + ") FROM dbo.Clients WHERE Id=@i";
             oc.Parameters.AddWithValue("@i", id);
             await using var orr = await oc.ExecuteReaderAsync();
-            if (await orr.ReadAsync() && (orr.IsDBNull(0) || !okIds.Contains(orr.GetString(0)))) return Results.StatusCode(403);
+            if (await orr.ReadAsync() && !orr.IsDBNull(0) && orr.GetString(0) != "" && !okIds.Contains(orr.GetString(0)) && orr.GetInt32(1) == 0) return Results.StatusCode(403);
         }
     }
     if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"]) return Results.StatusCode(403);
