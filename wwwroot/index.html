@@ -275,6 +275,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 .top p{color:#b9bdf0}nav.tabs button{color:#aab0e6}
 .live .btn,nav.tabs .badge{color:#fff}
 
+/* v5.1 · تنسيق: هيدر أزرق ملكي، أبيض على الأزرق، برتقالي للتمييز بس */
+:root{--bg:light-dark(#f3f4fa,#0a0d26);--slip:light-dark(#fff,#121638);--field:light-dark(#f7f8fd,#0d1030);--line:light-dark(#e0e3f2,#262b5c);--lime:light-dark(#eceeff,#1a1f52);--mute:light-dark(#5d6290,#9ca1cc)}
+.top{background:linear-gradient(135deg,#2733c9,#141a7a);box-shadow:none}
+.top::before{opacity:.18;filter:grayscale(1) brightness(3)}
+.top h1{color:#fff}.top p,#appVer{color:#d6d9ff}
+.tacts button{border-color:#ffffff4d;color:#fff;background:#ffffff14}
+.tacts button:hover:not(:disabled){background:#ffffff26}
+nav.tabs{background:#141a7a;border-color:#ffffff1f!important}
+nav.tabs button{color:#c3c7f5}
+nav.tabs button[aria-current=page]{color:#fff;background:#ffffff1f}
+.cur{box-shadow:0 0 0 4px #f07a2c26}
+input:focus,textarea:focus,select:focus{border-color:var(--g2);outline:3px solid light-dark(#2a37d633,#6a74ff40)}
+.btn:hover{border-color:var(--g2)}
+.live{border-color:#ffffff33}.toast{border-color:#ffffff33;background:#141a7a}
+.bot .hd{stroke:#2a37d6}.bot .ear{fill:#f07a2c}
+
 /* ===== روبوت + دخول ===== */
 .bot{width:100%;height:100%;display:block;overflow:visible}
 .bot .hd{fill:#dfe6f2;stroke:#f07a2c;stroke-width:2}.bot .ear{fill:#f07a2c}.bot .face{fill:#0b1220}.bot .sc{fill:#f4f8ff}
@@ -314,7 +330,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
 </head>
 <body class="nomic">
 <header class="top">
-  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 1.8</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
+  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 1.9</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
   <div class="tacts" id="tacts"><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
@@ -335,7 +351,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='1.8';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='1.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -394,6 +410,7 @@ const APP_VER='1.8';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
     <div class="wrapr" id="cAsgRow" hidden style="margin-bottom:8px"><select id="cAsgSel" aria-label="المندوب"></select><button type="button" class="btn sm" id="cAsg">تسليم كل العملاء وزياراتهم لهذا المندوب</button></div>
     <div class="row" style="margin-bottom:8px"><input id="cQ" placeholder="بحث بالاسم أو التليفون أو الموقع"><button type="button" class="mic" data-mic="cQ" data-kind="replace" aria-label="بحث بالصوت"></button></div>
     <div class="two"><select id="cSec"><option value="">كل القطاعات</option></select><select id="cSize"><option value="">كل الأحجام</option><option>كبير</option><option>متوسط</option><option>صغير</option></select></div>
+    <div class="two" style="margin-top:8px"><select id="cStg" aria-label="الحالة"><option value="">كل الحالات</option></select><select id="cImp" aria-label="الأهمية"><option value="">كل درجات الأهمية</option><option value="high">عالية</option><option value="mid">متوسطة</option><option value="low">ضعيفة</option></select></div>
     <div id="cMissBar" class="slip" hidden style="margin:8px 0;border-inline-start:4px solid var(--coral)"></div>
     <div id="cliList" style="margin-top:8px"></div>
   </div>
@@ -830,15 +847,17 @@ function callChip(c){const l=cCalls(c);if(!l.length)return'';const ans=l.filter(
   return '<span class="chip" title="مكالمات السنترال آخر ٦٠ يوم">📞 '+l.length+' مكالمة'+(ans.length?' · كلّمنا '+fmtDur(sec):' · لم يتم الرد')+' · آخرها '+esc(dayLbl(ldate(l[0].time)))+'</span>'}
 function callsIn(X){const ext=X.rep==='*'?null:String((S.settings.reps.find(r=>r.id===X.rep)||{}).ext||'');if(X.rep!=='*'&&!ext)return null;
   const l=CALLS.filter(k=>{const d=ldate(k.time);return d>=X.a&&d<=X.b&&(ext===null||String(k.ext)===ext)});return{n:l.length,ans:l.filter(k=>k.talkSec>0).length,sec:l.reduce((a,k)=>a+(k.talkSec||0),0),out:l.filter(k=>k.dir==='out').length}}
-function renderClients(){if(ME.role==='admin'){$('cAsgRow').hidden=false;const sel=$('cAsgSel'),cur=sel.value;sel.innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');sel.value=cur}
+function renderClients(){if($('cStg').options.length<2)$('cStg').innerHTML='<option value="">كل الحالات</option>'+STAGES.map(x=>'<option>'+x+'</option>').join('');if(ME.role==='admin'){$('cAsgRow').hidden=false;const sel=$('cAsgSel'),cur=sel.value;sel.innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');sel.value=cur}
   const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();$('sectors').innerHTML=secs.map(s=>'<option value="'+esc(s)+'">').join('');fillSel($('cSec'),secs,'كل القطاعات');fillSel($('pSec'),secs,'كل القطاعات');
-  const mine=c=>ME.role!=='rep'||c.owner===ME.repId,list0=filterCli($('cQ').value,$('cSec').value,$('cSize').value).filter(mine),mineAll=S.clients.filter(mine),missAll=mineAll.filter(c=>missingOf(c).length),list=cMissOnly?list0.filter(c=>missingOf(c).length):list0;
+  const mine=c=>ME.role!=='rep'||c.owner===ME.repId,list0=filterCli($('cQ').value,$('cSec').value,$('cSize').value).filter(mine).filter(c=>(!$('cStg').value||c.stage===$('cStg').value)&&(!$('cImp').value||impOf(c)===$('cImp').value)),mineAll=S.clients.filter(mine),missAll=mineAll.filter(c=>missingOf(c).length),list=cMissOnly?list0.filter(c=>missingOf(c).length):list0;
   {const bar=$('cMissBar');bar.hidden=!missAll.length;if(missAll.length){const cnt=MISS_LBL.map(l=>[l,missAll.filter(c=>missingOf(c).includes(l)).length]).filter(x=>x[1]);
     bar.innerHTML='<b>⚠ '+missAll.length+' عميل بياناتهم ناقصة</b><div class="hint" style="margin:4px 0 8px">'+cnt.map(x=>esc(x[0])+': '+x[1]).join(' · ')+'</div><div class="wrapr"><button type="button" class="btn sm'+(cMissOnly?' pri':'')+'" id="cMissBtn">'+(cMissOnly?'اعرض كل العملاء':'اعرض الناقصين بس')+'</button></div>'}}
 $('cliCount').textContent='('+S.clients.filter(mine).length+')';
-  $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}${impChip(c)}${callChip(c)}${(m=>m.length?'<span class="chip hot" title="بيانات ناقصة">ناقص: '+esc(m.join('، '))+'</span>':'')(missingOf(c))}</div>${c.contact||c.title?'<small>'+esc([c.contact,c.title].filter(Boolean).join(' — '))+'</small>':''}${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}</div>
+  $('cliList').innerHTML=list.length?list.map(c=>`<div class="item"><span class="n" style="background:${c.lat!=null?'var(--g2)':'#9aa7b8'}" title="${c.lat!=null?'له إحداثيات':'بدون إحداثيات'}">${esc(c.name.trim()[0]||'؟')}</span><div><b>${esc(c.name)}</b><small>${esc([c.phone,c.loc&&!/^https?:/.test(c.loc)?c.loc:(c.loc?'رابط موقع':'')].filter(Boolean).join(' · '))}</small><div class="chips" style="margin-top:4px">${stgChip(c)}${c.sector?'<span class="chip">'+esc(c.sector)+'</span>':''}${c.size?'<span class="chip">'+esc(c.size)+(c.emp?' · '+c.emp+' موظف':'')+'</span>':''}${cliStatus(c)}${impChip(c)}${callChip(c)}${(m=>m.length?'<span class="chip hot" title="بيانات ناقصة">ناقص: '+esc(m.join('، '))+'</span>':'')(missingOf(c))}</div>${c.contact||c.title?'<small>'+esc([c.contact,c.title].filter(Boolean).join(' — '))+'</small>':''}${c.ai&&c.ai.reason?'<div class="hint">🤖 '+esc(c.ai.reason)+'</div>':''}<div class="wrapr" style="margin:6px 0 2px;gap:6px">${stgSel(c)}${impSel(c)}</div></div>
     <div class="acts">${c.phone?`<a class="btn sm" href="tel:${esc(c.phone)}">اتصال</a>`:''}${waNum(c.phone)?`<button class="btn sm" data-wa="${c.id}">واتساب</button>`:''}${mailOf(c)?`<button class="btn sm" data-ml="${c.id}">إيميل</button>`:'<button class="btn sm" disabled style="opacity:.45" title="مفيش إيميل للعميل ده">مفيش إيميل</button>'}<a class="btn sm" href="${esc(goUrl(c))}" target="_blank" rel="noopener">الموقع</a><button class="btn sm" data-ce="${c.id}">تعديل</button><button class="btn sm warn" data-cd="${c.id}">حذف</button></div></div>`).join(''):`<div class="empty">${S.clients.filter(mine).length?'لا يوجد عملاء بهذا البحث':'لا يوجد عملاء بعد — أضف أول عميل بالأعلى أو ارفع ملف Excel'}</div>`}
-['cQ','cSec','cSize'].forEach(i=>$(i).addEventListener('input',renderClients));
+['cQ','cSec','cSize','cStg','cImp'].forEach(i=>$(i).addEventListener('input',renderClients));
+$('cliList').addEventListener('change',e=>{const s=e.target.closest('[data-cs],[data-ci]');if(!s)return;const c=clientById(s.dataset.cs||s.dataset.ci);if(!c)return;
+  const cl={...c};if(s.dataset.cs){cl.stage=s.value;cl.stageAt=Date.now()}else cl.imp=s.value;putClient(cl);toast('اتحفظ: '+c.name)});
 $('cMissBar').addEventListener('click',e=>{if(e.target.closest('#cMissBtn')){cMissOnly=!cMissOnly;renderClients()}});
 $('cAsg').addEventListener('click',async()=>{const b=$('cAsg'),rid=$('cAsgSel').value;if(!rid){toast('اختار المندوب',1);return}
   const rn=repName(rid),vs=S.visits.filter(v=>v.src==='import');
@@ -883,7 +902,14 @@ $('cliList').addEventListener('click',e=>{const ed=e.target.closest('[data-ce]')
 
 /* ---- ملخص العملاء والتقييم بالذكاء الاصطناعي ---- */
 const IMPN={high:'أهمية عالية',mid:'أهمية متوسطة',low:'أهمية ضعيفة'};
-const impOf=c=>(c.ai&&c.ai.level)||c.imp||'';
+/* حالة العميل (بتتغير من قايمة العملاء مباشرة) */
+const STAGES=['مهتم','مطلوب ديمو','ديمو محدد','عرض سعر','متابعة','لم يرد','السعر غير مناسب','غير مهتم','تم التعاقد'];
+const STG_CLS={'مهتم':'ok','ديمو محدد':'ok','تم التعاقد':'ok','لم يرد':'gray','غير مهتم':'gray','السعر غير مناسب':'hot'};
+const stageFrom=t=>{t=String(t||'');if(!t.trim())return'';const cx=/الغاء|إلغاء|ألغي|اتلغى/.test(t);if(/تعاقد|تم البيع|اشترى/.test(t))return'تم التعاقد';if(/ديمو محدد|موعد ديمو/.test(t)&&!cx)return'ديمو محدد';if(/ديمو/.test(t)&&!cx)return'مطلوب ديمو';if(/سعر غ|السعر غير|غالي/.test(t))return'السعر غير مناسب';if(/عرض سعر/.test(t))return'عرض سعر';if(/لم يرد|ما رد|مبيردش/.test(t))return'لم يرد';if(/غير مهتم|رافض|مش مهتم/.test(t))return'غير مهتم';if(/متابع/.test(t))return'متابعة';if(/مهتم/.test(t))return'مهتم';return''};
+const stgSel=c=>'<select data-cs="'+c.id+'" aria-label="حالة العميل" style="width:auto;min-width:8.5em;padding:4px 8px;min-height:36px"><option value="">— الحالة —</option>'+STAGES.map(x=>'<option'+(c.stage===x?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+const impSel=c=>'<select data-ci="'+c.id+'" aria-label="أهمية العميل" style="width:auto;min-width:7.5em;padding:4px 8px;min-height:36px"><option value="">— الأهمية —</option>'+[['high','عالية'],['mid','متوسطة'],['low','ضعيفة']].map(([v,l])=>'<option value="'+v+'"'+(c.imp===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+const stgChip=c=>c.stage?'<span class="chip '+(STG_CLS[c.stage]||'')+'">'+esc(c.stage)+'</span>':'';
+const impOf=c=>c.imp||(c.ai&&c.ai.level)||'';
 const scoreOf=c=>c.ai&&c.ai.score!=null?c.ai.score:({high:80,mid:55,low:20}[c.imp]??-1);
 const impChip=c=>{const l=impOf(c);return l?'<span class="chip '+(l==='high'?'hot':l==='low'?'gray':'')+'">'+IMPN[l]+(c.ai&&c.ai.score!=null?' · 🤖 '+c.ai.score:'')+'</span>':''};
 let sFilter='all';
@@ -971,6 +997,7 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
     const rr=repOfRow(r);if(ME.role==='rep')cl.owner=ME.repId;else if(rr&&(g('rep')||!cl.owner))cl.owner=rr;
     const sv=k=>v(r,k);
     for(const [f,k] of [['contact','contact'],['title','title'],['email','email'],['web','web'],['notes','notes'],['upd','upd'],['step','step']])if(sv(k))cl[f]=sv(k);
+    {const st=stageFrom(sv('outc'))||stageFrom(sv('upd'))||stageFrom(sv('notes'));if(st)cl.stage=st}
     {const im=sv('imp');if(im){const l=/عالي|high|مهم جد/i.test(im)?'high':/متوسط|mid/i.test(im)?'mid':/ضعيف|منخفض|low/i.test(im)?'low':'';if(l)cl.imp=l}}
     {const iso8=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s:'',lv=iso8(sv('lv')),nd=iso8(sv('nd')),oc=sv('outc'),pr=sv('prio');
      const okV=!/^\s*(لا|لأ|no|n|لم)/i.test(sv('done'));
