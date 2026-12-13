@@ -774,6 +774,19 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     return Results.NoContent();
 });
 
+// حذف الزيارات المكررة في الداتابيز نفسها (أدمن): نفس المندوب + نفس اليوم + نفس اسم العميل → يفضل واحدة
+app.MapPost("/api/dedupe", async (HttpContext ctx) =>
+{
+    if (NotAdmin(ctx)) return Results.StatusCode(403);
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var cmd = new SqlCommand(@"WITH x AS (SELECT Id, ROW_NUMBER() OVER (PARTITION BY Rep, VisitDate,
+          REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(JSON_VALUE(Data,'$.name'),ClientId),N' ',N''),N'أ',N'ا'),N'إ',N'ا'),N'ة',N'ه'),N'ى',N'ي')
+          ORDER BY CASE WHEN JSON_VALUE(Data,'$.src')='import' THEN 1 ELSE 0 END, Updated DESC) rn FROM dbo.Visits)
+        DELETE FROM x WHERE rn>1; SELECT @@ROWCOUNT;", c);
+    var n = Convert.ToInt32(await cmd.ExecuteScalarAsync() ?? 0);
+    return Results.Json(new { removed = n });
+});
+
 // حذف
 app.MapDelete("/api/{col}/{id}", async (HttpContext ctx, string col, string id) =>
 {
