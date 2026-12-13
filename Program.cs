@@ -709,10 +709,19 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     if (!map.TryGetValue(col, out var m) || id.Length is 0 or > 100) return Results.BadRequest();
     if (IsMgr(ctx))
     {
-        if (col is not ("plans" or "visits")) return Results.StatusCode(403);
+        // مدير الفريق: زيارات وخطط وعملاء مناديب فريقه بس (منها استيراد الإكسيل)
+        if (col is not ("plans" or "visits" or "clients")) return Results.StatusCode(403);
         await using var cm = new SqlConnection(cs); await cm.OpenAsync();
         var okIds = await TeamReps(cm, (string?)ctx.Items["rep"] ?? "");
-        if (!okIds.Contains(Str(body, "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
+        if (!okIds.Contains(Str(body, col == "clients" ? "owner" : "rep", 100) ?? "\u0001")) return Results.StatusCode(403);
+        if (col == "clients")
+        {
+            // عميل موجود لازم يكون أصلاً تبع الفريق، علشان المدير ما ياخدش عميل مندوب من فريق تاني
+            await using var oc = new SqlCommand("SELECT JSON_VALUE(Data,'$.owner') FROM dbo.Clients WHERE Id=@i", cm);
+            oc.Parameters.AddWithValue("@i", id);
+            await using var orr = await oc.ExecuteReaderAsync();
+            if (await orr.ReadAsync() && (orr.IsDBNull(0) || !okIds.Contains(orr.GetString(0)))) return Results.StatusCode(403);
+        }
     }
     if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"]) return Results.StatusCode(403);
     if (IsRep(ctx) && (col == "settings" || (col is "plans" or "visits" && Str(body, "rep", 100) != (string?)ctx.Items["rep"]))) return Results.StatusCode(403);

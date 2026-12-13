@@ -375,7 +375,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--brass);outline:3px so
     <h2>استيراد من Excel</h2>
     <div class="wrapr"><span class="btn pri file">ارفع ملف Excel<input type="file" id="xIn" accept=".xlsx,.xls,.csv"></span><button type="button" class="btn pri" id="xGo" disabled>استيراد العملاء</button><button type="button" class="btn" id="xDl">⬇ تنزيل قالب Excel فاضي</button><button type="button" class="btn" id="xTpl">نسخ قالب الأعمدة</button></div>
     <div class="hint">الأعمدة: اسم العميل، التليفون، الموقع (عنوان أو رابط أو إحداثيات)، القطاع، الحجم أو عدد الموظفين.</div>
-    <div id="xMap" hidden style="margin-top:12px"><div class="two" id="xSel"></div><label class="row" style="gap:8px;margin:10px 0;font-weight:600"><input type="checkbox" id="xVis" checked> سجّل كل صف له «تاريخ آخر زيارة» كزيارة في التقارير</label><div class="f" id="xRepRow"><label for="xRepSel">المندوب صاحب الزيارات</label><select id="xRepSel"></select></div></div>
+    <div id="xMap" hidden style="margin-top:12px"><div class="two" id="xSel"></div><label class="row" style="gap:8px;margin:10px 0;font-weight:600"><input type="checkbox" id="xVis" checked> سجّل كل صف له «تاريخ آخر زيارة» كزيارة في التقارير</label><div class="f" id="xRepRow"><label for="xRepSel">المندوب اللي هيترفع له الملف (العملاء والزيارات)</label><select id="xRepSel"></select></div></div>
     <div id="xProg" hidden style="margin-top:10px"><div class="bar"><i id="xProgI" style="width:0%"></i></div><div class="hint" id="xProgT" role="status">0%</div></div>
     <div class="msg" id="xMsg" role="status"></div>
   </div>
@@ -743,7 +743,7 @@ function applyFinal(text){text=text.trim();if(!text||!target)return;const el=$(t
 /* ================= tabs ================= */
 const TABS=['dash','sum','clients','plan','rep','adhoc','report','live','users','teams','settings'];
 let ME=lsGet('fv-me2',{role:'admin'});
-function show(t){if(ME.role==='rep'&&['live','users','teams','settings','sum'].includes(t))t='rep';if(ME.role==='manager'&&['clients','users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
+function show(t){if(ME.role==='rep'&&['live','users','teams','settings','sum'].includes(t))t='rep';if(ME.role==='manager'&&['users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
   TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch{};cur=t;if(t==='users')loadUsers();if(t==='teams')loadMgrs();if(t==='live')initLive();renderData();window.scrollTo(0,0)}
 let cur='';
@@ -763,6 +763,7 @@ $('cliForm').addEventListener('submit',e=>{e.preventDefault();const name=$('kNam
   const loc=$('kLoc').value.trim(),c=coords(loc),old=editCli&&clientById(editCli)||{};
   const cl={...old,id:editCli||uid(),name,phone:$('kPhone').value.trim(),sector:$('kSector').value.trim(),size:kSize||sizeFromEmp(+$('kEmp').value),emp:$('kEmp').value?+$('kEmp').value:null,loc,lat:c?c[0]:(old.lat??null),lng:c?c[1]:(old.lng??null),created:old.created||Date.now()};
   if(ME.role==='rep')cl.owner=ME.repId;
+  if(ME.role==='manager'&&!cl.owner){msg('kMsg','قائد الفريق يضيف عملاء من ملف Excel ويختار المندوب',1);return}
   if(loc&&!c&&old.loc!==loc){cl.lat=null;cl.lng=null}
   {const ph=digits(cl.phone),dup=S.clients.find(x=>x.id!==cl.id&&(nkey(x.name)===nkey(name)||(ph.length>=7&&digits(x.phone)===ph)));
    if(dup){msg('kMsg','العميل موجود بالفعل باسم «'+dup.name+'»'+(dup.phone?' ('+dup.phone+')':'')+' — افتحه من القايمة وعدّله بدل ما تضيفه تاني.',1);return}}
@@ -914,7 +915,7 @@ $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
     xRows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}).filter(r=>Object.values(r).some(v=>String(v).trim())&&!/^\s*مثال\s*[:：]/.test(String(Object.values(r)[0]||'')));if(!xRows.length){msg('xMsg','الملف فاضي',1);return}
     xCols=Object.keys(xRows[0]);const used=new Set();
     $('xSel').innerHTML=XF.map(([k,l,re])=>{const c=xCols.find(c=>!used.has(c)&&re.test(norm(c).toLowerCase()));if(c)used.add(c);return`<div class="f"><label for="x_${k}">${l}</label><select id="x_${k}"><option value="">— لا يوجد —</option>${xCols.map(o=>`<option ${o===c?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}).join('');
-    $('xRepRow').hidden=ME.role==='rep';$('xRepSel').innerHTML=S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');if(ME.role==='rep')$('xRepSel').innerHTML='<option value="'+esc(ME.repId)+'">أنا</option>';$('xMap').hidden=false;$('xGo').disabled=false;msg('xMsg',xRows.length+' صف في «'+f.name+'» — راجع الأعمدة واضغط استيراد')}catch{msg('xMsg','تعذّر قراءة الملف. تأكد إنه Excel أو CSV ومتصل بالنت.',1)}});
+    $('xRepRow').hidden=ME.role==='rep';$('xRepSel').innerHTML='<option value="">— اختار المندوب —</option>'+S.settings.reps.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');if(ME.role==='rep')$('xRepSel').innerHTML='<option value="'+esc(ME.repId)+'">أنا</option>';$('xMap').hidden=false;$('xGo').disabled=false;msg('xMsg',xRows.length+' صف في «'+f.name+'» — راجع الأعمدة واضغط استيراد')}catch{msg('xMsg','تعذّر قراءة الملف. تأكد إنه Excel أو CSV ومتصل بالنت.',1)}});
 /* قالب Excel بقوائم اختيار وسطر مثال (من غير مكتبة خارجية) */
 const _crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function _crc(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -934,7 +935,7 @@ function tplXlsx(){
   const SAMPLE={name:'مثال: شركة النور للصناعات',phone:'0500000000',loc:'الرياض - حي المدينة الصناعية',lat:'',lng:'',sector:'صناعي',size:'متوسط',emp:'50',contact:'أحمد محمد',title:'مدير مشتريات',email:'ahmed@example.com',web:'www.example.com',notes:'اجتماع أولي وعرض للنظام',upd:'طلب عرض سعر',step:'ديمو الأسبوع القادم',lv:'2026-12-01',done:'نعم',nd:'2026-12-08',nt:'10:00',outc:'فرصة مفتوحة',prio:'عالية',imp:'عالية'};
   const W={rep:18,name:30,phone:16,loc:34,lat:12,lng:12,sector:16,size:12,emp:14,contact:18,title:18,email:26,web:20,notes:34,upd:24,step:24,lv:16,done:14,nd:16,nt:12,outc:18,prio:12,imp:12};
   const cell=(c,r,t,s)=>`<c r="${colL(c)}${r}" t="inlineStr"${s?` s="${s}"`:''}><is><t xml:space="preserve">${X(t)}</t></is></c>`;
-  const XFt=XF.filter(f=>f[0]!=='rep'||ME.role==='admin'),repNames=S.settings.reps.map(r=>r.name.replace(/,/g,'،'));
+  const XFt=XF.filter(f=>f[0]!=='rep'||ME.role!=='rep'),repNames=S.settings.reps.map(r=>r.name.replace(/,/g,'،'));
   if(repNames.length&&repNames.join(',').length<=250)LISTS.rep=repNames;SAMPLE.rep=repNames[0]||'اسم المندوب';
   const head=XFt.map((f,c)=>cell(c,1,f[1],1)).join(''),samp=XFt.map((f,c)=>cell(c,2,SAMPLE[f[0]]||'',2)).join('');
   const dv=XFt.map((f,c)=>LISTS[f[0]]?`<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="قيمة غير مسموحة" error="اختار من القائمة" sqref="${colL(c)}2:${colL(c)}1000"><formula1>"${X(LISTS[f[0]].join(','))}"</formula1></dataValidation>`:'').join('');
@@ -949,7 +950,7 @@ function tplXlsx(){
     ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
     ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]])}
 $('xDl').addEventListener('click',()=>{try{const b=tplXlsx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='قالب-العملاء.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch{msg('xMsg','تعذّر تنزيل القالب',1)}});
-$('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'';if(!g('name')){msg('xMsg','اختر عمود اسم العميل',1);return}
+$('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>g(k)?String(r[g(k)]||'').trim():'';if(!g('name')){msg('xMsg','اختر عمود اسم العميل',1);return}if(ME.role!=='rep'&&!$('xRepSel').value){msg('xMsg','اختار المندوب اللي هيترفع له الملف',1);$('xRepSel').focus();return}
   let n=0,u=0,vN=0,badRep=0;const repOfRow=r=>{if(ME.role==='rep')return ME.repId;const t=norm(v(r,'rep'));if(!t)return $('xRepSel').value;const f=S.settings.reps.find(x=>norm(x.name)===t)||S.settings.reps.find(x=>norm(x.name).includes(t)||t.includes(norm(x.name)));if(f)return f.id;badRep++;return $('xRepSel').value};
   const byName=new Map(S.clients.filter(c=>ME.role!=='rep'||c.owner===ME.repId).map(c=>[norm(c.name)+'|'+digits(c.phone),c]));
   const tot=xRows.length;let di=0;const prog=f=>{const pc=Math.round(f*100);$('xProgI').style.width=pc+'%';$('xProgT').textContent=pc+'% — '+Math.min(di,tot)+' من '+tot};
@@ -1460,7 +1461,7 @@ function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(
 function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,adhoc:3,clients:4,report:5}:null);if(ME.role==='admin'){$('cMerge').hidden=false;$('cDelAll').hidden=false;$('vDelAll').hidden=false}$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
-  if(ME.role==='manager')['clients','sum','settings','users','teams'].forEach(x=>{const b=document.querySelector('#tabs [data-tab="'+x+'"]');if(b)b.hidden=true});
+  if(ME.role==='manager')$('cMode').querySelector('[data-v="man"]').hidden=true;if(ME.role==='manager')['sum','settings','users','teams'].forEach(x=>{const b=document.querySelector('#tabs [data-tab="'+x+'"]');if(b)b.hidden=true});
   if(ME.role==='rep'){['live','users','teams','settings','plan','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
 
