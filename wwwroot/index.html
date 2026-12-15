@@ -366,6 +366,7 @@ small.nxl{color:#c75b12!important;font-weight:600}small.lastlog{color:var(--mute
 .kpim.k10{border-top-color:#e37d9d}
 .cgrid{display:grid;gap:0}.cmain{min-width:0}#cliList .item{grid-template-columns:auto minmax(0,1fr)!important}#cliList .item>.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
 @media(min-width:1100px){.cgrid{grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}.cside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.coname{font-size:12px;font-weight:600;opacity:.85;vertical-align:middle;margin-inline-start:6px}
 /* ===== روبوت + دخول ===== */
 .bot{width:100%;height:100%;display:block;overflow:visible}
 .bot .hd{fill:#dfe6f2;stroke:#f07a2c;stroke-width:2}.bot .ear{fill:#f07a2c}.bot .face{fill:#0b1220}.bot .sc{fill:#f4f8ff}
@@ -405,10 +406,11 @@ small.nxl{color:#c75b12!important;font-weight:600}small.lastlog{color:var(--mute
 </head>
 <body class="nomic">
 <header class="top">
-  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 1.37</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
+  <div class="brand"><span class="botbox"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><line class="stem" x1="50" y1="15" x2="50" y2="25" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="50" cy="11" r="5"/><rect class="ear" x="5" y="46" width="9" height="20" rx="4.500"/><rect class="ear" x="86" y="46" width="9" height="20" rx="4.500"/><rect class="hd" x="13" y="25" width="74" height="62" rx="21"/><rect class="face" x="21" y="35" width="58" height="34" rx="16"/><g transform="translate(37 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><g transform="translate(63 51)"><g class="eye"><circle class="sc" r="9.500"/><circle class="pp" r="4.600"/></g></g><path class="mo ok" d="M39 78Q50 85 61 78"/><path class="mo no" d="M39 81Q50 73 61 81"/></svg></span><div><h1>الزيارات الميدانية <small id="coName" class="coname" hidden></small> <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 2.0</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
   <div class="tacts" id="tacts"><button id="srchBtn" type="button" title="بحث عن عميل" aria-label="بحث عن عميل">🔍 بحث عميل</button><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
+  <button data-tab="co" hidden>الشركات</button>
   <button data-tab="mgr" hidden>تقارير الإدارة</button>
   <button data-tab="dash">لوحة المتابعة<span class="badge" id="dashBadge" hidden></span></button>
   <button data-tab="sum">الملخص</button>
@@ -427,8 +429,8 @@ small.nxl{color:#c75b12!important;font-weight:600}small.lastlog{color:var(--mute
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='1.37';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
-(function(){const IC={mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
+const APP_VER='2.0';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+(function(){const IC={co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
   b.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[t]||'')+'</svg>')});
@@ -647,6 +649,21 @@ const APP_VER='1.37';try{const nv=window.FVNative&&FVNative.version&&FVNative.ve
   <div class="slip"><h2>الأنظمة اللي ذكرها العملاء</h2><div id="sSys"></div><div class="hint">العدد من مرات ذكر الاسم في ملاحظات الزيارات، فممكن يكون أقل من الواقع.</div></div>
 </section>
 <button type="button" id="srchFab" aria-label="بحث عن عميل" title="بحث عن عميل">🔍</button>
+<section class="tab" id="t-co">
+  <div class="slip">
+    <h2>🏢 الشركات المشتركة</h2>
+    <div class="hint">كل شركة ليها كود، وموظفينها بيدخلوا بالكود ده. بيانات كل شركة منفصلة تمامًا عن الباقي.</div>
+    <form id="coForm" autocomplete="off" style="margin-top:10px">
+      <div class="two"><div class="f"><label for="coCode">كود الشركة (إنجليزي صغير)</label><input id="coCode" dir="ltr" placeholder="crystal" pattern="[a-z0-9][a-z0-9-]{1,38}" required></div><div class="f"><label for="coNameIn">اسم الشركة</label><input id="coNameIn" placeholder="شركة الكريستال" required></div></div>
+      <div class="two"><div class="f"><label for="coAU">يوزر أدمن الشركة</label><input id="coAU" dir="ltr" autocomplete="off" placeholder="admin"></div><div class="f"><label for="coAP">باسورد أدمن الشركة</label><input id="coAP" dir="ltr" autocomplete="new-password" placeholder="6 حروف على الأقل"></div></div>
+      <div class="f"><label for="coNotes">ملاحظات (الباقة، التواصل…)</label><input id="coNotes"></div>
+      <label class="rem"><input type="checkbox" id="coAct" class="chk" checked> الشركة شغالة</label>
+      <div class="wrapr" style="margin-top:10px"><button class="btn pri" id="coSave">حفظ الشركة</button><button type="button" class="btn" id="coClear">جديدة</button></div>
+      <div class="msg" id="coMsg" role="status"></div>
+    </form>
+  </div>
+  <div class="slip"><h2>كل الشركات</h2><div id="coList" class="hint">بيحمّل…</div></div>
+</section>
 <section class="tab" id="t-mgr">
   <div class="slip">
     <h2>🏢 تقارير الإدارة</h2>
@@ -917,9 +934,9 @@ function applyFinal(text){text=text.trim();if(!text||!target)return;const el=$(t
   el.value=(el.value?el.value.trimEnd()+' ':'')+text;el.dispatchEvent(new Event('input'))}
 
 /* ================= tabs ================= */
-const TABS=['mgr','dash','sum','clients','plan','rep','adhoc','report','live','users','teams','settings'];
+const TABS=['co','mgr','dash','sum','clients','plan','rep','adhoc','report','live','users','teams','settings'];
 let ME=lsGet('fv-me2',{role:'admin'});
-function show(t){if(ME.role==='rep'&&['live','users','teams','settings','sum','mgr'].includes(t))t='rep';if(ME.role==='manager'&&['users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
+function show(t){if(t==='co'&&!ME.super)t='dash';if(ME.role==='rep'&&['live','users','teams','settings','sum','mgr','co'].includes(t))t='rep';if(ME.role==='manager'&&['users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
   TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch{};cur=t;if(t==='users')loadUsers();if(t==='teams')loadMgrs();if(t==='live')initLive();renderData();window.scrollTo(0,0)}
 let cur='';
@@ -1618,7 +1635,7 @@ $('demo').addEventListener('click',loadDemo);$('demoClear').addEventListener('cl
 
 /* ================= render + boot ================= */
 function renderData(){remSync();setTimeout(fixOrphans,800);ensureCalls();if(ME.role==='rep')startTracking();if(cur==='clients')renderClients();else{const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();fillSel($('pSec'),secs,'كل القطاعات')}
-  if(cur==='dash')renderDash();if(cur==='sum')renderSum();if(cur==='plan')renderPlan();if(cur==='rep')renderRep();if(cur==='adhoc')renderAdhoc();if(cur==='report')renderReport();if(cur==='mgr')renderMgr();if(cur==='settings')renderSettings();if(cur==='users')renderUsers();if(cur==='teams')renderTeams();renderBadge();
+  if(cur==='dash')renderDash();if(cur==='sum')renderSum();if(cur==='plan')renderPlan();if(cur==='rep')renderRep();if(cur==='adhoc')renderAdhoc();if(cur==='report')renderReport();if(cur==='mgr')renderMgr();if(cur==='co')renderCo();if(cur==='settings')renderSettings();if(cur==='users')renderUsers();if(cur==='teams')renderTeams();renderBadge();
   $('sub').textContent=S.clients.length+' عميل مرشح · '+S.settings.reps.length+' مندوب · '+Object.values(S.plans).filter(p=>p.date===iso(today())).reduce((a,p)=>a+p.stops.length,0)+' زيارة اليوم'}
 $('pDate').value=iso(addD(1));$('rDate').value=iso(today());$('xDate').value=iso(today());$('aDate').value=iso(today());
 function loadLocal(){const L=lsGet(LK,null);if(!L&&!lsGet('fv-demo-done',0)){lsSet('fv-demo-done',1);const d=demoData();S.clients=d.clients;S.plans=d.plans;S.visits=d.visits;S.settings=d.settings;lsSave();lsSet('fv-me','rep_ahmed');setTimeout(()=>toast('دي بيانات تجريبية للتجربة — امسحها من الإعدادات'),600)}else if(L){S.clients=L.clients||[];S.plans=L.plans||{};S.visits=L.visits||[];S.settings=Object.assign(S.settings,L.settings||{})}
@@ -1632,16 +1649,16 @@ function showLogin(view){if($('login'))return;const pe=lsGet('fv-err','');localS
   const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto';document.body.appendChild(d);
   const say=(t,k)=>{const m=$('lMsg');m.textContent=t||'';m.className='lm'+(k?' '+k:'');if(k==='err')BOT.err()};
   const frame=(inner)=>{d.innerHTML='<div style="width:min(390px,100%)"><div class="botlg">'+BOT.svg+'</div><div class="slip">'+inner+'<div class="lm" id="lMsg" role="status"></div></div>'+(window.FVNative?'':'<a class="apkl" href="https://github.com/salimman2027/visits/releases/latest/download/FieldVisits.apk" rel="noopener">⬇ تحميل تطبيق الأندرويد</a>')+'</div>'};
-  const login=(note)=>{frame('<h2>تسجيل الدخول</h2><div class="f"><label for="lU">اسم المستخدم</label><input id="lU" dir="ltr" autocomplete="username" autocapitalize="none"></div>'+pwf('lP','كلمة السر','current-password')+'<div class="wrapr" style="justify-content:space-between;margin-bottom:12px"><label class="rem"><input type="checkbox" id="lRem" class="chk" checked> تذكرني</label><button type="button" class="lnk" id="lForgot">نسيت كلمة المرور؟</button></div><button class="btn pri full" id="lGo">دخول</button>');
+  const login=(note)=>{const coQ=(new URLSearchParams(location.search).get('c')||lsGet('fv-co','')||'').toLowerCase();frame('<h2>تسجيل الدخول</h2><div class="f"><label for="lC">كود الشركة</label><input id="lC" dir="ltr" autocomplete="organization" autocapitalize="none" placeholder="مثلًا: crystal" value="'+esc(coQ==='jawda'?'':coQ)+'"><div class="hint">لو شركتك متاجر الجودة سيبه فاضي</div></div><div class="f"><label for="lU">اسم المستخدم</label><input id="lU" dir="ltr" autocomplete="username" autocapitalize="none"></div>'+pwf('lP','كلمة السر','current-password')+'<div class="wrapr" style="justify-content:space-between;margin-bottom:12px"><label class="rem"><input type="checkbox" id="lRem" class="chk" checked> تذكرني</label><button type="button" class="lnk" id="lForgot">نسيت كلمة المرور؟</button></div><button class="btn pri full" id="lGo">دخول</button>');
     if(note)say(note,'ok');else if(pe)say('السيرفر رفض الجلسة بعد الدخول ('+pe+')','err');
     const go=async()=>{const u=$('lU').value.trim(),pw=$('lP').value;if(!u||!pw){say(!u?'اكتب اسم المستخدم':'اكتب كلمة السر','err');return}
       const b=$('lGo');b.disabled=true;say('جاري الدخول…');
       try{if(pw==='admin'||pw==='Demo@1234')lsSet('fv-warn',1);
-        const rem=$('lRem').checked,r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p:pw,remember:rem})});
-        if(!r.ok){say(r.status===401?'اليوزر أو كلمة السر غلط':r.status===429?'محاولات كتير، جرّب بعد شوية':'خطأ من السيرفر ('+r.status+') '+(await r.text()).slice(0,200),'err');b.disabled=false;return}
-        const j=await r.json();tokSet(j.token,rem);localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');lsSet('fv-me2',{role:j.role,repId:j.repId,user:u});if(j.repId)lsSet('fv-me',j.repId);say('تم، جاري التحميل…','ok');location.reload()}
+        const rem=$('lRem').checked,co=$('lC').value.trim().toLowerCase(),r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:co,u,p:pw,remember:rem})});
+        if(!r.ok){say(r.status===401?'كود الشركة أو اليوزر أو كلمة السر غلط (أو الشركة موقوفة)':r.status===429?'محاولات كتير، جرّب بعد شوية':'خطأ من السيرفر ('+r.status+') '+(await r.text()).slice(0,200),'err');b.disabled=false;return}
+        const j=await r.json();tokSet(j.token,rem);localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');lsSet('fv-me2',{role:j.role,repId:j.repId,user:u,co:j.company||'jawda',coName:j.companyName||'',super:!!j.super});lsSet('fv-co',j.company||'');if(j.repId)lsSet('fv-me',j.repId);say('تم، جاري التحميل…','ok');location.reload()}
       catch(e){say('تعذّر الاتصال بالسيرفر: '+(e&&e.message||''),'err');b.disabled=false}};
-    $('lGo').onclick=go;$('lU').addEventListener('keydown',e=>{if(e.key==='Enter')$('lP').focus()});$('lP').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('lForgot').onclick=forgot;$('lU').focus()};
+    $('lGo').onclick=go;$('lC').addEventListener('keydown',e=>{if(e.key==='Enter')$('lU').focus()});$('lU').addEventListener('keydown',e=>{if(e.key==='Enter')$('lP').focus()});$('lP').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('lForgot').onclick=forgot;($('lC').value?$('lU'):$('lC')).focus()};
   const forgot=()=>{frame('<h2>نسيت كلمة المرور</h2><div class="f"><label for="lE">البريد المسجّل في حسابك</label><input id="lE" type="email" dir="ltr" autocomplete="email"></div><button class="btn pri full" id="lSend">إرسال رابط الاستعادة</button><div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="lBack">رجوع لتسجيل الدخول</button></div>');
     $('lBack').onclick=()=>login();$('lE').focus();
     const send=async()=>{const em=$('lE').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){say('اكتب بريد صحيح','err');return}
@@ -1719,6 +1736,21 @@ function visitModal(k){const [kind,id,cid,rep,date]=k.split('|');let v=null;
   document.body.appendChild(d);visitMedia(v.cid||cid,v.date,$('vwMed'));const done=()=>d.remove();$('vwClose').onclick=done;d.addEventListener('click',e=>{if(e.target===d)done()});$('vwClose').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)visitModal(b.dataset.vw)});
 document.addEventListener('click',e=>{const b=e.target.closest('#dAlerts [data-cm]');if(!b)return;const c=clientById(b.dataset.cm);if(c)stageModal(c)});
+/* ===== لوحة الشركات (السوبر أدمن) ===== */
+let COS=[];
+async function renderCo(){if(!ME.super||!db)return;try{COS=await api('GET','super/companies')}catch{$('coList').textContent='تعذّر تحميل الشركات';return}
+  $('coList').innerHTML=COS.map(c=>{const link=location.origin+location.pathname+'?c='+c.code;return `<div class="item" style="grid-template-columns:auto minmax(0,1fr)"><span class="n" style="background:${c.active?'#1e7a3a':'#8a1c12'}">${c.active?'✓':'⏸'}</span><div><b>${esc(c.name)}</b> <span class="chip">${esc(c.code)}</span>${c.active?'':'<span class="chip hot">موقوفة</span>'}<small>👥 ${c.users} يوزر · ${c.clients} عميل · ${c.visits} زيارة · من ${esc(fmt(c.created))}${c.admin?' · أدمن: '+esc(c.admin):''}</small>${c.notes?'<div class="note">'+esc(c.notes)+'</div>':''}<div class="wrapr" style="margin-top:6px;gap:6px"><button class="btn sm" data-coe="${esc(c.code)}">تعديل</button>${c.code==='jawda'?'':`<button class="btn sm ${c.active?'warn':''}" data-cot="${esc(c.code)}">${c.active?'إيقاف':'تشغيل'}</button>`}<button class="btn sm" data-col="${esc(link)}">نسخ رابط الدخول</button></div></div></div>`}).join('')||'مفيش شركات'}
+$('coForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('coCode').value.trim().toLowerCase(),b={name:$('coNameIn').value.trim(),active:$('coAct').checked,notes:$('coNotes').value.trim(),adminUser:$('coAU').value.trim(),adminPass:$('coAP').value};
+  if(!/^[a-z0-9][a-z0-9-]{1,38}$/.test(code)){msg('coMsg','الكود لازم حروف إنجليزي صغيرة وأرقام (من 2 لـ 39)',1);return}
+  if(b.adminPass&&b.adminPass.length<6){msg('coMsg','باسورد الأدمن 6 حروف على الأقل',1);return}
+  const isNew=!COS.some(c=>c.code===code);if(isNew&&(!b.adminUser||!b.adminPass)){msg('coMsg','شركة جديدة: اكتب يوزر وباسورد أدمن الشركة',1);return}
+  try{await api('PUT','super/companies/'+encodeURIComponent(code),b);msg('coMsg',isNew?'اتعملت الشركة ✓ — ابعت لأدمن الشركة: الرابط '+location.origin+location.pathname+'?c='+code+' واليوزر والباسورد':'اتحفظ ✓');$('coAP').value='';renderCo()}
+  catch(err){msg('coMsg',err&&err.code==='conflict'?'اليوزر ده مستخدم في الشركة دي':'تعذّر الحفظ — راجع البيانات',1)}});
+$('coClear').addEventListener('click',()=>{$('coForm').reset();$('coCode').readOnly=false;msg('coMsg','')});
+$('coList').addEventListener('click',async e=>{const ed=e.target.closest('[data-coe]'),tg=e.target.closest('[data-cot]'),lk=e.target.closest('[data-col]');
+  if(ed){const c=COS.find(x=>x.code===ed.dataset.coe);if(!c)return;$('coCode').value=c.code;$('coCode').readOnly=true;$('coNameIn').value=c.name;$('coNotes').value=c.notes;$('coAct').checked=c.active;$('coAU').value=c.admin||'';$('coAP').value='';$('coForm').scrollIntoView({behavior:'smooth'})}
+  if(tg){const c=COS.find(x=>x.code===tg.dataset.cot);if(!c)return;try{await api('PUT','super/companies/'+encodeURIComponent(c.code),{name:c.name,notes:c.notes,active:!c.active});toast(c.active?'اتوقفت '+c.name:'اشتغلت '+c.name);renderCo()}catch{toast('تعذّر',1)}}
+  if(lk){try{await navigator.clipboard.writeText(lk.dataset.col);toast('اتنسخ الرابط')}catch{prompt('انسخ الرابط',lk.dataset.col)}}});
 /* تبويب تقارير الإدارة */
 let mgPer=lsGet('fv-mgper','month'),mgAnchor=iso(today());
 function mgCtx(){let a,b;if(mgPer==='custom'){a=$('mgFrom').value||iso(today());b=$('mgTo').value||a;if(b<a)[a,b]=[b,a]}else[a,b]=range(mgPer,mgAnchor);return{a,b,rep:'*',seen:[]}}
@@ -1895,12 +1927,15 @@ function makeApiDb(){
       onSnapshot:(ok,err)=>sub(d=>({exists:!!d.settings,data:()=>d.settings}),ok,err),
       set:b=>send('PUT',c+'/'+encodeURIComponent(id),b).then(()=>{touch('PUT',c+'/'+encodeURIComponent(id),b)}),
       delete:()=>send('DELETE',c+'/'+encodeURIComponent(id))}}}}
-const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',plan:'خطة زياراتي',clients:'عملائي',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={mgr:'تقارير الإدارة',dash:'المتابعة',sum:'الملخص',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
+const LB_REP={dash:'الرئيسية',rep:'زيارات اليوم',plan:'خطة زياراتي',clients:'عملائي',adhoc:'زيارة جديدة',report:'تقاريري'},LB_ADM={co:'الشركات',mgr:'تقارير الإدارة',dash:'المتابعة',sum:'الملخص',clients:'العملاء',plan:'التخطيط',rep:'زيارات اليوم',adhoc:'زيارة جديدة',report:'التقارير',live:'الخريطة',users:'المناديب',teams:'الفرق',settings:'الإعدادات'};
 function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const t=b.dataset.tab,s=b.querySelector('.lb');if(m[t]&&s)s.textContent=m[t];if(order&&order[t]!=null)b.style.order=order[t]})}
 function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,rep:2,plan:3,adhoc:4,clients:5,report:6}:null);if(ME.role==='admin'){$('cMerge').hidden=false;$('cDelAll').hidden=false;$('vDelAll').hidden=false}$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
   if(ME.role!=='rep'){const b=document.querySelector('#tabs [data-tab="mgr"]');if(b)b.hidden=false}
+  {const b=document.querySelector('#tabs [data-tab="co"]');if(b)b.hidden=!ME.super}
+  if(ME.coName){$('coName').hidden=false;$('coName').textContent='🏢 '+ME.coName}
+  if(db)api('GET','me/company').then(j=>{if(!j)return;const ch=ME.coName!==j.name||!!ME.super!==!!j.super;ME.co=j.code;ME.coName=j.name;ME.super=!!j.super;lsSet('fv-me2',{...lsGet('fv-me2',{}),co:j.code,coName:j.name,super:!!j.super});if(ch){$('coName').hidden=!j.name;$('coName').textContent='🏢 '+j.name;const b=document.querySelector('#tabs [data-tab="co"]');if(b)b.hidden=!j.super}}).catch(()=>{});
   if(ME.role==='manager')['sum','settings','users','teams'].forEach(x=>{const b=document.querySelector('#tabs [data-tab="'+x+'"]');if(b)b.hidden=true});
   if(ME.role==='rep'){['live','users','teams','settings','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}

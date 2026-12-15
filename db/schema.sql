@@ -67,3 +67,25 @@ CREATE TABLE dbo.Files(Id nvarchar(40) NOT NULL PRIMARY KEY, ClientId nvarchar(1
   At datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), ByUser nvarchar(100) NULL);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Files_Client')
   CREATE INDEX IX_Files_Client ON dbo.Files(ClientId);
+
+GO
+-- ===== تعدد الشركات: كل الجداول عليها عمود Co (كود الشركة). البيانات الحالية = jawda (متاجر الجودة لتقنية المعلومات) =====
+IF OBJECT_ID(N'dbo.Companies') IS NULL
+CREATE TABLE dbo.Companies(Code nvarchar(40) NOT NULL PRIMARY KEY, Name nvarchar(200) NOT NULL, Active bit NOT NULL DEFAULT 1,
+  Created datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), Notes nvarchar(1000) NULL);
+IF NOT EXISTS (SELECT 1 FROM dbo.Companies WHERE Code='jawda')
+  INSERT dbo.Companies(Code,Name) VALUES('jawda',N'متاجر الجودة لتقنية المعلومات');
+GO
+IF COL_LENGTH('dbo.Clients','Co') IS NULL ALTER TABLE dbo.Clients ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Clients_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Plans','Co') IS NULL ALTER TABLE dbo.Plans ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Plans_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Visits','Co') IS NULL ALTER TABLE dbo.Visits ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Visits_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Settings','Co') IS NULL ALTER TABLE dbo.Settings ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Settings_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Users','Co') IS NULL ALTER TABLE dbo.Users ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Users_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Tracks','Co') IS NULL ALTER TABLE dbo.Tracks ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Tracks_Co DEFAULT 'jawda';
+IF COL_LENGTH('dbo.Files','Co') IS NULL ALTER TABLE dbo.Files ADD Co nvarchar(40) NOT NULL CONSTRAINT DF_Files_Co DEFAULT 'jawda';
+GO
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_Users_Username') DROP INDEX UX_Users_Username ON dbo.Users;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_Users_Co_Username') CREATE UNIQUE INDEX UX_Users_Co_Username ON dbo.Users(Co,Username);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Clients_T') CREATE INDEX IX_Clients_T ON dbo.Clients(Co);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Visits_T') CREATE INDEX IX_Visits_T ON dbo.Visits(Co, VisitDate);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Plans_T') CREATE INDEX IX_Plans_T ON dbo.Plans(Co, PlanDate);
