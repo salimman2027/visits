@@ -89,3 +89,9 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_Users_Co_Username') CREA
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Clients_T') CREATE INDEX IX_Clients_T ON dbo.Clients(Co);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Visits_T') CREATE INDEX IX_Visits_T ON dbo.Visits(Co, VisitDate);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Plans_T') CREATE INDEX IX_Plans_T ON dbo.Plans(Co, PlanDate);
+GO
+-- ===== البريد: إيميل كل يوزر (كلمة السر مشفرة) =====
+IF OBJECT_ID(N'dbo.MailAccounts') IS NULL
+CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
+  ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
+  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());

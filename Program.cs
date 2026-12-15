@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
+using MimeKit;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
@@ -952,4 +953,215 @@ app.MapDelete("/api/{col}/{id}", async (HttpContext ctx, string col, string id) 
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+// ===== البريد: كل يوزر بيربط إيميله (IMAP للقراءة + SMTP للإرسال). كلمة سر الإيميل بتتخزن مشفرة =====
+var mailKey = SHA256.HashData(Encoding.UTF8.GetBytes(cs + accessCode + "fv-mail"));
+string Enc(string s) { var n = RandomNumberGenerator.GetBytes(12); var p = Encoding.UTF8.GetBytes(s); var ct = new byte[p.Length]; var tag = new byte[16]; using var g = new AesGcm(mailKey, 16); g.Encrypt(n, p, ct, tag); return Convert.ToBase64String(n.Concat(tag).Concat(ct).ToArray()); }
+string Dec(string s) { var b = Convert.FromBase64String(s); var p = new byte[b.Length - 28]; using var g = new AesGcm(mailKey, 16); g.Decrypt(b[..12], b[28..], b[12..28], p); return Encoding.UTF8.GetString(p); }
+async Task<MailAcc?> GetAcc(HttpContext ctx)
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand("SELECT Email,ISNULL(Name,''),ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,ISNULL(Sig,'') FROM dbo.MailAccounts WHERE UserId=@u AND Co=@co", c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var r = await q.ExecuteReaderAsync();
+    if (!await r.ReadAsync()) return null;
+    string pass; try { pass = Dec(r.GetString(7)); } catch { pass = ""; }
+    return new MailAcc(r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4), r.GetInt32(5), r.GetString(6), pass, r.GetString(8));
+}
+static async Task<MailKit.Net.Imap.ImapClient> Imap(MailAcc a, CancellationToken ct)
+{
+    var im = new MailKit.Net.Imap.ImapClient { Timeout = 25000 };
+    await im.ConnectAsync(a.ImapHost, a.ImapPort, a.ImapPort == 993 ? MailKit.Security.SecureSocketOptions.SslOnConnect : MailKit.Security.SecureSocketOptions.StartTlsWhenAvailable, ct);
+    await im.AuthenticateAsync(a.Login, a.Pass, ct);
+    return im;
+}
+static async Task<MailKit.IMailFolder> Folder(MailKit.Net.Imap.ImapClient im, string? f, CancellationToken ct)
+{
+    if (f == "sent")
+    {
+        try { var s = im.GetFolder(MailKit.SpecialFolder.Sent); if (s != null) return s; } catch { }
+        var ns = im.PersonalNamespaces.Count > 0 ? im.PersonalNamespaces[0] : null;
+        if (ns != null)
+            foreach (var x in await im.GetFoldersAsync(ns, false, ct))
+                if (x.Attributes.HasFlag(MailKit.FolderAttributes.Sent) || new[] { "sent", "sent items", "sent mail", "inbox.sent", "[gmail]/sent mail" }.Contains(x.FullName.ToLowerInvariant()) || x.Name.Equals("Sent", StringComparison.OrdinalIgnoreCase)) return x;
+        throw new InvalidOperationException("nosent");
+    }
+    return im.Inbox;
+}
+static string MailErr(Exception ex) => ex switch
+{
+    MailKit.Security.AuthenticationException => "الإيميل أو كلمة السر غلط. لو Gmail لازم «كلمة مرور التطبيقات» (App Password) مش كلمة السر العادية.",
+    System.Net.Sockets.SocketException or MailKit.Net.Imap.ImapProtocolException or MailKit.Net.Smtp.SmtpProtocolException or OperationCanceledException or TimeoutException => "مش قادر أوصل لسيرفر البريد. اتأكد من اسم السيرفر والبورت.",
+    MailKit.Security.SslHandshakeException => "مشكلة في شهادة SSL لسيرفر البريد. جرّب بورت تاني.",
+    MailKit.Net.Smtp.SmtpCommandException s => "السيرفر رفض الإرسال: " + s.Message,
+    _ => "خطأ في البريد: " + ex.Message
+};
+IResult MailFail(Exception ex) => Results.Json(new { error = MailErr(ex) }, statusCode: 502);
+static string Addr(InternetAddressList l) => string.Join(", ", l.Mailboxes.Select(m => string.IsNullOrWhiteSpace(m.Name) ? m.Address : m.Name + " <" + m.Address + ">"));
+
+app.MapGet("/api/mail/account", async (HttpContext ctx) =>
+{
+    var a = await GetAcc(ctx);
+    return a == null ? Results.Json(new { linked = false }) : Results.Json(new { linked = true, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig });
+});
+app.MapPut("/api/mail/account", async (HttpContext ctx) =>
+{
+    if (Limited(ctx, "m" + ((string?)ctx.Items["uid"] ?? ""), 10)) return Results.StatusCode(429);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    string S(string k) => j.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()!.Trim() : "";
+    int N(string k, int d) => j.TryGetProperty(k, out var v) && v.TryGetInt32(out var n) && n > 0 && n < 65536 ? n : d;
+    var old = await GetAcc(ctx);
+    var pass = S("pass"); if (pass == "" && old != null) pass = old.Pass;
+    var a = new MailAcc(S("email"), S("name"), S("imapHost"), N("imapPort", 993), S("smtpHost"), N("smtpPort", 465), S("login") == "" ? S("email") : S("login"), pass, S("sig"));
+    if (!a.Email.Contains('@') || a.ImapHost == "" || a.SmtpHost == "" || pass == "") return Results.Json(new { error = "كمّل البيانات: الإيميل والسيرفرات وكلمة السر" }, statusCode: 400);
+    try { using var cts = new CancellationTokenSource(30000); using var im = await Imap(a, cts.Token); await im.DisconnectAsync(true); }
+    catch (Exception ex) { return MailFail(ex); }
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand(@"MERGE dbo.MailAccounts t USING (SELECT @u AS UserId) s ON t.UserId=s.UserId
+      WHEN MATCHED THEN UPDATE SET Co=@co,Email=@e,Name=@n,ImapHost=@ih,ImapPort=@ip,SmtpHost=@sh,SmtpPort=@sp,Login=@l,Pass=@p,Sig=@g,Updated=SYSUTCDATETIME()
+      WHEN NOT MATCHED THEN INSERT(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig) VALUES(@u,@co,@e,@n,@ih,@ip,@sh,@sp,@l,@p,@g);", c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    q.Parameters.AddWithValue("@e", a.Email); q.Parameters.AddWithValue("@n", a.Name); q.Parameters.AddWithValue("@ih", a.ImapHost); q.Parameters.AddWithValue("@ip", a.ImapPort);
+    q.Parameters.AddWithValue("@sh", a.SmtpHost); q.Parameters.AddWithValue("@sp", a.SmtpPort); q.Parameters.AddWithValue("@l", a.Login); q.Parameters.AddWithValue("@p", Enc(pass)); q.Parameters.AddWithValue("@g", a.Sig);
+    await q.ExecuteNonQueryAsync();
+    return Results.Json(new { ok = true });
+});
+app.MapDelete("/api/mail/account", async (HttpContext ctx) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand("DELETE FROM dbo.MailAccounts WHERE UserId=@u", c); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? "");
+    await q.ExecuteNonQueryAsync(); return Results.NoContent();
+});
+app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, int? page) =>
+{
+    var a = await GetAcc(ctx); if (a == null) return Results.Json(new { error = "nolink" }, statusCode: 404);
+    try
+    {
+        using var cts = new CancellationTokenSource(45000); var ct = cts.Token;
+        using var im = await Imap(a, ct);
+        var f = await Folder(im, folder, ct); await f.OpenAsync(MailKit.FolderAccess.ReadOnly, ct);
+        IList<MailKit.UniqueId> uids;
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var t = q.Trim();
+            uids = await f.SearchAsync(MailKit.Search.SearchQuery.SubjectContains(t).Or(MailKit.Search.SearchQuery.FromContains(t)).Or(MailKit.Search.SearchQuery.ToContains(t)), ct);
+        }
+        else uids = await f.SearchAsync(MailKit.Search.SearchQuery.All, ct);
+        var ps = 30; var pg = Math.Max(0, page ?? 0);
+        var pick = uids.OrderByDescending(u => u.Id).Skip(pg * ps).Take(ps).ToList();
+        var items = new List<object>();
+        if (pick.Count > 0)
+        {
+            var sums = await f.FetchAsync(pick, new MailKit.FetchRequest(MailKit.MessageSummaryItems.UniqueId | MailKit.MessageSummaryItems.Envelope | MailKit.MessageSummaryItems.Flags | MailKit.MessageSummaryItems.BodyStructure | MailKit.MessageSummaryItems.InternalDate), ct);
+            foreach (var m in sums.OrderByDescending(x => x.UniqueId.Id))
+            {
+                var fr = m.Envelope.From.Mailboxes.FirstOrDefault();
+                items.Add(new
+                {
+                    uid = m.UniqueId.Id,
+                    from = fr == null ? "" : (string.IsNullOrWhiteSpace(fr.Name) ? fr.Address : fr.Name),
+                    fromAddr = fr?.Address ?? "",
+                    to = Addr(m.Envelope.To),
+                    subject = m.Envelope.Subject ?? "",
+                    date = (m.Envelope.Date ?? m.InternalDate)?.ToUniversalTime().ToString("o"),
+                    seen = m.Flags?.HasFlag(MailKit.MessageFlags.Seen) ?? true,
+                    att = m.Attachments?.Any() ?? false
+                });
+            }
+        }
+        await im.DisconnectAsync(true, ct);
+        return Results.Json(new { total = uids.Count, page = pg, items });
+    }
+    catch (Exception ex) { return MailFail(ex); }
+});
+app.MapGet("/api/mail/msg", async (HttpContext ctx, string? folder, uint uid) =>
+{
+    var a = await GetAcc(ctx); if (a == null) return Results.Json(new { error = "nolink" }, statusCode: 404);
+    try
+    {
+        using var cts = new CancellationTokenSource(45000); var ct = cts.Token;
+        using var im = await Imap(a, ct);
+        var f = await Folder(im, folder, ct); await f.OpenAsync(MailKit.FolderAccess.ReadWrite, ct);
+        var u = new MailKit.UniqueId(uid);
+        var m = await f.GetMessageAsync(u, ct);
+        try { await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Add, MailKit.MessageFlags.Seen) { Silent = true }, ct); } catch { }
+        var atts = m.Attachments.Select((x, i) => new { i, name = x.ContentDisposition?.FileName ?? x.ContentType.Name ?? ("مرفق " + (i + 1)), type = x.ContentType.MimeType }).ToList();
+        await im.DisconnectAsync(true, ct);
+        return Results.Json(new
+        {
+            uid, from = Addr(m.From), fromAddr = m.From.Mailboxes.FirstOrDefault()?.Address ?? "", to = Addr(m.To), cc = Addr(m.Cc),
+            subject = m.Subject ?? "", date = m.Date.ToUniversalTime().ToString("o"), html = m.HtmlBody, text = m.TextBody, msgId = m.MessageId ?? "", atts
+        });
+    }
+    catch (Exception ex) { return MailFail(ex); }
+});
+app.MapGet("/api/mail/att", async (HttpContext ctx, string? folder, uint uid, int i) =>
+{
+    var a = await GetAcc(ctx); if (a == null) return Results.NotFound();
+    try
+    {
+        using var cts = new CancellationTokenSource(60000); var ct = cts.Token;
+        using var im = await Imap(a, ct);
+        var f = await Folder(im, folder, ct); await f.OpenAsync(MailKit.FolderAccess.ReadOnly, ct);
+        var m = await f.GetMessageAsync(new MailKit.UniqueId(uid), ct);
+        var p = m.Attachments.ElementAtOrDefault(i); if (p == null) return Results.NotFound();
+        var ms = new MemoryStream();
+        if (p is MimeKit.MimePart mp) await mp.Content.DecodeToAsync(ms, ct); else if (p is MimeKit.MessagePart mg) await mg.Message.WriteToAsync(ms, ct);
+        await im.DisconnectAsync(true, ct);
+        var name = p.ContentDisposition?.FileName ?? p.ContentType.Name ?? "attachment";
+        return Results.File(ms.ToArray(), p.ContentType.MimeType, name);
+    }
+    catch (Exception ex) { return MailFail(ex); }
+});
+app.MapPost("/api/mail/send", async (HttpContext ctx) =>
+{
+    if (Limited(ctx, "ms" + ((string?)ctx.Items["uid"] ?? ""), 30)) return Results.StatusCode(429);
+    var a = await GetAcc(ctx); if (a == null) return Results.Json(new { error = "nolink" }, statusCode: 404);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    string S(string k) => j.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+    var m = new MimeKit.MimeMessage();
+    m.From.Add(new MimeKit.MailboxAddress(a.Name == "" ? a.Email : a.Name, a.Email));
+    try
+    {
+        foreach (var x in InternetAddressList.Parse(S("to").Replace('؛', ',').Replace(';', ','))) m.To.Add(x);
+        if (S("cc").Trim() != "") foreach (var x in InternetAddressList.Parse(S("cc").Replace('؛', ',').Replace(';', ','))) m.Cc.Add(x);
+    }
+    catch { return Results.Json(new { error = "عنوان إيميل مش مظبوط" }, statusCode: 400); }
+    if (m.To.Count == 0) return Results.Json(new { error = "اكتب إيميل المستلم" }, statusCode: 400);
+    m.Subject = S("subject");
+    if (S("inReplyTo") != "") { m.InReplyTo = S("inReplyTo"); m.References.Add(S("inReplyTo")); }
+    var body = S("body"); if (a.Sig != "") body += "\n\n-- \n" + a.Sig;
+    var bb = new MimeKit.BodyBuilder
+    {
+        TextBody = body,
+        HtmlBody = "<div dir=\"auto\" style=\"font-family:Tahoma,Arial,sans-serif;white-space:pre-wrap\">" + System.Net.WebUtility.HtmlEncode(body) + "</div>" + (S("quote") != "" ? "<br><blockquote style=\"border-inline-start:3px solid #ccc;margin:0;padding:0 10px;color:#555\">" + S("quote") + "</blockquote>" : "")
+    };
+    long tot = 0;
+    if (j.TryGetProperty("files", out var fs) && fs.ValueKind == JsonValueKind.Array)
+        foreach (var f in fs.EnumerateArray())
+        {
+            var data = Convert.FromBase64String(f.GetProperty("data").GetString() ?? ""); tot += data.Length;
+            if (tot > 20 * 1024 * 1024) return Results.Json(new { error = "المرفقات أكبر من 20 ميجا" }, statusCode: 413);
+            bb.Attachments.Add(f.GetProperty("name").GetString() ?? "file", data);
+        }
+    m.Body = bb.ToMessageBody();
+    try
+    {
+        using var cts = new CancellationTokenSource(90000); var ct = cts.Token;
+        using (var sm = new MailKit.Net.Smtp.SmtpClient { Timeout = 60000 })
+        {
+            await sm.ConnectAsync(a.SmtpHost, a.SmtpPort, a.SmtpPort == 465 ? MailKit.Security.SecureSocketOptions.SslOnConnect : MailKit.Security.SecureSocketOptions.StartTlsWhenAvailable, ct);
+            await sm.AuthenticateAsync(a.Login, a.Pass, ct);
+            await sm.SendAsync(new MailKit.SendRequest(m), ct); await sm.DisconnectAsync(true, ct);
+        }
+        // Gmail و Outlook بيحفظوا في المرسل لوحدهم. الباقي نحفظ نسخة في المرسل
+        var h = a.SmtpHost.ToLowerInvariant();
+        if (!h.Contains("gmail") && !h.Contains("office365") && !h.Contains("outlook"))
+            try { using var im = await Imap(a, ct); var sf = await Folder(im, "sent", ct); await sf.AppendAsync(new MailKit.AppendRequest(m, MailKit.MessageFlags.Seen), ct); await im.DisconnectAsync(true, ct); } catch { }
+        return Results.Json(new { ok = true });
+    }
+    catch (Exception ex) { return MailFail(ex); }
+});
+
 app.Run();
+
+record MailAcc(string Email, string Name, string ImapHost, int ImapPort, string SmtpHost, int SmtpPort, string Login, string Pass, string Sig);

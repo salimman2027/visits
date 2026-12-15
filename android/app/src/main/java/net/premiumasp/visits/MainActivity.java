@@ -97,12 +97,39 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> startTrack());
             }
             @JavascriptInterface public void remind(String json) { Reminders.schedule(MainActivity.this, json); }
+            // حفظ ملف (مرفق إيميل / مرفق عميل) في التنزيلات وفتحه
+            @JavascriptInterface public void save(String name, String mime, String b64) { runOnUiThread(() -> saveFile(name, mime, b64)); }
+            @JavascriptInterface public String version() { return "1.7"; }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));
             }
         }, "FVNative");
         web.loadUrl(URL);
+    }
+
+    void saveFile(String name, String mime, String b64) {
+        try {
+            byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            if (mime == null || mime.isEmpty()) mime = "application/octet-stream";
+            Uri uri;
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
+                cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
+                uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(data); }
+            } else {
+                java.io.File f = new java.io.File(getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), name);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(data); }
+                android.widget.Toast.makeText(this, "اتحفظ: " + f.getAbsolutePath(), android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            android.widget.Toast.makeText(this, "اتحفظ في التنزيلات: " + name, android.widget.Toast.LENGTH_SHORT).show();
+            try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); } catch (Exception ignored) {}
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "تعذّر حفظ الملف", android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     boolean askedBg = false;
