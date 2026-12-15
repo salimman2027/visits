@@ -801,7 +801,7 @@ app.MapGet("/api/clients/{cid}/files", async (HttpContext ctx, string cid) =>
 
 app.MapPost("/api/clients/{cid}/files", async (HttpContext ctx, string cid, string name, string? kind) =>
 {
-    const int Max = 10 * 1024 * 1024;
+    const int Max = 26 * 1024 * 1024;
     name = Path.GetFileName(name ?? "").Trim();
     if (name.Length is 0 or > 200 || cid.Length is 0 or > 100) return Results.BadRequest();
     if (ctx.Request.ContentLength > Max) return Results.StatusCode(413);
