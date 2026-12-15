@@ -37,8 +37,8 @@ try
     foreach (var batch in System.Text.RegularExpressions.Regex.Split(sql, @"^\s*GO\s*$", System.Text.RegularExpressions.RegexOptions.Multiline))
     {
         if (string.IsNullOrWhiteSpace(batch)) continue;
-        await using var cmd = new SqlCommand(batch, c);
-        await cmd.ExecuteNonQueryAsync();
+        try { await using var cmd = new SqlCommand(batch, c); await cmd.ExecuteNonQueryAsync(); }
+        catch (Exception bex) { initError = (initError == null ? "" : initError + " | ") + "schema: " + bex.Message; app.Logger.LogError(bex, "schema batch failed"); }
     }
     // مسح نقاط التتبع الأقدم من ٩٠ يوم
     await using (var purge = new SqlCommand("DELETE FROM dbo.Tracks WHERE T < DATEADD(day,-90,SYSUTCDATETIME())", c)) await purge.ExecuteNonQueryAsync();
@@ -957,9 +957,19 @@ app.UseStaticFiles();
 var mailKey = SHA256.HashData(Encoding.UTF8.GetBytes(cs + accessCode + "fv-mail"));
 string Enc(string s) { var n = RandomNumberGenerator.GetBytes(12); var p = Encoding.UTF8.GetBytes(s); var ct = new byte[p.Length]; var tag = new byte[16]; using var g = new AesGcm(mailKey, 16); g.Encrypt(n, p, ct, tag); return Convert.ToBase64String(n.Concat(tag).Concat(ct).ToArray()); }
 string Dec(string s) { var b = Convert.FromBase64String(s); var p = new byte[b.Length - 28]; using var g = new AesGcm(mailKey, 16); g.Decrypt(b[..12], b[28..], b[12..28], p); return Encoding.UTF8.GetString(p); }
+var mailReady = false;
+async Task EnsureMail(SqlConnection c)
+{
+    if (mailReady) return;
+    await using var q = new SqlCommand(@"IF OBJECT_ID(N'dbo.MailAccounts') IS NULL
+CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
+  ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
+  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());", c);
+    await q.ExecuteNonQueryAsync(); mailReady = true;
+}
 async Task<MailAcc?> GetAcc(HttpContext ctx)
 {
-    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
     await using var q = new SqlCommand("SELECT Email,ISNULL(Name,''),ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,ISNULL(Sig,'') FROM dbo.MailAccounts WHERE UserId=@u AND Co=@co", c);
     q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
     await using var r = await q.ExecuteReaderAsync();
@@ -1014,8 +1024,8 @@ app.MapPut("/api/mail/account", async (HttpContext ctx) =>
     var a = new MailAcc(S("email"), S("name"), S("imapHost"), N("imapPort", 993), S("smtpHost"), N("smtpPort", 465), S("login") == "" ? S("email") : S("login"), pass, S("sig"));
     if (!a.Email.Contains('@') || a.ImapHost == "" || a.SmtpHost == "" || pass == "") return Results.Json(new { error = "كمّل البيانات: الإيميل والسيرفرات وكلمة السر" }, statusCode: 400);
     try { using var cts = new CancellationTokenSource(30000); using var im = await Imap(a, cts.Token); await im.DisconnectAsync(true); }
-    catch (Exception ex) { return MailFail(ex); }
-    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    catch (Exception ex) { app.Logger.LogWarning(ex, "mail test failed"); return MailFail(ex); }
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
     await using var q = new SqlCommand(@"MERGE dbo.MailAccounts t USING (SELECT @u AS UserId) s ON t.UserId=s.UserId
       WHEN MATCHED THEN UPDATE SET Co=@co,Email=@e,Name=@n,ImapHost=@ih,ImapPort=@ip,SmtpHost=@sh,SmtpPort=@sp,Login=@l,Pass=@p,Sig=@g,Updated=SYSUTCDATETIME()
       WHEN NOT MATCHED THEN INSERT(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig) VALUES(@u,@co,@e,@n,@ih,@ip,@sh,@sp,@l,@p,@g);", c);
