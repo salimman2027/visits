@@ -785,7 +785,19 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     await c.OpenAsync();
     await using var cmd = new SqlCommand(sql, c);
     cmd.Parameters.AddWithValue("@Id", rid); cmd.Parameters.AddWithValue("@co", co);
-    cmd.Parameters.AddWithValue("@Data", body.GetRawText());
+    var dataText = body.GetRawText();
+    if (col == "settings")
+    {
+        // قواعد المناديب بتتحفظ من endpoint لوحدها؛ ما نمسحهاش لما الأدمن يحفظ الإعدادات
+        await using var rq = new SqlCommand("SELECT JSON_QUERY(Data,'$.repRules') FROM dbo.Settings WHERE Co=@co", c);
+        rq.Parameters.AddWithValue("@co", co);
+        if (await rq.ExecuteScalarAsync() is string rr && rr != "")
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(dataText)!.AsObject();
+            node["repRules"] = System.Text.Json.Nodes.JsonNode.Parse(rr); dataText = node.ToJsonString();
+        }
+    }
+    cmd.Parameters.AddWithValue("@Data", dataText);
     foreach (var x in m.Cols)
         cmd.Parameters.AddWithValue("@" + x.Col, x.IsDate ? (object?)Dt(body, x.Json) ?? DBNull.Value
                                                           : (object?)Str(body, x.Json, x.Len) ?? DBNull.Value);
@@ -953,6 +965,21 @@ app.MapDelete("/api/{col}/{id}", async (HttpContext ctx, string col, string id) 
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+// ===== قواعد التصنيف الخاصة بالمندوب/القائد: بتتخزن في الإعدادات تحت repRules.<repId> =====
+app.MapPut("/api/rules/mine", async (HttpContext ctx) =>
+{
+    var key = (string?)ctx.Items["rep"] ?? "";
+    if (key == "" || !System.Text.RegularExpressions.Regex.IsMatch(key, @"^[\w\-]{1,80}$")) return Results.StatusCode(403);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    if (!j.TryGetProperty("rules", out var rl) || rl.ValueKind != JsonValueKind.Array || rl.GetArrayLength() > 50) return Results.BadRequest();
+    var raw = rl.GetRawText(); if (raw.Length > 20000) return Results.BadRequest();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand(@"UPDATE dbo.Settings SET Data=JSON_MODIFY(CASE WHEN JSON_QUERY(Data,'$.repRules') IS NULL THEN JSON_MODIFY(Data,'$.repRules',JSON_QUERY('{}')) ELSE Data END,'$.repRules.""'+@k+'""',JSON_QUERY(@j)), Updated=SYSUTCDATETIME() WHERE Co=@co", c);
+    q.Parameters.AddWithValue("@k", key); q.Parameters.AddWithValue("@j", raw); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await q.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
 // ===== البريد: كل يوزر بيربط إيميله (IMAP للقراءة + SMTP للإرسال). كلمة سر الإيميل بتتخزن مشفرة =====
 var mailKey = SHA256.HashData(Encoding.UTF8.GetBytes(cs + accessCode + "fv-mail"));
 string Enc(string s) { var n = RandomNumberGenerator.GetBytes(12); var p = Encoding.UTF8.GetBytes(s); var ct = new byte[p.Length]; var tag = new byte[16]; using var g = new AesGcm(mailKey, 16); g.Encrypt(n, p, ct, tag); return Convert.ToBase64String(n.Concat(tag).Concat(ct).ToArray()); }
