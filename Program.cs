@@ -761,7 +761,16 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
             if (await orr.ReadAsync() && !orr.IsDBNull(0) && orr.GetString(0) != "" && !okIds.Contains(orr.GetString(0)) && orr.GetInt32(1) == 0) return Results.StatusCode(403);
         }
     }
-    if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"]) return Results.StatusCode(403);
+    if (IsRep(ctx) && col == "clients" && Str(body, "owner", 100) != (string?)ctx.Items["rep"])
+    {
+        // المندوب يعدّل بيانات/حالة عميل زاره حتى لو صاحبه مندوب تاني، بشرط ما يغيّرش صاحب العميل
+        var me = (string?)ctx.Items["rep"] ?? "\u0001";
+        await using var cr = new SqlConnection(cs); await cr.OpenAsync();
+        await using var oc = new SqlCommand("SELECT ISNULL(JSON_VALUE(Data,'$.owner'),''), (SELECT COUNT(*) FROM dbo.Visits WHERE Co=@co AND JSON_VALUE(Data,'$.cid')=@i AND Rep=@me) FROM dbo.Clients WHERE Id=@ri AND Co=@co", cr);
+        oc.Parameters.AddWithValue("@i", id); oc.Parameters.AddWithValue("@ri", rid); oc.Parameters.AddWithValue("@co", co); oc.Parameters.AddWithValue("@me", me);
+        await using var orr = await oc.ExecuteReaderAsync();
+        if (!await orr.ReadAsync() || orr.GetInt32(1) == 0 || orr.GetString(0) != (Str(body, "owner", 100) ?? "")) return Results.StatusCode(403);
+    }
     if (IsRep(ctx) && (col == "settings" || (col is "plans" or "visits" && Str(body, "rep", 100) != (string?)ctx.Items["rep"]))) return Results.StatusCode(403);
     if (col == "clients")
     {

@@ -87,6 +87,14 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
+                // زرار «صوّر» / «فيديو» (capture): يفتح الكاميرا على طول بدل الجاليري
+                boolean img = false, vid = false;
+                for (String t : p.getAcceptTypes()) { if (t == null) continue; if (t.startsWith("image")) img = true; if (t.startsWith("video")) vid = true; }
+                if (p.isCaptureEnabled() && (img ^ vid)) {
+                    camVideo = vid;
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.CAMERA}, 4); return true; }
+                    if (openCamera()) return true;
+                }
                 try { startActivityForResult(p.createIntent(), 2); } catch (Exception e) { chooser = null; return false; }
                 return true;
             }
@@ -99,7 +107,7 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void remind(String json) { Reminders.schedule(MainActivity.this, json); }
             // حفظ ملف (مرفق إيميل / مرفق عميل) في التنزيلات وفتحه
             @JavascriptInterface public void save(String name, String mime, String b64) { runOnUiThread(() -> saveFile(name, mime, b64)); }
-            @JavascriptInterface public String version() { return "1.7"; }
+            @JavascriptInterface public String version() { return "1.8"; }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));
@@ -132,6 +140,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    Uri camUri; boolean camVideo;
+    boolean openCamera() {
+        try {
+            Intent i = new Intent(camVideo ? android.provider.MediaStore.ACTION_VIDEO_CAPTURE : android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            camUri = null;
+            if (!camVideo && android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "visit_" + System.currentTimeMillis() + ".jpg");
+                cv.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                cv.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Visits");
+                camUri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, camUri);
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+            if (camVideo) i.putExtra(android.provider.MediaStore.EXTRA_VIDEO_QUALITY, 1);
+            startActivityForResult(i, 5);
+            return true;
+        } catch (Exception e) { camUri = null; return false; }
+    }
+
     boolean askedBg = false;
     void startTrack() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
@@ -152,9 +180,34 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int req, String[] p, int[] r) {
         if (req == 1 && getSharedPreferences("fv", MODE_PRIVATE).contains("tok")) startTrack();
+        if (req == 4 && chooser != null) {
+            boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED;
+            if (!ok || !openCamera()) {
+                android.widget.Toast.makeText(this, "اسمح للتطبيق باستخدام الكاميرا من الإعدادات", android.widget.Toast.LENGTH_LONG).show();
+                chooser.onReceiveValue(null); chooser = null;
+            }
+        }
     }
 
     @Override protected void onActivityResult(int req, int res, Intent d) {
+        if (req == 5 && chooser != null) {
+            Uri u = null;
+            if (res == RESULT_OK) {
+                if (camUri != null) u = camUri;
+                else if (d != null && d.getData() != null) u = d.getData();
+                else if (d != null && d.getExtras() != null && d.getExtras().get("data") instanceof android.graphics.Bitmap) {
+                    // أجهزة قديمة: الكاميرا بترجع صورة صغيرة بس
+                    try {
+                        java.io.File f = new java.io.File(getCacheDir(), "cam_" + System.currentTimeMillis() + ".jpg");
+                        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { ((android.graphics.Bitmap) d.getExtras().get("data")).compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, o); }
+                        u = Uri.fromFile(f);
+                    } catch (Exception ignored) {}
+                }
+            } else if (camUri != null) { try { getContentResolver().delete(camUri, null, null); } catch (Exception ignored) {} }
+            chooser.onReceiveValue(u == null ? null : new Uri[]{u});
+            chooser = null; camUri = null;
+            return;
+        }
         if (req == 2 && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d));
             chooser = null;
