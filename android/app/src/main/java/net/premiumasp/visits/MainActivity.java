@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
+        // خط الموبايل الكبير: نكبّر النص لحد 120% بس علشان التصميم ما يبوظش
+        s.setTextZoom(Math.max(85, Math.min(120, Math.round(getResources().getConfiguration().fontScale * 100))));
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setGeolocationEnabled(true);
@@ -107,7 +109,7 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void remind(String json) { Reminders.schedule(MainActivity.this, json); }
             // حفظ ملف (مرفق إيميل / مرفق عميل) في التنزيلات وفتحه
             @JavascriptInterface public void save(String name, String mime, String b64) { runOnUiThread(() -> saveFile(name, mime, b64)); }
-            @JavascriptInterface public String version() { return "1.8"; }
+            @JavascriptInterface public String version() { return "1.9"; }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));

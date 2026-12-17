@@ -6,8 +6,8 @@ android {
         applicationId 'net.premiumasp.visits'
         minSdk 24
         targetSdk 34
-        versionCode 11
-        versionName "1.8"
+        versionCode 12
+        versionName "1.9"
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
