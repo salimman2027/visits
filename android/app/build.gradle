@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 // التوقيع الثابت: كل نسخة بتتوقّع بنفس المفتاح علشان التحديث يتثبت فوق القديم من غير مسح.
-// كلمة سر المفتاح مش في الكود — بتيجي من GitHub Secret اسمه APK_KEY_PASS (اتضاف 18/12/2026).
+// كلمة سر المفتاح مش في الكود — بتيجي من GitHub Secret اسمه APK_KEY_PASS (اتضاف 18/12/2026 — تاني).
 def keyPass = System.getenv('APK_KEY_PASS')
 def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
 android {
