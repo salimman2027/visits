@@ -1,4 +1,8 @@
 plugins { id 'com.android.application' }
+// التوقيع الثابت: كل نسخة بتتوقّع بنفس المفتاح علشان التحديث يتثبت فوق القديم من غير مسح.
+// كلمة سر المفتاح مش في الكود — بتيجي من GitHub Secret اسمه APK_KEY_PASS.
+def keyPass = System.getenv('APK_KEY_PASS')
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
 android {
     namespace 'net.premiumasp.visits'
     compileSdk 34
@@ -6,8 +10,25 @@ android {
         applicationId 'net.premiumasp.visits'
         minSdk 24
         targetSdk 34
-        versionCode 12
-        versionName "1.9"
+        // رقم النسخة بيزيد لوحده مع كل بناء (لازم يزيد علشان أندرويد يقبل التحديث)
+        versionCode 100 + runNo
+        versionName "2.0." + runNo
+    }
+    signingConfigs {
+        if (keyPass) {
+            release {
+                storeFile file('release.keystore')
+                storePassword keyPass
+                keyAlias 'nqvisits'
+                keyPassword keyPass
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyPass) signingConfig signingConfigs.release
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

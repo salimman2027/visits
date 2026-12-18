@@ -16,15 +16,23 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - name: Build debug APK
+      - name: Build APK (signed with the fixed key when APK_KEY_PASS secret exists)
         working-directory: android
-        run: gradle assembleDebug --no-daemon
+        env:
+          APK_KEY_PASS: ${{ secrets.APK_KEY_PASS }}
+        run: |
+          if [ -n "$APK_KEY_PASS" ]; then
+            gradle assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../FieldVisits.apk
+          else
+            echo "::warning::APK_KEY_PASS secret is missing — building debug APK (updates will need uninstall)"
+            gradle assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../FieldVisits.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: FieldVisits-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk FieldVisits.apk
+          path: FieldVisits.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
