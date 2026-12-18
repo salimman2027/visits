@@ -555,7 +555,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='4.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='5.0';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -855,7 +855,7 @@ const APP_VER='4.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
   <div class="slip"><h2>كل الشركات</h2><div id="coList" class="hint">بيحمّل…</div></div>
 </section>
 <section class="tab" id="t-mgr">
-  <div class="slip">
+<div class="subnav rsub" role="tablist" aria-label="التقارير"></div>  <div class="slip">
     <h2>🏢 تقارير الإدارة</h2>
     <div class="seg" id="mgPer" role="group" aria-label="الفترة"><button type="button" data-v="day">يومي</button><button type="button" data-v="week">أسبوعي</button><button type="button" data-v="month">شهري</button><button type="button" data-v="quarter">ربع سنوي</button><button type="button" data-v="custom">مخصص</button></div>
     <div class="f" style="margin-top:8px"><label for="mgRep">المندوب / الفريق</label><select id="mgRep"><option value="*">كل المناديب</option></select></div>
@@ -867,7 +867,7 @@ const APP_VER='4.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
   <div class="slip" id="mgOut"></div>
 </section>
 <section class="tab" id="t-report">
-  <div class="slip noprint">
+<div class="subnav rsub" role="tablist" aria-label="التقارير"></div>  <div class="slip noprint">
     <div class="f"><span class="lbl">نوع التقرير</span><div class="seg" id="xPer"><button type="button" data-v="day" aria-pressed="true">يومي</button><button type="button" data-v="week" aria-pressed="false">أسبوعي</button><button type="button" data-v="month" aria-pressed="false">شهري</button><button type="button" data-v="quarter" aria-pressed="false">ربع سنوي</button><button type="button" data-v="custom" aria-pressed="false">مخصص</button></div></div>
     <div class="three">
       <div class="f"><label for="xRep">المندوب</label><select id="xRep"></select></div>
@@ -1133,7 +1133,7 @@ function applyFinal(text){text=text.trim();if(!text||!target)return;const el=$(t
 const TABS=['co','mgr','dash','sum','clients','plan','rep','adhoc','cal','tasks','report','lost','mail','live','users','teams','settings'];
 let ME=lsGet('fv-me2',{role:'admin'});
 function show(t){if(t==='co'&&!ME.super)t='dash';if(ME.role==='rep'&&['live','users','teams','settings','sum','mgr','co'].includes(t))t='rep';if(ME.role==='manager'&&['users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
-  TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));const SG=['settings','users','teams','co'],navT=SG.includes(t)?'settings':t==='adhoc'?'rep':t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===navT?'page':'false'));renderSubnav(t);
+  TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));const SG=['settings','users','teams','co'],navT=SG.includes(t)?'settings':t==='adhoc'?'rep':t==='mgr'?'report':t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===navT?'page':'false'));renderSubnav(t);
   if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch{};cur=t;if(t==='users')loadUsers();if(t==='teams')loadMgrs();if(t==='live')initLive();renderData();window.scrollTo(0,0)}
 let cur='';
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.tab)});
@@ -2293,8 +2293,8 @@ $('setPw').onclick=()=>$('chpw').click();
 $('setEmSave').onclick=async()=>{const e=$('setEm').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){toast('اكتب بريد صحيح',1);return}try{await api('POST','email',{email:e});toast('تم حفظ بريد الاستعادة')}catch{toast('اكتب بريد صحيح',1)}};
 
 /* الإعدادات: الشركات / الفرق / المناديب كتابات جوه الإعدادات بدل الشريط السفلي */
-function renderSubnav(t){const items=[['settings','⚙️ الإعدادات'],['users','👤 المناديب'],['teams','👥 الفرق']].concat(ME&&ME.super?[['co','🏢 الشركات']]:[]);
-  document.querySelectorAll('.subnav').forEach(n=>{n.innerHTML=items.map(([k,l])=>'<button type="button" role="tab" data-sub="'+k+'" aria-selected="'+(k===t)+'">'+l+'</button>').join('')})}
+function renderSubnav(t){document.querySelectorAll('.rsub').forEach(n=>{n.hidden=!ME||ME.role==='rep';n.innerHTML=[['report','📄 التقارير'],['mgr','🏢 تقارير الإدارة']].map(([k,l])=>'<button type="button" role="tab" data-sub="'+k+'" aria-selected="'+(k===t)+'">'+l+'</button>').join('')});const items=[['settings','⚙️ الإعدادات'],['users','👤 المناديب'],['teams','👥 الفرق']].concat(ME&&ME.super?[['co','🏢 الشركات']]:[]);
+  document.querySelectorAll('.subnav:not(.rsub)').forEach(n=>{n.innerHTML=items.map(([k,l])=>'<button type="button" role="tab" data-sub="'+k+'" aria-selected="'+(k===t)+'">'+l+'</button>').join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub);if(e.target.closest('[data-goadhoc]'))show('adhoc');if(e.target.closest('[data-gorep]'))show('rep')});
 $('kStg').addEventListener('click',()=>{const c=clientById(editCli);if(c)stageModal(c)});
 document.addEventListener('click',e=>{const b=e.target.closest('#dAlerts [data-cm]');if(!b)return;const c=clientById(b.dataset.cm);if(c)stageModal(c)});
@@ -2511,7 +2511,7 @@ function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
   try{userMenu()}catch(_){}
-  if(ME.role!=='rep'){const b=document.querySelector('#tabs [data-tab="mgr"]');if(b)b.hidden=false}
+  {const b=document.querySelector('#tabs [data-tab="mgr"]');if(b)b.hidden=true}
   ['co','users','teams','adhoc'].forEach(k=>{const b=document.querySelector('#tabs [data-tab="'+k+'"]');if(b)b.hidden=true});{const b=document.querySelector('#tabs [data-tab="settings"]');if(b)b.style.order='99'}
   if(ME.coName){$('coName').hidden=false;$('coName').textContent='🏢 '+ME.coName}
   if(db)api('GET','me/company').then(j=>{if(!j)return;const ch=ME.coName!==j.name||!!ME.super!==!!j.super;ME.co=j.code;ME.coName=j.name;ME.super=!!j.super;lsSet('fv-me2',{...lsGet('fv-me2',{}),co:j.code,coName:j.name,super:!!j.super});if(ch){$('coName').hidden=!j.name;$('coName').textContent='🏢 '+j.name;try{renderSubnav(cur)}catch(_){}}}).catch(()=>{});
