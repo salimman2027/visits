@@ -473,6 +473,12 @@ main,.slip,.item,.item>div{min-width:0}
 .pipet td{border:1px solid #E5E9F2;padding:6px 8px;text-align:center;background:#fff}.pipet td.rn{text-align:start;font-weight:700;white-space:nowrap;position:sticky;inset-inline-start:0;background:#fff;z-index:1}
 .pipet td.pc b{display:block;font-size:17px;font-weight:800;color:#0A5C5E}.pipet td.pc small{display:block;font-size:11.5px;color:#5E6A85;white-space:nowrap}.pipet td.pc.kclick{cursor:pointer}.pipet td.pc.kclick:hover{background:#E3F7F7}.pipet td.z b{color:#B8C2D4}
 .pipet tr.tot td{background:#F1F4F9;font-weight:800}.pipet tr.tot td.rn{background:#F1F4F9}
+#uBtn{display:inline-flex;align-items:center;gap:8px;border-radius:999px!important;padding:4px 12px 4px 4px!important}#uBtn[hidden]{display:none!important}#uBtn .uav{width:34px;height:34px;border-radius:50%;background:#fff;color:#0A5C5E;display:grid;place-items:center;font-weight:800;font-size:16px}#uBtn .unm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top{overflow:visible!important;position:relative;z-index:60}.tacts{position:relative}.umenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:#fff;color:#13213F;border:1px solid #E5E9F2;border-radius:14px;box-shadow:0 10px 30px #0a5c5e33;min-width:220px;z-index:50;overflow:hidden}
+.umenu .uhd{padding:12px 14px;border-bottom:1px solid #E5E9F2;background:#F4F6FA}.umenu .uhd b{display:block}.umenu .uhd small{color:#5E6A85}
+.umenu button{display:block;width:100%;text-align:start;background:none;border:0;padding:12px 14px;font:600 15px Cairo,sans-serif;color:#13213F;cursor:pointer}.umenu button:hover{background:#E3F7F7}.umenu button.out{color:#B91C1C;border-top:1px solid #E5E9F2}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:2px;scrollbar-width:none}.subnav button{flex:none;border:1px solid #E5E9F2;background:#fff;border-radius:999px;padding:8px 16px;font:700 14px Cairo,sans-serif;color:#13213F;cursor:pointer}.subnav button[aria-selected=true]{background:#0C888A;border-color:#0C888A;color:#fff}
+.vsub{display:flex;justify-content:flex-start;margin:0 0 10px}.vsub .btn{min-height:46px}
 /* ===== هوية الجودة الوطنية NQ (nqs.sa) ===== */
 :root{--nq-navy:#0A5C5E;--nq-blue:#0C888A;--nq-orange:#12A8A5;--nq-bg:#F4F6FA;--nq-line:#E5E9F2;--ok:#10B981;--bad:#EF4444;--warn:#F59E0B;
  --bg:#F4F6FA;--slip:#FFFFFF;--line:#E5E9F2;--field:#F8FAFD;--card:#F1F4F9;--lime:#E3F7F7;--ink:#13213F;--mute:#5E6A85;--g2:#0C888A;--green:#0C888A;--acc:#0C888A;--coral:#EF4444;--brass:#12A8A5;--navy:#0A5C5E}
@@ -503,12 +509,27 @@ nav.tabs button[aria-current=page]{box-shadow:inset 0 -3px 0 #D2F6F7!important;b
 h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
 .dcard.on,.cur{box-shadow:0 0 0 3px #0C888A55}
 #login .loglogo,.loglogo{background:#fff;border-radius:20px;padding:16px 18px;margin:0 auto 14px;width:max-content;max-width:100%;box-shadow:0 6px 20px #0A5C5E1f}
+
+/* هيدر مضغوط على الموبايل */
+@media(max-width:979px){
+ header.top{display:flex!important;align-items:center;gap:8px;padding:8px 12px!important;min-height:0!important}
+ header.top::before,header.top::after{display:none!important}
+ header.top .brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0!important}
+ header.top .botbox.nq{width:38px!important;height:38px!important;border-radius:10px;flex:none}header.top .botbox.nq img{width:28px}
+ header.top h1{font-size:18px!important;line-height:1.25;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+ header.top h1 small,header.top h1 #appVer{font-size:11px!important;font-weight:600;opacity:.8}
+ header.top h1 .coname{flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important}
+ header.top p#sub{display:none}
+ header.top .tacts{flex:none;margin:0!important;padding:0!important;display:flex;gap:6px;align-items:center}
+ header.top .tacts button:not(#uBtn){padding:4px 10px;font-size:12px}
+ #uBtn{padding:2px!important}#uBtn .unm{display:none}#uBtn .uav{width:36px;height:36px}
+}
 </style>
 </head>
 <body class="nomic">
 <header class="top">
   <div class="brand"><span class="botbox nq"><img src="nq-mark.png" alt="الجودة الوطنية NQ" width="40" height="34"></span><div><h1>الزيارات الميدانية <small id="coName" class="coname" hidden></small> <small id="appVer" style="font-size:12px;font-weight:600;opacity:.75;vertical-align:middle">الإصدار 2.0</small></h1><p id="sub">العملاء المرشحون ← خطة المندوب ← زيارات اليوم ← تقرير آخر اليوم</p></div></div>
-  <div class="tacts" id="tacts"><button id="srchBtn" type="button" title="بحث عن عميل" aria-label="بحث عن عميل">🔍 بحث عميل</button><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
+  <div class="tacts" id="tacts"><button id="srchBtn" type="button" hidden aria-label="بحث عن عميل">🔍</button><button id="uBtn" type="button" hidden aria-label="حسابي" aria-haspopup="menu" aria-expanded="false"><span class="uav">👤</span><span class="unm" id="uNm"></span></button><div class="umenu" id="uMenu" role="menu" hidden></div><button id="offInd" hidden disabled></button><button id="instBtn" hidden>تثبيت التطبيق</button></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="الشاشات">
   <button data-tab="co" hidden>الشركات</button>
@@ -534,7 +555,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='4.7';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='4.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -663,6 +684,7 @@ const APP_VER='4.7';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
 
 <!-- ============ REP ============ -->
 <section class="tab" id="t-rep">
+  <div class="vsub"><button type="button" class="btn pri" data-goadhoc>＋ زيارة غير مجدولة</button></div>
   <div class="slip">
     <div class="two">
       <div class="f"><label for="rRep">أنا المندوب</label><select id="rRep"></select></div>
@@ -712,6 +734,7 @@ const APP_VER='4.7';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
 
 <!-- ============ ADHOC ============ -->
 <section class="tab" id="t-adhoc">
+  <div class="vsub"><button type="button" class="btn" data-gorep>‹ رجوع لزيارات اليوم</button></div>
   <form class="slip" id="aForm" autocomplete="off">
     <h2 id="aTitle">تسجيل زيارة غير مجدولة</h2>
     <div class="two">
@@ -816,7 +839,7 @@ const APP_VER='4.7';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
     <div class="wrapr" style="margin-top:8px;justify-content:center"><button class="btn" id="mPrev" hidden>الأحدث ›</button><span class="hint" id="mPg"></span><button class="btn" id="mNext" hidden>‹ الأقدم</button></div>
   </div>
 </section>
-<section class="tab" id="t-co">
+<section class="tab" id="t-co"><div class="subnav" role="tablist" aria-label="الإعدادات"></div>
   <div class="slip">
     <h2>🏢 الشركات المشتركة</h2>
     <div class="hint">كل شركة ليها كود، وموظفينها بيدخلوا بالكود ده. بيانات كل شركة منفصلة تمامًا عن الباقي.</div>
@@ -877,13 +900,16 @@ const APP_VER='4.7';try{const nv=window.FVNative&&FVNative.version&&FVNative.ver
   <div id="lvList" style="margin-top:12px"></div>
   <div class="hint" id="lvVisHint">خط السير مرسوم من زيارات المندوب بالترتيب (١، ٢، ٣…): 🟢 تمت، 🔴 لم تتم، ⚪ لسه. الخط المتقطع للزيارات الباقية. اضغط أي علامة للذهاب للموقع.</div>
   <div class="hint" id="lvLiveHint" hidden>التتبع اللحظي بيتحدّث كل ٥ ثواني: 🟡 متحرك، ⚪ متوقف، ⚫ غير متصل (آخر تحديث من أكتر من ٣ دقايق). التتبع بيشتغل طول ما تطبيق المندوب مفتوح والشاشة منوّرة.</div></div></section>
-<section class="tab" id="t-users"><div class="slip"><h2>المناديب والحسابات</h2>
+<section class="tab" id="t-users"><div class="subnav" role="tablist" aria-label="الإعدادات"></div><div class="slip"><h2>المناديب والحسابات</h2>
   <div class="row"><input id="uName" placeholder="اسم مندوب جديد"><button class="btn pri" id="uAdd">إضافة</button></div>
   <div id="uList" style="margin-top:12px"></div><div class="hint">لكل مندوب يوزر وكلمة سر (٦ حروف على الأقل). المندوب يشوف زياراته فقط.</div></div></section>
-<section class="tab" id="t-teams"><div class="slip"><h2>فرق المناديب</h2>
+<section class="tab" id="t-teams"><div class="subnav" role="tablist" aria-label="الإعدادات"></div><div class="slip"><h2>فرق المناديب</h2>
   <div class="row"><input id="tName" placeholder="اسم فريق جديد"><button class="btn pri" id="tAdd">إضافة</button></div>
   <div id="tList" style="margin-top:12px"></div><div class="hint">عيّن المندوب لفريقه من شاشة المناديب. الأرقام عن خطط اليوم.</div></div></section>
 <section class="tab" id="t-settings">
+<div class="subnav" role="tablist" aria-label="الإعدادات"></div>  <div class="slip"><h2>👤 حسابي</h2>
+    <div class="f"><label for="setEm">بريد استعادة كلمة السر</label><div class="row"><input id="setEm" type="email" dir="ltr" placeholder="name@company.com"><button type="button" class="btn pri" id="setEmSave">حفظ</button></div><div class="hint">لو نسيت كلمة السر، رابط الاستعادة بيوصل على البريد ده.</div></div>
+    <div class="wrapr"><button type="button" class="btn" id="setPw">🔑 تغيير كلمة السر</button></div></div>
   <div class="slip"><h2>الذكاء الاصطناعي</h2>
     <div class="two"><div class="f"><label for="aiProv">المزوّد</label><select id="aiProv"><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="gemini">Gemini (Google)</option></select></div>
     <div class="f"><label for="aiModel">الموديل (اختياري)</label><input id="aiModel" dir="ltr" list="aiModels" placeholder="الافتراضي"><datalist id="aiModels"></datalist></div></div>
@@ -1107,7 +1133,7 @@ function applyFinal(text){text=text.trim();if(!text||!target)return;const el=$(t
 const TABS=['co','mgr','dash','sum','clients','plan','rep','adhoc','cal','tasks','report','lost','mail','live','users','teams','settings'];
 let ME=lsGet('fv-me2',{role:'admin'});
 function show(t){if(t==='co'&&!ME.super)t='dash';if(ME.role==='rep'&&['live','users','teams','settings','sum','mgr','co'].includes(t))t='rep';if(ME.role==='manager'&&['users','teams','settings','sum'].includes(t))t='dash';if(!TABS.includes(t))t=S.settings.reps.length&&S.clients.length?'dash':'clients';
-  TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
+  TABS.forEach(x=>$('t-'+x).classList.toggle('on',x===t));const SG=['settings','users','teams','co'],navT=SG.includes(t)?'settings':t==='adhoc'?'rep':t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===navT?'page':'false'));renderSubnav(t);
   if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch{};cur=t;if(t==='users')loadUsers();if(t==='teams')loadMgrs();if(t==='live')initLive();renderData();window.scrollTo(0,0)}
 let cur='';
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.tab)});
@@ -2254,6 +2280,22 @@ $('lsList').addEventListener('click',e=>{const b=e.target.closest('[data-brief]'
 $('lsFigs').addEventListener('click',e=>{if(e.target.closest('[data-lsnone]')){lsF='بدون سبب';renderLost();$('lsList').scrollIntoView({behavior:'smooth',block:'start'})}});
 $('lsF').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b){lsF=b.dataset.lf;renderLost()}});
 ['lsRep','lsPer'].forEach(i=>$(i).addEventListener('change',renderLost));$('lsQ').addEventListener('input',renderLost);
+
+/* قائمة الحساب: أيقونة اليوزر ← تغيير كلمة السر / بريد الاستعادة / خروج */
+function userMenu(){const b=$('uBtn'),m=$('uMenu');b.hidden=false;$('chem').hidden=true;$('chpw').hidden=true;$('logout').hidden=true;
+  const nm=(ME&&(ME.user||''))||'',role=ME.role==='admin'?'مدير النظام':ME.role==='manager'?'قائد فريق':'مندوب';$('uNm').textContent=nm;$('uBtn').querySelector('.uav').textContent=(nm.trim()[0]||'👤').toUpperCase();
+  m.innerHTML='<div class="uhd"><b>'+esc(nm||'حسابي')+'</b><small>'+esc(role)+(ME.coName?' · '+esc(ME.coName):'')+'</small></div><button type="button" role="menuitem" data-um="pw">🔑 تغيير كلمة السر</button>'+(ME.role!=='admin'?'<button type="button" role="menuitem" data-um="em">✉️ بريد الاستعادة</button>':'<button type="button" role="menuitem" data-um="set">⚙️ الإعدادات</button>')+'<button type="button" role="menuitem" data-um="out" class="out">⏏ خروج</button>';
+  const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};
+  b.onclick=e=>{e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))};
+  m.onclick=e=>{const it=e.target.closest('[data-um]');if(!it)return;close();const k=it.dataset.um;if(k==='pw')$('chpw').click();else if(k==='em')$('chem').click();else if(k==='set')show('settings');else if(k==='out'){if(confirm('تسجيل الخروج؟'))$('logout').click()}};
+  document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#uMenu,#uBtn'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+$('setPw').onclick=()=>$('chpw').click();
+$('setEmSave').onclick=async()=>{const e=$('setEm').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){toast('اكتب بريد صحيح',1);return}try{await api('POST','email',{email:e});toast('تم حفظ بريد الاستعادة')}catch{toast('اكتب بريد صحيح',1)}};
+
+/* الإعدادات: الشركات / الفرق / المناديب كتابات جوه الإعدادات بدل الشريط السفلي */
+function renderSubnav(t){const items=[['settings','⚙️ الإعدادات'],['users','👤 المناديب'],['teams','👥 الفرق']].concat(ME&&ME.super?[['co','🏢 الشركات']]:[]);
+  document.querySelectorAll('.subnav').forEach(n=>{n.innerHTML=items.map(([k,l])=>'<button type="button" role="tab" data-sub="'+k+'" aria-selected="'+(k===t)+'">'+l+'</button>').join('')})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub);if(e.target.closest('[data-goadhoc]'))show('adhoc');if(e.target.closest('[data-gorep]'))show('rep')});
 $('kStg').addEventListener('click',()=>{const c=clientById(editCli);if(c)stageModal(c)});
 document.addEventListener('click',e=>{const b=e.target.closest('#dAlerts [data-cm]');if(!b)return;const c=clientById(b.dataset.cm);if(c)stageModal(c)});
 /* ===== لوحة الشركات (السوبر أدمن) ===== */
@@ -2468,10 +2510,11 @@ function relabel(m,order){document.querySelectorAll('#tabs [data-tab]').forEach(
 function applyRole(){relabel(ME.role==='rep'?LB_REP:LB_ADM,ME.role==='rep'?{dash:1,cal:2,tasks:3,clients:4,report:5,lost:6,rep:7,plan:8,adhoc:9,mail:10}:null);if(ME.role==='admin'){$('cMerge').hidden=false;$('cDelAll').hidden=false;$('vDelAll').hidden=false}$('logout').hidden=false;startTracking();try{if(window.FVNative){if(ME.role==='rep')FVNative.start(tokGet()||'');else FVNative.stop()}}catch{}$('logout').addEventListener('click',()=>{try{window.FVNative&&FVNative.stop()}catch{}});$('chpw').hidden=false;if(lsGet('fv-warn',0)){localStorage.removeItem('fv-warn');setTimeout(()=>toast('كلمة السر افتراضية، غيّرها من زر كلمة السر',1),800)}
   $('chpw').onclick=async()=>{const r=await pwModal();if(!r)return;try{await api('POST','password',{old:r.o,new:r.n});toast('تم تغيير كلمة السر')}catch{toast('كلمة السر الحالية غلط',1)}};
   $('chem').hidden=false;$('chem').onclick=async()=>{const e=prompt('بريد استعادة كلمة السر');if(!e)return;try{await api('POST','email',{email:e.trim()});toast('تم حفظ البريد')}catch{toast('اكتب بريد صحيح',1)}};$('logout').onclick=()=>{tokClear();localStorage.removeItem('fv-cache');localStorage.removeItem('fv-q');localStorage.removeItem('fv-me2');location.reload()};
+  try{userMenu()}catch(_){}
   if(ME.role!=='rep'){const b=document.querySelector('#tabs [data-tab="mgr"]');if(b)b.hidden=false}
-  {const b=document.querySelector('#tabs [data-tab="co"]');if(b)b.hidden=!ME.super}
+  ['co','users','teams','adhoc'].forEach(k=>{const b=document.querySelector('#tabs [data-tab="'+k+'"]');if(b)b.hidden=true});{const b=document.querySelector('#tabs [data-tab="settings"]');if(b)b.style.order='99'}
   if(ME.coName){$('coName').hidden=false;$('coName').textContent='🏢 '+ME.coName}
-  if(db)api('GET','me/company').then(j=>{if(!j)return;const ch=ME.coName!==j.name||!!ME.super!==!!j.super;ME.co=j.code;ME.coName=j.name;ME.super=!!j.super;lsSet('fv-me2',{...lsGet('fv-me2',{}),co:j.code,coName:j.name,super:!!j.super});if(ch){$('coName').hidden=!j.name;$('coName').textContent='🏢 '+j.name;const b=document.querySelector('#tabs [data-tab="co"]');if(b)b.hidden=!j.super}}).catch(()=>{});
+  if(db)api('GET','me/company').then(j=>{if(!j)return;const ch=ME.coName!==j.name||!!ME.super!==!!j.super;ME.co=j.code;ME.coName=j.name;ME.super=!!j.super;lsSet('fv-me2',{...lsGet('fv-me2',{}),co:j.code,coName:j.name,super:!!j.super});if(ch){$('coName').hidden=!j.name;$('coName').textContent='🏢 '+j.name;try{renderSubnav(cur)}catch(_){}}}).catch(()=>{});
   if(ME.role==='manager')['sum','settings','users','teams'].forEach(x=>{const b=document.querySelector('#tabs [data-tab="'+x+'"]');if(b)b.hidden=true});
   if(ME.role==='rep'){['live','users','teams','settings','sum'].forEach(x=>document.querySelector('#tabs [data-tab="'+x+'"]').hidden=true);
     const o=repOptions;repOptions=function(s,all){o(s,all);s.value=ME.repId;s.disabled=true}}}
