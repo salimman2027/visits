@@ -94,4 +94,4 @@ GO
 IF OBJECT_ID(N'dbo.MailAccounts') IS NULL
 CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
   ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
-  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());
+  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, SigImg varbinary(max) NULL, SigType nvarchar(40) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());

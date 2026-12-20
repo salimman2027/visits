@@ -1001,7 +1001,18 @@ async Task EnsureMail(SqlConnection c)
 CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
   ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
   Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());", c);
-    await q.ExecuteNonQueryAsync(); mailReady = true;
+    await q.ExecuteNonQueryAsync();
+    await using var q2 = new SqlCommand("IF COL_LENGTH('dbo.MailAccounts','SigImg') IS NULL ALTER TABLE dbo.MailAccounts ADD SigImg varbinary(max) NULL, SigType nvarchar(40) NULL;", c);
+    await q2.ExecuteNonQueryAsync(); mailReady = true;
+}
+async Task<(byte[]? data, string type)> GetSigImg(HttpContext ctx)
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
+    await using var q = new SqlCommand("SELECT SigImg,ISNULL(SigType,'image/png') FROM dbo.MailAccounts WHERE UserId=@u AND Co=@co", c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var r = await q.ExecuteReaderAsync();
+    if (!await r.ReadAsync() || r.IsDBNull(0)) return (null, "");
+    return ((byte[])r[0], r.GetString(1));
 }
 async Task<MailAcc?> GetAcc(HttpContext ctx)
 {
@@ -1047,7 +1058,35 @@ static string Addr(InternetAddressList l) => string.Join(", ", l.Mailboxes.Selec
 app.MapGet("/api/mail/account", async (HttpContext ctx) =>
 {
     var a = await GetAcc(ctx);
-    return a == null ? Results.Json(new { linked = false }) : Results.Json(new { linked = true, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig });
+    if (a == null) return Results.Json(new { linked = false });
+    var (si, _) = await GetSigImg(ctx);
+    return Results.Json(new { linked = true, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig, hasSigImg = si != null });
+});
+app.MapGet("/api/mail/sigimg", async (HttpContext ctx) =>
+{
+    var (d, t) = await GetSigImg(ctx);
+    return d == null ? Results.NotFound() : Results.File(d, t);
+});
+app.MapPut("/api/mail/sigimg", async (HttpContext ctx) =>
+{
+    if (Limited(ctx, "sg" + ((string?)ctx.Items["uid"] ?? ""), 20)) return Results.StatusCode(429);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    var b64 = j.TryGetProperty("data", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+    byte[]? data = null; string type = "image/png";
+    if (b64 != "")
+    {
+        try { data = Convert.FromBase64String(b64); } catch { return Results.Json(new { error = "الصورة مش مظبوطة" }, statusCode: 400); }
+        if (data.Length > 1024 * 1024) return Results.Json(new { error = "صورة التوقيع أكبر من 1 ميجا — صغّرها" }, statusCode: 413);
+        bool Is(params byte[] m) => data.Length > m.Length && m.Select((x, i) => data[i] == x).All(z => z);
+        type = Is(0x89, 0x50, 0x4E, 0x47) ? "image/png" : Is(0xFF, 0xD8, 0xFF) ? "image/jpeg" : Is(0x47, 0x49, 0x46) ? "image/gif" : "";
+        if (type == "") return Results.Json(new { error = "ارفع صورة PNG أو JPG" }, statusCode: 400);
+    }
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
+    await using var q = new SqlCommand("UPDATE dbo.MailAccounts SET SigImg=@d,SigType=@t,Updated=SYSUTCDATETIME() WHERE UserId=@u AND Co=@co", c);
+    q.Parameters.Add("@d", System.Data.SqlDbType.VarBinary, -1).Value = (object?)data ?? DBNull.Value;
+    q.Parameters.AddWithValue("@t", type); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    var n = await q.ExecuteNonQueryAsync();
+    return n == 0 ? Results.Json(new { error = "اربط الإيميل الأول وبعدين ارفع التوقيع" }, statusCode: 400) : Results.Json(new { ok = true, hasSigImg = data != null });
 });
 app.MapPut("/api/mail/account", async (HttpContext ctx) =>
 {
@@ -1176,11 +1215,19 @@ app.MapPost("/api/mail/send", async (HttpContext ctx) =>
     m.Subject = S("subject");
     if (S("inReplyTo") != "") { m.InReplyTo = S("inReplyTo"); m.References.Add(S("inReplyTo")); }
     var body = S("body"); if (a.Sig != "") body += "\n\n-- \n" + a.Sig;
-    var bb = new MimeKit.BodyBuilder
+    var bb = new MimeKit.BodyBuilder { TextBody = body };
+    var sigHtml = "";
+    if (!(j.TryGetProperty("noSigImg", out var ns) && ns.ValueKind == JsonValueKind.True))
     {
-        TextBody = body,
-        HtmlBody = "<div dir=\"auto\" style=\"font-family:Tahoma,Arial,sans-serif;white-space:pre-wrap\">" + System.Net.WebUtility.HtmlEncode(body) + "</div>" + (S("quote") != "" ? "<br><blockquote style=\"border-inline-start:3px solid #ccc;margin:0;padding:0 10px;color:#555\">" + S("quote") + "</blockquote>" : "")
-    };
+        var (sd, st) = await GetSigImg(ctx);
+        if (sd != null)
+        {
+            var lr = bb.LinkedResources.Add("signature" + (st == "image/jpeg" ? ".jpg" : st == "image/gif" ? ".gif" : ".png"), sd, MimeKit.ContentType.Parse(st));
+            lr.ContentId = MimeKit.Utils.MimeUtils.GenerateMessageId();
+            sigHtml = "<div style=\"margin-top:12px\"><img src=\"cid:" + lr.ContentId + "\" alt=\"signature\" style=\"max-width:480px;height:auto;display:block\"></div>";
+        }
+    }
+    bb.HtmlBody = "<div dir=\"auto\" style=\"font-family:Tahoma,Arial,sans-serif;white-space:pre-wrap\">" + System.Net.WebUtility.HtmlEncode(body) + "</div>" + sigHtml + (S("quote") != "" ? "<br><blockquote style=\"border-inline-start:3px solid #ccc;margin:0;padding:0 10px;color:#555\">" + S("quote") + "</blockquote>" : "");
     long tot = 0;
     if (j.TryGetProperty("files", out var fs) && fs.ValueKind == JsonValueKind.Array)
         foreach (var f in fs.EnumerateArray())
