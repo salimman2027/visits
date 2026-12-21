@@ -633,7 +633,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='7.9';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='8.0';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -1275,7 +1275,7 @@ $('cliForm').addEventListener('submit',e=>{e.preventDefault();const name=$('kNam
    if(ch)cl.stageLog=[...(old.stageLog||[]),{at:Date.now(),stage:S2,amt:amt||undefined,desc:'تعديل من بيانات العميل',by:byMe()}].slice(-200);
    {const ex=$('kExec').checked&&(st||stgOf(old))===SD;if(ex&&!old.execAt){cl.execAt=iso(today());cl.stageLog=[...(cl.stageLog||old.stageLog||[]),{at:Date.now(),type:'عقد',stage:SD,desc:'تم تنفيذ العقد',by:byMe()}].slice(-200)}else if(!ex)cl.execAt=null}
    {const lr=$('kLost').value;if(lr!==((old.lost&&old.lost.reason)||''))cl.lost={...(old.lost||{}),reason:lr,at:(old.lost&&old.lost.at)||iso(today()),by:byMe()}}
-   if(editCli){if(oc&&oc!==outN(old.lastOutcome))applyOut(cl,oc,'manual');else if(!oc||st!==stgOf(old)||im!==(impOf(old)||''))autoOut(cl,old)}else if(oc)cl.lastOutcome=oc}
+   if(editCli){if(oc&&oc!==outN(old.lastOutcome))applyOut(cl,oc,'manual');else if(!oc||st!==stgOf(old)||im!==(impOf(old)||''))autoOut(cl,old)}else if(oc)applyOut(cl,oc,'manual');else autoOut(cl)}
   if(loc&&!c&&old.loc!==loc){cl.lat=null;cl.lng=null}
   {const la=parseFloat(String($('kLat').value).replace(',','.')),ln=parseFloat(String($('kLng').value).replace(',','.'));if(isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180&&(la||ln)){cl.lat=la;cl.lng=ln}else if($('kLat').value===''&&$('kLng').value===''&&old.lat!=null&&!c&&!loc){cl.lat=null;cl.lng=null}}
   {const ph=digits(cl.phone),dup=S.clients.find(x=>x.id!==cl.id&&(nkey(x.name)===nkey(name)||(ph.length>=7&&digits(x.phone)===ph)));
@@ -1522,7 +1522,7 @@ $('xGo').addEventListener('click',async()=>{const g=k=>$('x_'+k).value,v=(r,k)=>
     {const st=sv('stg');if(STAGES.includes(st)){if(st!==(ex&&stgOf(ex))){cl.stage=st;cl.stageAt=Date.now()}const td=iso(today());if(st===SQ&&!cl.quoteAt)cl.quoteAt=td;if(st===SE&&!cl.expAt)cl.expAt=td;if(st===SD&&!cl.dealAt)cl.dealAt=td}}
     {let a=digits(String(sv('amt')||'')).replace(/[٬،\s]/g,'');if(/^\d{1,3}([.,]\d{3})+$/.test(a))a=a.replace(/[.,]/g,'');else a=a.replace(/,/g,'');const n=Math.round(parseFloat(a));
      if(n>0){const st=stgOf(cl);if(st===SD)cl.dealAmt=n;else if(st===SE)cl.expAmt=n;else{cl.quoteAmt=n;if(!STAGES.includes(st)||STAGES.indexOf(st)<STAGES.indexOf(SQ)){cl.stage=SQ;cl.stageAt=Date.now()}if(!cl.quoteAt)cl.quoteAt=iso(today())}}}
-    {const oc=sv('class');if(OUTS.includes(oc)){cl.lastOutcome=oc;cl.outManual=true;cl.outSrc='manual';cl.outAt=Date.now()}}
+    {const oc=sv('class');if(OUTS.includes(oc)){cl.lastOutcome=oc;cl.outManual=false;cl.outSrc='استيراد';cl.outAt=Date.now()}else if(typeof autoOut==='function')autoOut(cl)}
     {const f=sv('mgf'),mn=sv('mgn'),mp0=sv('mgp'),mp=/عالي/.test(mp0)?'عالية':/متوسط/.test(mp0)?'متوسطة':/منخفض|ضعيف/.test(mp0)?'منخفضة':'';
      if(/^\s*(نعم|اه|ايوه|yes|y|1|✓|true)/i.test(f)){cl.mgmtFlag=true;cl.mgmtFlagAt=cl.mgmtFlagAt||iso(today())}
      if(mn||mp){cl.mgmtNote=mn||cl.mgmtNote||'';cl.mgmtPrio=mp||cl.mgmtPrio||'';cl.mgmtAt=iso(today());cl.mgmtBy='الإدارة';if(mn)cl.mgmtLog=[...(cl.mgmtLog||[]),{at:Date.now(),by:'الإدارة',note:mn,prio:mp}].slice(-200)}}
@@ -2205,7 +2205,8 @@ function applyOut(cl,out,src){if(!OUTS.includes(out))return cl;cl.lastOutcome=ou
     else if(ld.kind==='p'&&outN(ld.st.outcome)!==out){Object.assign(ld.st,{outcome:out,prio:out===OUTS[0]?(ld.st.prio||''):''});putPlan(ld.p)}}
   cl.stageLog=[...(cl.stageLog||[]),{at:Date.now(),stage:stgOf(cl),desc:'التصنيف ← '+out+(src==='manual'?' (يدوي)':' (تلقائي: '+src+')'),by:src==='manual'?(ME.role==='rep'?repName(ME.repId):ME.role==='admin'?'الإدارة':'قائد الفريق'):'النظام'}].slice(-200);return cl}
 // بعد تغيير الحالة أو الأهمية: التصنيف اليدوي بيتلغى والقاعدة تشتغل
-function autoOut(cl,old){if(old&&stgOf(cl)===stgOf(old)&&impOf(cl)===impOf(old)&&cl.outManual)return cl;cl.outManual=false;const x=ruleFor(cl);if(x&&outN(cl.lastOutcome)!==x.out)applyOut(cl,x.out,ruleTxt(x));return cl}
+const isManual=c=>!!c.outManual&&(c.stageLog||[]).some(x=>/^التصنيف ← .*\(يدوي\)/.test(x.desc||''));
+function autoOut(cl,old){if(old&&stgOf(cl)===stgOf(old)&&impOf(cl)===impOf(old)&&isManual(cl))return cl;cl.outManual=false;const x=ruleFor(cl);if(x&&outN(cl.lastOutcome)!==x.out)applyOut(cl,x.out,ruleTxt(x));return cl}
 const canW=c=>ME.role==='admin'||(ME.role==='rep'&&(c.owner===ME.repId))||(ME.role==='manager'&&teamOfRep(c.owner)===ME.repId);
 /* نتيجة التواصل (لم يرد / متابعة) ما ترجّعش العميل من مرحلة متقدمة — المرحلة تفضل والنتيجة تتسجّل مع الإجراء */
 const CONTACT_ST=['متابعة','لم يرد'];
@@ -2220,7 +2221,7 @@ function stgRepair(){if(stgFixed||!ME||!S.clients.length)return;stgFixed=true;le
   if(n)console.info('stgRepair',n)}
 let sweptOn='';
 function rulesSweep(){stgRepair();closedFMigrate();const d=iso(today());if(sweptOn===d||!db)return;sweptOn=d;let n=0;
-  for(const c of S.clients){if(n>=60)break;if(c.outManual||!canW(c))continue;const x=ruleFor(c);if(x&&+x.days>0&&outN(c.lastOutcome)!==x.out){putClient(applyOut({...c},x.out,ruleTxt(x)));n++}}
+  for(const c of S.clients){if(n>=60)break;if(isManual(c)||!canW(c))continue;const x=ruleFor(c);if(x&&(+x.days>0||!c.lastOutcome||c.outSrc==='استيراد')&&outN(c.lastOutcome)!==x.out){putClient(applyOut({...c},x.out,ruleTxt(x)));n++}}
   if(n)toast('اتصنّف '+n+' عميل تلقائيًا بالقواعد')}
 const outSel=c=>'<select data-co="'+c.id+'" aria-label="التصنيف" title="'+(c.outSrc?esc(c.outManual?'يدوي':'تلقائي: '+c.outSrc):'')+'" style="width:auto;min-width:8em;padding:4px 8px;min-height:36px"><option value="">— التصنيف —</option>'+OUTS.map(o=>'<option'+(outN(c.lastOutcome)===o?' selected':'')+'>'+o+'</option>').join('')+'</select>'+(c.lastOutcome&&!c.outManual&&c.outSrc?'<span class="chip gray" title="'+esc(c.outSrc)+'">🤖</span>':'');
 $('cliList').addEventListener('change',e=>{const s=e.target.closest('[data-co]');if(!s)return;const c=clientById(s.dataset.co);if(!c||!s.value)return;putClient(applyOut({...c},s.value,'manual'));toast('التصنيف: '+s.value)});
@@ -2230,7 +2231,7 @@ function rulesModal(){const d=document.createElement('div');d.className='mdl';co
   const paint=()=>{d.querySelector('.slip').innerHTML='<h2>⚙️ قواعد التصنيف التلقائي</h2><div class="hint">التصنيف هو اللي بيظهر في التقارير: <b>فرصة مفتوحة / تحتاج تأهيل / مغلقة</b>. أول ما حالة العميل أو أهميته تتغير، أول قاعدة تنطبق (من فوق لتحت) بتحدد تصنيفه. والمندوب يقدر يغيّر التصنيف بإيده في أي وقت من قائمة العملاء.</div>'
     +(ME.role!=='admin'?'<h3 style="margin:12px 0 6px">قواعدي (بتتطبق على عملائي قبل قواعد الإدارة)</h3>'+tbl(M,'m',true):'')
     +'<h3 style="margin:12px 0 6px">قواعد الإدارة'+(adm?'':' (للعرض)')+'</h3>'+tbl(A,'a',adm)+(adm?' <button type="button" class="btn sm" id="rDef">رجّع الافتراضي</button>':'')
-    +'<div class="msg" id="rMsg"></div><div class="wrapr" style="margin-top:12px"><button class="btn pri" id="rSave">حفظ</button><label class="mgchk" style="margin:0"><input type="checkbox" id="rApply" checked> طبّقها على العملاء دلوقتي</label><button class="btn" id="rX">إغلاق</button></div>'};
+    +'<div class="msg" id="rMsg"></div><div class="wrapr" style="margin-top:12px"><button class="btn pri" id="rSave">حفظ</button><label class="mgchk" style="margin:0"><input type="checkbox" id="rApply" checked> طبّقها على العملاء دلوقتي</label><label class="mgchk" style="margin:0"><input type="checkbox" id="rApplyM"> وكمان اللي اتصنّف يدوي</label><button class="btn" id="rX">إغلاق</button></div>'};
   d.innerHTML='<div class="slip wide"></div>';document.body.appendChild(d);paint();
   const arr=t=>t==='a'?A:M;
   d.addEventListener('change',e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;const x=arr(tr.dataset.t)[+tr.dataset.i],f=e.target.dataset.f;x[f]=f==='on'?e.target.checked:f==='days'?Math.max(0,+e.target.value||0):e.target.value});
@@ -2240,9 +2241,9 @@ function rulesModal(){const d=document.createElement('div');d.className='mdl';co
     else if(tr&&b.hasAttribute('data-up')){const a=arr(tr.dataset.t),i=+tr.dataset.i;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];paint()}}
     else if(b.id==='rDef'){A=RULES_DEF.map(x=>({...x}));paint()}
     else if(b.id==='rX')d.remove();
-    else if(b.id==='rSave'){b.disabled=true;const ap=$('rApply').checked;
+    else if(b.id==='rSave'){b.disabled=true;const ap=$('rApply').checked,apM=$('rApplyM').checked;
       try{if(adm){S.settings.outRules=A;await putSettings()}else{S.settings.repRules={...(S.settings.repRules||{}),[myKey()]:M};if(db)await api('PUT','rules/mine',{rules:M});else lsSave()}
-        let n=0;if(ap)for(const c of S.clients){if(c.outManual||!canW(c))continue;const x=ruleFor(c);if(x&&outN(c.lastOutcome)!==x.out){putClient(applyOut({...c},x.out,ruleTxt(x)));n++}}
+        let n=0;if(ap)for(const c of S.clients){if((!apM&&isManual(c))||!canW(c))continue;const x=ruleFor(c);if(x&&outN(c.lastOutcome)!==x.out){putClient(applyOut({...c},x.out,ruleTxt(x)));n++}else if(x&&c.outManual&&!isManual(c))putClient({...c,outManual:false,outSrc:ruleTxt(x)})}
         toast('اتحفظت القواعد'+(n?' — واتصنّف '+n+' عميل':''));d.remove()}catch(err){msg('rMsg','ما قدرتش أحفظ: '+(err&&err.message||''),1);b.disabled=false}}})}
 $('rulesBtn').addEventListener('click',rulesModal);
 
