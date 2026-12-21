@@ -633,7 +633,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='8.0';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='8.1';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -1579,7 +1579,7 @@ $('pPlans').addEventListener('click',e=>{const b=e.target.closest('[data-po]');i
 
 /* ================= REP ================= */
 const REASONS=['العميل غير موجود','المكان مقفول','رفض المقابلة','طلب تأجيل','العنوان غلط','أخرى'];
-const NTY=['مكالمة','واتساب','زيارة ميدانية','ديمو / اجتماع','عرض سعر أو عقد'],NTI={'مكالمة':'📞','واتساب':'💬','زيارة ميدانية':'📍','ديمو / اجتماع':'💻','عرض سعر أو عقد':'📄'};
+const NTY=['مكالمة','واتساب','إيميل','زيارة ميدانية','ديمو / اجتماع','عرض سعر أو عقد'],NTI={'مكالمة':'📞','واتساب':'💬','إيميل':'✉️','زيارة ميدانية':'📍','ديمو / اجتماع':'💻','عرض سعر أو عقد':'📄'};
 const ntySeg=(id,cur)=>'<input type="hidden" id="'+id+'" value="'+(cur||'مكالمة')+'"><div class="ntyseg" data-for="'+id+'">'+NTY.map(t=>'<button type="button" data-v="'+t+'" aria-pressed="'+(t===(cur||'مكالمة'))+'">'+NTI[t]+' '+(t==='عرض سعر أو عقد'?'عرض/عقد':t==='زيارة ميدانية'?'زيارة':t==='ديمو / اجتماع'?'ديمو':t)+'</button>').join('')+'</div>';
 const ntySet=(id,v)=>{const h=document.getElementById(id);if(!h)return;h.value=v||'مكالمة';const g=document.querySelector('.ntyseg[data-for="'+id+'"]');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===h.value))};
 document.addEventListener('click',e=>{const b=e.target.closest('.ntyseg button');if(!b)return;ntySet(b.parentElement.dataset.for,b.dataset.v)});
@@ -2294,8 +2294,8 @@ const fbModal=c=>actModal(c,{done:true});
 
 /* ===== المهام والتقويم: متابعات + زيارات مجدولة، عرض يومي وأسبوعي بنظام 12 ساعة ===== */
 let calD=iso(today()),calSel='';
-const TTYPES=['مكالمة','واتساب','زيارة ميدانية','ديمو / اجتماع','عرض سعر أو عقد'];
-const TIC={'مكالمة':'📞','واتساب':'💬','زيارة ميدانية':'📍','ديمو / اجتماع':'💻','عرض سعر أو عقد':'📄','متابعة':'🔔','زيارة':'📍'};
+const TTYPES=['مكالمة','واتساب','إيميل','زيارة ميدانية','ديمو / اجتماع','عرض سعر أو عقد'];
+const TIC={'مكالمة':'📞','واتساب':'💬','إيميل':'✉️','زيارة ميدانية':'📍','ديمو / اجتماع':'💻','عرض سعر أو عقد':'📄','متابعة':'🔔','زيارة':'📍'};
 const repOfC=c=>c.nextRep||c.owner||'';
 // المهام: محفوظة جوه العميل (c.tasks) — مهمة أو أكتر لكل عميل
 function allTasks(rep){const out=[];S.clients.forEach(c=>(c.tasks||[]).forEach(t=>{if(rep==='*'||t.rep===rep||(!t.rep&&c.owner===rep))out.push({...t,c})}));return out}
@@ -2341,7 +2341,7 @@ function closeItems(keys){const by=new Map();keys.forEach(k=>{const[t,cid,tid]=k
     if(log.length){cl.stageLog=[...(c.stageLog||[]),...log.map(([ti,ty])=>({at:now,type:T2W[ty]||'اتصال',stage:stgOf(c),desc:'تمت: '+ti,by:byMe(),quick:1}))].slice(-200);const i=S.clients.findIndex(x=>x.id===cid);S.clients[i]=cl;ws.push(write('clients/'+cid,cl))}});
   renderData();Promise.all(ws).catch(()=>toast('في مشكلة في الحفظ — هيتعاد',1));toast(n?(n===1?'تمت ✓ واختفت من القائمة':'تم إغلاق '+n+' مهمة ✓'):'مفيش صلاحية على المهام دي',!n)}
 /* "تمت" → شاشة الإجراء (فيد باك + موعد ونوع الخطوة القادمة) وبعد الحفظ المهمة تتقفل */
-const T2W={'مكالمة':'اتصال','واتساب':'واتساب','زيارة ميدانية':'زيارة ميدانية','ديمو / اجتماع':'ديمو','عرض سعر أو عقد':'عرض سعر أو عقد','متابعة':'اتصال'};
+const T2W={'مكالمة':'اتصال','واتساب':'واتساب','إيميل':'إيميل','زيارة ميدانية':'زيارة ميدانية','ديمو / اجتماع':'ديمو','عرض سعر أو عقد':'عرض سعر أو عقد','متابعة':'اتصال'};
 function tkFinish(key){const o=tkGet(key);if(!o)return;if(!canW(o.c)){toast('مفيش صلاحية على المهمة دي',1);return}
   actModal(o.c,{way:T2W[o.type]||'اتصال',done:o.k==='f'||(o.k==='t'&&tkMatch(o.c,o.t)),task:{key,tid:o.k==='t'?o.t.id:'',title:o.title}})}
 function restoreItems(keys){const by=new Map();keys.forEach(k=>{const[,cid,tid]=k.split('|');if(!by.has(cid))by.set(cid,[]);by.get(cid).push(tid)});let n=0;const ws=[];
@@ -2610,7 +2610,7 @@ function frData(){const[a,b]=frRng(),rp=frRepSel(),R=frSet(rp),ok=id=>!R||R.has(
   const acts=[],news=[];
   S.clients.forEach(c=>{const own=repOfCl(c);
     (c.stageLog||[]).forEach(x=>{if(!x.at)return;const d=iso(new Date(x.at));if(d<a||d>b)return;const t=logType(x);if(!t)return;const rid=nm.get(x.by)||own;if(!ok(rid))return;
-      if(t==='إغلاق مهمة'){const TL={'مكالمة':'مكالمة','واتساب':'واتساب','زيارة ميدانية':'زيارة','ديمو / اجتماع':'ديمو','عرض سعر أو عقد':'عرض سعر'},ts=(c.tasks||[]).filter(k=>k.closed&&k.doneAt===x.at),ttl=String(x.desc||'').replace(/^اتقفلت من المهام:\s*/,'').split('، ').filter(Boolean);
+      if(t==='إغلاق مهمة'){const TL={'مكالمة':'مكالمة','واتساب':'واتساب','إيميل':'إيميل','زيارة ميدانية':'زيارة','ديمو / اجتماع':'ديمو','عرض سعر أو عقد':'عرض سعر'},ts=(c.tasks||[]).filter(k=>k.closed&&k.doneAt===x.at),ttl=String(x.desc||'').replace(/^اتقفلت من المهام:\s*/,'').split('، ').filter(Boolean);
         (ts.length?ts.map(k=>[TL[k.type]||'مكالمة',k.title||'']):ttl.map(z=>['مكالمة',z])).forEach(([tt,ti])=>acts.push({d,at:x.at,k:frCat(tt),t:tt,c,name:c.name,s:'تمت: '+ti,next:'',proof:'',amt:0,stage:x.stage,rep:rid}));return}
       const k=frCat(t),sm=logSum(x),pf=[];if(x.gps)pf.push('📍 GPS');if(x.amt)pf.push(money(x.amt));
       acts.push({d,at:x.at,k,t:t==='زيارة ميدانية'?'زيارة':t,c,name:c.name,s:t==='تغيير حالة'?(x.stage||'')+(x.desc&&x.desc!==x.stage?' — '+x.desc:''):(sm===x.stage?'':sm),next:[x.step||'',x.next?fmt(x.next)+(x.nextTime?' '+fmtT(x.nextTime):''):''].filter(Boolean).join(' — '),proof:pf.join(' · '),amt:+x.amt||0,stage:x.stage,rep:rid,pp:t==='تأجيل'})});
