@@ -109,13 +109,36 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void remind(String json) { Reminders.schedule(MainActivity.this, json); }
             // حفظ ملف (مرفق إيميل / مرفق عميل) في التنزيلات وفتحه
             @JavascriptInterface public void save(String name, String mime, String b64) { runOnUiThread(() -> saveFile(name, mime, b64)); }
-            @JavascriptInterface public String version() { return "1.9"; }
+            // مشاركة ملف (صورة التقرير / PDF / Excel) عبر قائمة المشاركة بتاعة أندرويد: واتساب، إيميل، سلاك…
+            @JavascriptInterface public void share(String name, String mime, String b64, String text) { runOnUiThread(() -> shareFile(name, mime, b64, text)); }
+            @JavascriptInterface public String version() { return "2.1"; }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));
             }
         }, "FVNative");
         web.loadUrl(URL);
+    }
+
+    void shareFile(String name, String mime, String b64, String text) {
+        try {
+            byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            String safe = name == null ? "report.png" : name.replaceAll("[\\\\/:*?\"<>|]", "_");
+            java.io.File d = ShareProvider.dir(this);
+            java.io.File[] old = d.listFiles(); if (old != null) for (java.io.File o : old) if (System.currentTimeMillis() - o.lastModified() > 3600_000L) o.delete();
+            java.io.File f = new java.io.File(d, safe);
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(data); }
+            Uri uri = Uri.parse("content://" + ShareProvider.AUTH + "/" + Uri.encode(safe));
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+            i.setClipData(android.content.ClipData.newRawUri(safe, uri));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, "مشاركة التقرير"));
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "تعذّرت المشاركة", android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     void saveFile(String name, String mime, String b64) {

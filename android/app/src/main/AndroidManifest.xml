@@ -31,6 +31,7 @@
         <receiver android:name=".ReminderReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
         </receiver>
+        <provider android:name=".ShareProvider" android:authorities="net.premiumasp.visits.share" android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".TrackService" android:exported="false" android:foregroundServiceType="location"/>
     </application>
 </manifest>
