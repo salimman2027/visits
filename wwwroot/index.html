@@ -634,7 +634,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='8.3';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='8.4';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -1995,7 +1995,7 @@ async function clearDemo(){const cs=S.clients.filter(c=>c.demo),ps=Object.values
 $('demo').addEventListener('click',loadDemo);$('demoClear').addEventListener('click',clearDemo);
 
 /* ================= render + boot ================= */
-function renderData(){remSync();setTimeout(fixOrphans,800);setTimeout(rulesSweep,2500);try{calBtnPaint()}catch(_){}if(cur==='cal')try{renderCal()}catch(_){}if(cur==='tasks')try{renderTasks()}catch(_){}if(cur==='lost')try{renderLost()}catch(_){}try{taskBadge()}catch(_){}if(cur==='mgr')try{renderMgr()}catch(_){}ensureCalls();if(ME.role==='rep')startTracking();if(cur==='clients')renderClients();else{const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();fillSel($('pSec'),secs,'كل القطاعات')}
+function renderData(){try{linkSweep()}catch(_){}remSync();setTimeout(fixOrphans,800);setTimeout(rulesSweep,2500);try{calBtnPaint()}catch(_){}if(cur==='cal')try{renderCal()}catch(_){}if(cur==='tasks')try{renderTasks()}catch(_){}if(cur==='lost')try{renderLost()}catch(_){}try{taskBadge()}catch(_){}if(cur==='mgr')try{renderMgr()}catch(_){}ensureCalls();if(ME.role==='rep')startTracking();if(cur==='clients')renderClients();else{const secs=[...new Set(S.clients.map(c=>c.sector).filter(Boolean))].sort();fillSel($('pSec'),secs,'كل القطاعات')}
   if(cur==='dash')renderDash();if(cur==='sum')renderSum();if(cur==='plan')renderPlan();if(cur==='rep')renderRep();if(cur==='adhoc')renderAdhoc();if(cur==='report')renderReport();if(cur==='full')renderFull();if(cur==='mgr')renderMgr();if(cur==='co')renderCo();if(cur==='mail')renderMail();if(cur==='cal')renderCal();if(cur==='tasks')renderTasks();if(cur==='lost')renderLost();if(cur==='settings')renderSettings();if(cur==='users')renderUsers();if(cur==='teams')renderTeams();renderBadge();
   $('sub').textContent=S.clients.length+' عميل مرشح · '+S.settings.reps.length+' مندوب · '+Object.values(S.plans).filter(p=>p.date===iso(today())).reduce((a,p)=>a+p.stops.length,0)+' زيارة اليوم'}
 $('pDate').value=iso(addD(1));$('rDate').value=iso(today());$('xDate').value=iso(today());$('aDate').value=iso(today());
@@ -2305,7 +2305,7 @@ function allTasks(rep){const out=[];S.clients.forEach(c=>(c.tasks||[]).forEach(t
 function calItems(a,b,rep){const out=[],T=iso(today());
   allTasks(rep).forEach(t=>{if(t.date>=a&&t.date<=b)out.push({k:'t',d:t.date,t:t.time||'',c:t.c,tid:t.id,rep:t.rep||'',mgmt:!!t.mgmt,note:t.note||'',txt:t.title,type:t.type,done:!!t.done,doneAt:t.doneAt||0,late:!t.done&&t.date<T})});
   follows(rep).forEach(c=>{if(c.next>=a&&c.next<=b&&!(c.tasks||[]).some(t=>!t.done&&t.date===c.next))out.push({k:'f',d:c.next,t:c.nextTime||'',c,rep:c.nextRep||'',mgmt:fMg(c),note:fMemo(c),txt:c.nextNote||'متابعة',type:fType(c)||'متابعة',late:c.next<T})});
-  visitsIn(a,b,rep).forEach(v=>{if(v.kind!=='plan'&&!v.status)return;const c=clientById(v.cid);out.push({k:'v',d:v.date,t:v.time||'',c,name:v.name,type:'زيارة',txt:v.status==='done'?'زيارة تمت':v.status==='notdone'?'زيارة لم تتم':'زيارة مجدولة',done:!!v.status,bad:v.status==='notdone'})});
+  visitsIn(a,b,rep).forEach(v=>{if(v.kind!=='plan'&&!v.status)return;const c=clientById(v.cid);out.push({k:'v',d:v.date,t:v.time||'',c,name:v.name,type:'زيارة ميدانية',plan:v.kind==='plan',tkey:v.tkey||'',rep:v.rep,note:v.pnote||'',txt:v.status==='done'?'زيارة تمت':v.status==='notdone'?'زيارة لم تتم':'📍 زيارة مجدولة في الخطة',done:!!v.status,bad:v.status==='notdone',late:!v.status&&v.date<T,doneAt:v.endAt||v.savedAt||0})});
   return out.sort((x,y)=>x.d.localeCompare(y.d)||(x.t||'99').localeCompare(y.t||'99'))}
 function calRow(x,showD,sel){const nm=x.c?x.c.name:(x.name||'—'),id=x.c?x.c.id:'',rs=sel&&x.done&&id&&x.k==='t',ok=sel&&id&&(rs||(!x.done&&(x.k==='t'||x.k==='f'))),key=ok?esc((rs?'r':x.k)+'|'+id+'|'+(x.tid||'')):'';
   const chk=x.k==='t'?'<button type="button" class="tchk'+(x.done?' on':'')+'" data-tdone="'+esc(id)+'|'+esc(x.tid)+'" aria-label="'+(x.done?'رجّع المهمة':'تمت')+'">'+(x.done?'✓':'')+'</button>':x.k==='f'?'<button type="button" class="tchk" data-dd="'+esc(id)+'" aria-label="تمت المتابعة"></button>':'<span class="tchk ph">'+(x.done?'✓':'')+'</span>';
@@ -2316,7 +2316,7 @@ function renderCal(){if(ME.role==='rep')$('calRepF').hidden=true;const rep=scope
   const st=dOf(calD);st.setDate(st.getDate()-st.getDay());const days=[...Array(7)].map((_,i)=>{const x=new Date(st);x.setDate(st.getDate()+i);return iso(x)});
   if(calSel&&!days.includes(calSel))calSel='';
   $('calLbl').textContent='📅 '+L(days[0],{day:'numeric',month:'numeric'})+' إلى '+L(days[6],{day:'numeric',month:'numeric'});
-  const all=calItems(days[0],days[6],rep);
+  const all=calItems(days[0],days[6],rep).filter(x=>x.k!=='v'||!x.tkey);
   $('calPills').innerHTML='<button type="button" data-cs="" class="'+(calSel===''?'on':'')+'">كل الأسبوع</button>'+days.map(d=>'<button type="button" data-cs="'+d+'" class="'+(calSel===d?'on':'')+(d===T?' td':'')+'"><small>'+esc(L(d,{weekday:'short'}))+'</small><b>'+dOf(d).getDate()+'</b><i>'+(all.some(x=>x.d===d)?'•':'')+'</i></button>').join('');
   const show=calSel?[calSel]:days;
   $('calOut').innerHTML=show.map(d=>{const l=all.filter(x=>x.d===d);return'<div class="slip calday'+(d===T?' today':'')+'"><h3>'+esc(L(d,{weekday:'long',day:'numeric',month:'numeric'}))+(d===T?' <span class="chip">اليوم</span>':'')+' <small class="hint">'+l.length+' مواعيد</small></h3>'+(l.length?l.map(x=>calRow(x)).join(''):'<div class="hint">لا توجد مواعيد</div>')+'</div>'}).join('')}
@@ -2327,7 +2327,7 @@ $('calTd').onclick=()=>{calD=iso(today());calSel=calD;renderCal()};$('calRep').a
 /* قائمة المهام */
 let tkF='الكل';const TKF=['الكل','متأخرة','اليوم','الجاية','🏢 من الإدارة','منجزة'];
 function renderTasks(){const rep=scopeRep($('tkRep'));if(ME.role==='rep')$('tkRep').hidden=true;const T=iso(today()),q=nkey($('tkQ').value||'');
-  let l=calItems('2000-01-01','2100-01-01',rep).filter(x=>x.k!=='v');
+  let l=calItems('2000-01-01','2100-01-01',rep).filter(x=>x.k!=='v'||(x.plan&&!x.tkey));
   const cnt={'الكل':l.filter(x=>!x.done).length,'متأخرة':l.filter(x=>x.late).length,'اليوم':l.filter(x=>!x.done&&x.d===T).length,'الجاية':l.filter(x=>!x.done&&x.d>T).length,'🏢 من الإدارة':l.filter(x=>!x.done&&x.mgmt).length,'منجزة':l.filter(x=>x.done).length};
   $('tkF').innerHTML=TKF.map(f=>'<button type="button" data-tf="'+f+'" class="'+(tkF===f?'on':'')+(f==='متأخرة'&&cnt[f]?' bad':'')+'">'+f+' <span>'+cnt[f]+'</span></button>').join('');
   l=l.filter(x=>tkF==='🏢 من الإدارة'?(!x.done&&x.mgmt):tkF==='منجزة'?x.done:tkF==='الكل'?!x.done:tkF==='متأخرة'?x.late:tkF==='اليوم'?(!x.done&&x.d===T):(!x.done&&x.d>T));
@@ -2347,6 +2347,23 @@ function closeItems(keys){const by=new Map();keys.forEach(k=>{const[t,cid,tid]=k
 const T2W={'مكالمة':'اتصال','واتساب':'واتساب','إيميل':'إيميل','زيارة ميدانية':'زيارة ميدانية','ديمو / اجتماع':'ديمو','عرض سعر أو عقد':'عرض سعر أو عقد','متابعة':'اتصال'};
 function tkFinish(key){const o=tkGet(key);if(!o)return;if(!canW(o.c)){toast('مفيش صلاحية على المهمة دي',1);return}
   actModal(o.c,{way:T2W[o.type]||'اتصال',done:o.k==='f'||(o.k==='t'&&tkMatch(o.c,o.t)),task:{key,tid:o.k==='t'?o.t.id:'',title:o.title}})}
+/* ربط المهام ↔ خطة الزيارات: مهمة/متابعة نوعها "زيارة ميدانية" بتدخل خطة المندوب في يومها تلقائيًا،
+   ولو الزيارة اتعملت من الخطة المهمة بتتقفل، ولو المهمة اتشالت/اتنقلت والزيارة لسه ما اتعملتش المحطة بتتشال */
+let lsBusy=false;
+function linkSweep(){if(lsBusy||!ME||!S.clients.length||!S.settings)return;lsBusy=true;try{
+  const T=iso(today()),want=new Map(),canP=r=>ME.role!=='rep'||r===ME.repId;
+  S.clients.forEach(c=>{(c.tasks||[]).forEach(t=>{if(t.done||t.type!=='زيارة ميدانية'||!t.date||t.date<T)return;const r=t.rep||c.owner;if(r)want.set(planId(r,t.date)+'|'+c.id,{rep:r,date:t.date,c,time:t.time||'',tkey:'t:'+t.id,note:t.title||''})});
+    if(c.next&&c.next>=T&&fType(c)==='زيارة ميدانية'){const r=c.nextRep||c.owner,k=r&&planId(r,c.next)+'|'+c.id;if(r&&!want.has(k))want.set(k,{rep:r,date:c.next,c,time:c.nextTime||'',tkey:'f:'+c.id,note:c.nextNote||''})}});
+  const touched={},pl=id=>touched[id]||(S.plans[id]?(touched[id]={...S.plans[id],stops:S.plans[id].stops.map(x=>({...x}))}):null);
+  want.forEach(w=>{if(!canP(w.rep))return;const id=planId(w.rep,w.date),ex=S.plans[id],st=ex&&ex.stops.find(x=>x.cid===w.c.id);
+    if(st){if(!st.status&&st.tkey!==w.tkey){pl(id).stops.find(x=>x.cid===w.c.id).tkey=w.tkey}return}
+    const p=pl(id)||(touched[id]={id,rep:w.rep,date:w.date,start:null,stops:[],created:Date.now()}),c=w.c;
+    p.stops.push({cid:c.id,name:c.name,phone:c.phone||'',loc:c.loc||'',lat:c.lat??null,lng:c.lng??null,sector:c.sector||'',size:c.size||'',status:'',time:w.time,pnote:w.note,tkey:w.tkey})});
+  Object.values(S.plans).forEach(p=>{if(!p||p.date<T||!canP(p.rep))return;const stale=x=>x.tkey&&!x.status&&!want.has(p.id+'|'+x.cid);if(!p.stops.some(stale))return;const q=pl(p.id);q.stops=q.stops.filter(x=>!stale(x))});
+  Object.values(touched).forEach(p=>{const o=S.plans[p.id];if(o&&JSON.stringify(o.stops)===JSON.stringify(p.stops))return;p.updated=Date.now();S.plans[p.id]=p;write('plans/'+p.id,p).catch(()=>{})});
+  Object.values(S.plans).forEach(p=>(p.stops||[]).forEach(x=>{if(!x.tkey||!x.status||!x.tkey.startsWith('t:'))return;const c=clientById(x.cid);if(!c||!canW(c))return;const tid=x.tkey.slice(2),t=(c.tasks||[]).find(z=>z.id===tid);
+    if(t&&!t.done){const cl={...c,tasks:c.tasks.map(z=>z.id===tid?{...z,done:true,doneAt:Date.now(),viaVisit:true}:z)},i=S.clients.findIndex(z=>z.id===c.id);S.clients[i]=cl;write('clients/'+c.id,cl).catch(()=>{})}}));
+}finally{lsBusy=false}}
 function restoreItems(keys){const by=new Map();keys.forEach(k=>{const[,cid,tid]=k.split('|');if(!by.has(cid))by.set(cid,[]);by.get(cid).push(tid)});let n=0;const ws=[];
   by.forEach((ids,cid)=>{const c=clientById(cid);if(!c||!canW(c))return;const cl={...c,tasks:(c.tasks||[]).map(t=>({...t}))};
     ids.forEach(id=>{const t=cl.tasks.find(x=>x.id===id);if(!t||!t.done)return;n++;
@@ -2530,7 +2547,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(
 
 /* زرار التقويم الثابت فوق على شكل نتيجة */
 function calBtnPaint(){const d=today();$('calBtnM').textContent=d.toLocaleDateString('ar-EG',{month:'short'});$('calBtnD').textContent=d.getDate();
-  try{const rep=ME.role==='rep'?ME.repId:'*',T=iso(d),n=calItems(T,T,rep).filter(x=>!x.done).length;$('calBtnB').hidden=!n;$('calBtnB').textContent=n}catch(_){}}
+  try{const rep=ME.role==='rep'?ME.repId:'*',T=iso(d),n=calItems(T,T,rep).filter(x=>!x.done&&(x.k!=='v'||!x.tkey)).length;$('calBtnB').hidden=!n;$('calBtnB').textContent=n}catch(_){}}
 $('calBtn').addEventListener('click',()=>{calD=iso(today());calSel=calD;show('cal')});calBtnPaint();setInterval(calBtnPaint,60000);
 
 /* ===== واجهة الرئيسية (مستوحاة من تطبيقات البنوك): اختصارات دائرية + رقم كبير + كارت مميز ===== */
@@ -2627,7 +2644,7 @@ function frData(){const[a,b]=frRng(),rp=frRepSel(),R=frSet(rp),ok=id=>!R||R.has(
   K.total=acts.length+news.length;
   const late=follows('*').filter(c=>c.next<T&&ok(c.nextRep||repOfCl(c))).map(c=>({c,days:Math.round((dOf(T)-dOf(c.next))/864e5)})).sort((x,y)=>y.days-x.days);
   const P=frNextWork(b),P2=frPer!=='day'?iso(new Date(dOf(P).getTime()+6*864e5)):P;
-  const nxt=calItems(P,P2,'*').filter(i=>!i.done&&(!R||(i.c&&R.has(i.c.nextRep||repOfCl(i.c)))));
+  const nxt=calItems(P,P2,'*').filter(i=>!i.done&&(i.k!=='v'||!i.tkey)&&(!R||(i.c&&R.has(i.c.nextRep||repOfCl(i.c)))));
   const cids=[...new Set(acts.map(x=>x.c&&x.c.id).filter(Boolean))].map(clientById).filter(Boolean).filter(c=>stgOf(c)||outN(c.lastOutcome)==='فرصة مفتوحة').sort((x,y)=>amtOf(y)-amtOf(x)).slice(0,8);
   const geo={};vis.forEach(x=>{const l=String((x.c&&x.c.loc)||'').split(/[،,\-]/)[0].replace(/^\s*حي\s+/,'').trim()||'غير محدد';geo[l]=(geo[l]||0)+1});
   const reps=R?(S.settings.reps||[]).filter(r=>R.has(r.id)).length:Math.max(1,(S.settings.reps||[]).length);
