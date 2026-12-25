@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>متابعة الإدارة — ملاحظات مدير الفريق | NQ</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--pri:#0C888A;--pri2:#0A5C5E;--soft:#D2F6F7;--ink:#0f1f33;--mute:#64748b;--line:#e3edf0;--bg:#f3f7f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+header{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px rgba(10,92,94,.25)}
+.hd{display:flex;align-items:center;gap:12px;max-width:860px;margin:0 auto}
+.hd img{width:44px;height:44px;border-radius:12px;background:#fff;padding:4px}
+.hd h1{font-size:17px;margin:0;line-height:1.35}
+.hd small{display:block;color:#D2F6F7;font-size:12.5px}
+.exp{margin-inline-start:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who label{font-weight:800;color:var(--pri2)}
+input,textarea{font:inherit;border:1.5px solid #d4e2e6;border-radius:12px;padding:9px 12px;background:#fbfdfd;width:100%;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(12,136,138,.15)}
+.who input{flex:1;min-width:180px}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{flex:1}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.cl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;border-inline-start:5px solid #cbd5e1}
+.cl.hi{border-inline-start-color:#ef4444}.cl.md{border-inline-start-color:#f59e0b}
+.cl h3{margin:0 0 2px;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#f1f5f9;color:#334155}
+.chip.st{background:var(--soft);color:var(--pri2)}.chip.amt{background:#ecfdf5;color:#047857}.chip.pr{background:#fee2e2;color:#b91c1c}
+.row{font-size:13.5px;margin:4px 0;color:#334155}
+.row b{color:var(--pri2)}
+.mn{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:6px 10px;font-size:13.5px;color:#7c2d12;margin:6px 0}
+.tk{margin:6px 0;padding:0;list-style:none}
+.tk li{font-size:13.5px;padding:4px 10px;border-radius:9px;background:#f8fafc;margin-bottom:4px}
+.tk li.late{background:#fef2f2;color:#991b1b}
+.ln{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.ln .cur{font-size:13px;color:var(--mute);margin-bottom:6px}
+.ln .cur b{color:var(--ink)}
+.act{display:flex;gap:8px;align-items:center;margin-top:8px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;background:var(--pri);color:#fff;cursor:pointer;min-height:42px}
+.btn:disabled{opacity:.55;cursor:default}
+.ok{color:#047857;font-weight:700;font-size:13px}
+.err{color:#b91c1c;font-weight:700;font-size:13px}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.big{font-size:44px}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+<header><div class="hd"><img src="nq-mark.png" alt="NQ"><div><h1 id="ttl">متابعة الإدارة</h1><small>اكتب آخر متابعة لكل عميل — بتوصل للإدارة على طول</small></div><span class="exp" id="exp" hidden></span></div></header>
+<main id="app"><div class="empty"><div class="big">⏳</div>جاري التحميل…</div></main>
+<footer>الجودة الوطنية لتقنية المعلومات • NQ-ERP</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tok=new URLSearchParams(location.search).get('t')||'';
+const money=n=>(+n||0).toLocaleString('en-US')+' ريال';
+const fdt=v=>{if(!v)return'';const d=new Date(+v||v);return isNaN(d)?'':d.toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})};
+let D=null,q='';
+const lsG=k=>{try{return localStorage.getItem(k)||''}catch{return''}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+function fail(m){$('#app').innerHTML='<div class="empty"><div class="big">🔒</div>'+esc(m)+'</div>'}
+async function load(){if(!tok){fail('اللينك ناقص — افتحه زي ما اتبعتلك بالظبط');return}
+  try{const r=await fetch('api/pub/'+encodeURIComponent(tok),{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok){fail(j.error||'تعذّر فتح اللينك');return}D=j;paint()}
+  catch{fail('مفيش اتصال بالإنترنت — جرّب تاني')}}
+function tick(){if(!D)return;const ms=D.expires-Date.now(),e=$('#exp');e.hidden=false;if(ms<=0){e.textContent='⛔ انتهت الصلاحية';return}const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);e.textContent='⏱️ صالح '+(h?h+' س ':'')+m+' د'}
+function paint(){$('#ttl').textContent=D.title||'متابعة الإدارة';document.title=(D.title||'متابعة الإدارة')+' | NQ';tick();
+  const items=D.items||[],ql=q.trim(),l=items.filter(c=>!ql||(c.name+' '+(c.rep||'')).includes(ql)),done=items.filter(c=>((D.notes||{})[c.id]||{}).note).length;
+  $('#app').innerHTML='<div class="box who"><label for="by">✍️ اسمك:</label><input id="by" placeholder="اكتب اسمك (بيظهر مع الملاحظة)" value="'+esc(lsG('nq-lead-by'))+'"></div>'
+   +'<div class="tools"><input id="q" placeholder="🔎 ابحث باسم العميل أو المندوب" value="'+esc(q)+'"><span class="cnt">'+done+' / '+items.length+' اتكتبلهم</span></div>'
+   +(l.length?l.map(card).join(''):'<div class="empty">مفيش نتائج</div>');
+  $('#by').oninput=e=>lsS('nq-lead-by',e.target.value.trim());
+  $('#q').oninput=e=>{q=e.target.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{paint();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}}
+function card(c){const n=(D.notes||{})[c.id]||{},T=new Date().toISOString().slice(0,10);
+  return '<div class="cl '+(c.prio==='عالية'?'hi':c.prio==='متوسطة'?'md':'')+'" id="c_'+esc(c.id)+'"><h3>'+esc(c.name)+'</h3>'
+   +'<div class="meta">'+(c.rep?'<span class="chip">👤 '+esc(c.rep)+'</span>':'')+(c.stage?'<span class="chip st">'+esc(c.stage)+'</span>':'')+(c.amt?'<span class="chip amt">'+money(c.amt)+'</span>':'')+(c.prio?'<span class="chip pr">أهمية '+esc(c.prio)+'</span>':'')+'</div>'
+   +(c.mnote?'<div class="mn">🗂 <b>ملاحظة الإدارة:</b> '+esc(c.mnote)+'</div>':'')
+   +(c.tasks&&c.tasks.length?'<ul class="tk">'+c.tasks.map(t=>'<li class="'+(t.d&&t.d<T?'late':'')+'">'+esc(t.txt)+'</li>').join('')+'</ul>':'')
+   +(c.lv?'<div class="row"><b>آخر زيارة:</b> '+esc(c.lv)+'</div>':'')
+   +'<div class="ln"><div class="cur">'+(n.note?'آخر متابعة: <b>'+esc(n.note)+'</b><br><small>'+esc(fdt(n.at))+(n.by?' — '+esc(n.by):'')+'</small>':'لسه مفيش متابعة من مدير الفريق')+'</div>'
+   +'<textarea rows="2" data-n="'+esc(c.id)+'" placeholder="آخر متابعة مع العميل…"></textarea><div class="act"><button class="btn" data-s="'+esc(c.id)+'">حفظ</button><span data-m="'+esc(c.id)+'"></span></div></div></div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const id=b.dataset.s,ta=document.querySelector('[data-n="'+CSS.escape(id)+'"]'),m=document.querySelector('[data-m="'+CSS.escape(id)+'"]'),note=ta.value.trim(),by=lsG('nq-lead-by');
+  if(!note){m.className='err';m.textContent='اكتب الملاحظة الأول';return}if(!by){m.className='err';m.textContent='اكتب اسمك فوق الأول';$('#by').focus();return}
+  b.disabled=true;m.className='';m.textContent='بيحفظ…';
+  try{const r=await fetch('api/pub/'+encodeURIComponent(tok)+'/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cid:id,note,by})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'تعذّر الحفظ');D.notes=D.notes||{};D.notes[id]={note,at:j.at,by};paint();const k=document.querySelector('[data-m="'+CSS.escape(id)+'"]');if(k){k.className='ok';k.textContent='✓ اتحفظت ووصلت للإدارة'}}
+  catch(er){b.disabled=false;m.className='err';m.textContent=er.message||'تعذّر الحفظ'}});
+setInterval(tick,30000);load();
+})();
+</script>
+</body>
+</html>

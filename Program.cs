@@ -85,7 +85,7 @@ app.MapPost("/api/login", async (JsonElement b) =>
 app.Use(async (ctx, next) =>
 {
     var path = ctx.Request.Path;
-    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login" || path == "/api/forgot" || path == "/api/reset") { await next(); return; }
+    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login" || path == "/api/forgot" || path == "/api/reset" || path.StartsWithSegments("/api/pub")) { await next(); return; }
     try
     {
         var h = ctx.Request.Headers.Authorization.ToString();
@@ -1055,6 +1055,96 @@ static string MailErr(Exception ex) => ex switch
 IResult MailFail(Exception ex) => Results.Json(new { error = MailErr(ex) }, statusCode: 502);
 static string Addr(InternetAddressList l) => string.Join(", ", l.Mailboxes.Select(m => string.IsNullOrWhiteSpace(m.Name) ? m.Address : m.Name + " <" + m.Address + ">"));
 
+// ===== لينك مؤقت لمدير الفريق (بدون يوزر) يكتب "آخر متابعة" لعملاء متابعة الإدارة فقط =====
+bool shareReady = false;
+async Task EnsureShare(SqlConnection c)
+{
+    if (shareReady) return;
+    await using var q = new SqlCommand(@"IF OBJECT_ID(N'dbo.ShareLinks') IS NULL CREATE TABLE dbo.ShareLinks(
+        TokenHash nvarchar(64) NOT NULL PRIMARY KEY, Co nvarchar(50) NOT NULL, Kind nvarchar(20) NOT NULL, Payload nvarchar(max) NOT NULL,
+        CreatedBy nvarchar(100) NULL, Created datetime2(3) NOT NULL DEFAULT SYSUTCDATETIME(), Expires datetime2(3) NOT NULL);", c);
+    await q.ExecuteNonQueryAsync(); shareReady = true;
+}
+app.MapPost("/api/share/leader", async (HttpContext ctx) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    if (Limited(ctx, "shc" + ((string?)ctx.Items["uid"] ?? ""), 30)) return Results.StatusCode(429);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    if (!j.TryGetProperty("items", out var it) || it.ValueKind != JsonValueKind.Array || it.GetArrayLength() is 0 or > 400) return Results.BadRequest();
+    var hours = j.TryGetProperty("hours", out var h) && h.TryGetInt32(out var hv) ? Math.Clamp(hv, 1, 72) : 24;
+    var payload = JsonSerializer.Serialize(new { title = j.TryGetProperty("title", out var t) ? t.GetString() ?? "" : "", items = it });
+    if (payload.Length > 600_000) return Results.StatusCode(413);
+    var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
+    var exp = DateTime.UtcNow.AddHours(hours);
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureShare(c);
+    await using var q = new SqlCommand("DELETE dbo.ShareLinks WHERE Expires<DATEADD(day,-7,SYSUTCDATETIME()); INSERT dbo.ShareLinks(TokenHash,Co,Kind,Payload,CreatedBy,Expires) VALUES(@h,@co,'leader',@p,@u,@e)", c);
+    q.Parameters.AddWithValue("@h", Sha256Hex(token)); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@p", payload);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@e", exp);
+    await q.ExecuteNonQueryAsync();
+    return Results.Json(new { token, expires = new DateTimeOffset(exp, TimeSpan.Zero).ToUnixTimeMilliseconds() });
+});
+async Task<(string co, JsonElement items, string title, DateTime exp)?> PubLink(SqlConnection c, string token)
+{
+    if (token.Length is < 20 or > 64) return null;
+    await EnsureShare(c);
+    await using var q = new SqlCommand("SELECT Co,Payload,Expires FROM dbo.ShareLinks WHERE TokenHash=@h AND Kind='leader' AND Expires>SYSUTCDATETIME()", c);
+    q.Parameters.AddWithValue("@h", Sha256Hex(token));
+    await using var r = await q.ExecuteReaderAsync();
+    if (!await r.ReadAsync()) return null;
+    var p = JsonSerializer.Deserialize<JsonElement>(r.GetString(1));
+    return (r.GetString(0), p.GetProperty("items"), p.TryGetProperty("title", out var t) ? t.GetString() ?? "" : "", r.GetDateTime(2));
+}
+static string RowIdCo(string co, string id) => co == "jawda" ? id : co + ":" + id;
+app.MapGet("/api/pub/{token}", async (HttpContext ctx, string token) =>
+{
+    if (Limited(ctx, "pubg", 120)) return Results.StatusCode(429);
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    var L = await PubLink(c, token);
+    if (L == null) return Results.Json(new { error = "اللينك انتهت صلاحيته أو مش صحيح — اطلب لينك جديد من الإدارة" }, statusCode: 410);
+    var (co, items, title, exp) = L.Value;
+    var ids = items.EnumerateArray().Select(x => x.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "").Where(x => x != "").ToList();
+    var notes = new Dictionary<string, object>();
+    if (ids.Count > 0)
+    {
+        var prm = string.Join(",", ids.Select((_, i) => "@i" + i));
+        await using var q = new SqlCommand($"SELECT Id,JSON_VALUE(Data,'$.leadNote'),JSON_VALUE(Data,'$.leadAt'),JSON_VALUE(Data,'$.leadBy') FROM dbo.Clients WHERE Co=@co AND Id IN ({prm})", c);
+        q.Parameters.AddWithValue("@co", co); for (var i = 0; i < ids.Count; i++) q.Parameters.AddWithValue("@i" + i, RowIdCo(co, ids[i]));
+        await using var r = await q.ExecuteReaderAsync();
+        var pre = co == "jawda" ? "" : co + ":";
+        while (await r.ReadAsync()) { var id = r.GetString(0); if (pre != "" && id.StartsWith(pre)) id = id[pre.Length..]; notes[id] = new { note = r.IsDBNull(1) ? "" : r.GetString(1), at = r.IsDBNull(2) ? "" : r.GetString(2), by = r.IsDBNull(3) ? "" : r.GetString(3) }; }
+    }
+    return Results.Json(new { title, expires = new DateTimeOffset(exp, TimeSpan.Zero).ToUnixTimeMilliseconds(), items, notes });
+});
+app.MapPost("/api/pub/{token}/note", async (HttpContext ctx, string token) =>
+{
+    if (Limited(ctx, "pubn", 200)) return Results.StatusCode(429);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    string S2(string k, int max) => j.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? (v.GetString() ?? "").Trim() is var x && x.Length > max ? x[..max] : (v.GetString() ?? "").Trim() : "";
+    var cid = S2("cid", 100); var note = S2("note", 1500); var by = S2("by", 80);
+    if (cid == "") return Results.BadRequest();
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    var L = await PubLink(c, token);
+    if (L == null) return Results.Json(new { error = "اللينك انتهت صلاحيته — اطلب لينك جديد من الإدارة" }, statusCode: 410);
+    var (co, items, _, _) = L.Value;
+    if (!items.EnumerateArray().Any(x => x.TryGetProperty("id", out var i) && i.GetString() == cid)) return Results.StatusCode(403);
+    var rid = RowIdCo(co, cid);
+    await using var tx = (SqlTransaction)await c.BeginTransactionAsync();
+    await using var rq = new SqlCommand("SELECT Data FROM dbo.Clients WITH (UPDLOCK) WHERE Id=@i AND Co=@co", c, tx);
+    rq.Parameters.AddWithValue("@i", rid); rq.Parameters.AddWithValue("@co", co);
+    if (await rq.ExecuteScalarAsync() is not string data) { await tx.RollbackAsync(); return Results.NotFound(); }
+    var node = System.Text.Json.Nodes.JsonNode.Parse(data) as System.Text.Json.Nodes.JsonObject;
+    if (node == null) { await tx.RollbackAsync(); return Results.StatusCode(500); }
+    var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    node["leadNote"] = note; node["leadAt"] = now; node["leadBy"] = by;
+    var log = node["leadLog"] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray();
+    if (note != "") log.Add(new System.Text.Json.Nodes.JsonObject { ["at"] = now, ["by"] = by, ["note"] = note });
+    while (log.Count > 50) log.RemoveAt(0);
+    node["leadLog"] = log.DeepClone();
+    await using var wq = new SqlCommand("UPDATE dbo.Clients SET Data=@d,Updated=SYSUTCDATETIME() WHERE Id=@i AND Co=@co", c, tx);
+    wq.Parameters.AddWithValue("@d", node.ToJsonString()); wq.Parameters.AddWithValue("@i", rid); wq.Parameters.AddWithValue("@co", co);
+    await wq.ExecuteNonQueryAsync(); await tx.CommitAsync();
+    return Results.Json(new { ok = true, at = now });
+});
 app.MapGet("/api/mail/account", async (HttpContext ctx) =>
 {
     var a = await GetAcc(ctx);
