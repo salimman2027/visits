@@ -1258,7 +1258,7 @@ app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, 
         var items = new List<object>();
         if (pick.Count > 0)
         {
-            var sums = await f.FetchAsync(pick, new MailKit.FetchRequest(MailKit.MessageSummaryItems.UniqueId | MailKit.MessageSummaryItems.Envelope | MailKit.MessageSummaryItems.Flags | MailKit.MessageSummaryItems.BodyStructure | MailKit.MessageSummaryItems.InternalDate), ct);
+            var sums = await f.FetchAsync(pick, new MailKit.FetchRequest(MailKit.MessageSummaryItems.UniqueId | MailKit.MessageSummaryItems.Envelope | MailKit.MessageSummaryItems.Flags | MailKit.MessageSummaryItems.BodyStructure | MailKit.MessageSummaryItems.InternalDate | MailKit.MessageSummaryItems.PreviewText), ct);
             foreach (var m in sums.OrderByDescending(x => x.UniqueId.Id))
             {
                 var fr = m.Envelope.From.Mailboxes.FirstOrDefault();
@@ -1271,7 +1271,9 @@ app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, 
                     subject = m.Envelope.Subject ?? "",
                     date = (m.Envelope.Date ?? m.InternalDate)?.ToUniversalTime().ToString("o"),
                     seen = m.Flags?.HasFlag(MailKit.MessageFlags.Seen) ?? true,
-                    att = m.Attachments?.Any() ?? false
+                    att = m.Attachments?.Any() ?? false,
+                    atts = (m.Attachments ?? Enumerable.Empty<MailKit.BodyPartBasic>()).Take(6).Select((x, i) => new { i, name = x.FileName ?? x.ContentType?.Name ?? ("مرفق " + (i + 1)), size = (long)x.Octets, type = x.ContentType?.MimeType ?? "" }).ToList(),
+                    preview = (m.PreviewText ?? "").Trim()
                 });
             }
         }
@@ -1291,7 +1293,7 @@ app.MapGet("/api/mail/msg", async (HttpContext ctx, string? folder, uint uid) =>
         var u = new MailKit.UniqueId(uid);
         var m = await f.GetMessageAsync(u, ct);
         try { await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Add, MailKit.MessageFlags.Seen) { Silent = true }, ct); } catch { }
-        var atts = m.Attachments.Select((x, i) => new { i, name = x.ContentDisposition?.FileName ?? x.ContentType.Name ?? ("مرفق " + (i + 1)), type = x.ContentType.MimeType }).ToList();
+        var atts = m.Attachments.Select((x, i) => new { i, name = x.ContentDisposition?.FileName ?? x.ContentType.Name ?? ("مرفق " + (i + 1)), type = x.ContentType.MimeType, size = x is MimeKit.MimePart mp0 && mp0.Content != null ? mp0.Content.Stream.Length : 0L }).ToList();
         await im.DisconnectAsync(true, ct);
         return Results.Json(new
         {
