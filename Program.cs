@@ -1049,6 +1049,25 @@ static async Task<MailKit.Net.Imap.ImapClient> Imap(MailAcc a, CancellationToken
 }
 static async Task<MailKit.IMailFolder> Folder(MailKit.Net.Imap.ImapClient im, string? f, CancellationToken ct)
 {
+    // باقي الفولدرات: المسودات / المحذوفات / السبام / الأرشيف / المميزة بنجمة
+    var spec = new Dictionary<string, (MailKit.SpecialFolder sf, MailKit.FolderAttributes at, string[] names)>
+    {
+        ["drafts"] = (MailKit.SpecialFolder.Drafts, MailKit.FolderAttributes.Drafts, new[] { "drafts", "draft", "inbox.drafts", "[gmail]/drafts", "المسودات" }),
+        ["trash"] = (MailKit.SpecialFolder.Trash, MailKit.FolderAttributes.Trash, new[] { "trash", "deleted items", "deleted messages", "inbox.trash", "[gmail]/trash", "[gmail]/bin", "المحذوفات" }),
+        ["junk"] = (MailKit.SpecialFolder.Junk, MailKit.FolderAttributes.Junk, new[] { "junk", "spam", "junk e-mail", "inbox.spam", "inbox.junk", "[gmail]/spam" }),
+        ["archive"] = (MailKit.SpecialFolder.Archive, MailKit.FolderAttributes.Archive, new[] { "archive", "archives", "inbox.archive", "[gmail]/all mail" }),
+        ["flagged"] = (MailKit.SpecialFolder.Flagged, MailKit.FolderAttributes.Flagged, new[] { "[gmail]/starred", "flagged", "starred" }),
+    };
+    if (f != null && spec.TryGetValue(f, out var sp))
+    {
+        try { var x = im.GetFolder(sp.sf); if (x != null) return x; } catch { }
+        var ns0 = im.PersonalNamespaces.Count > 0 ? im.PersonalNamespaces[0] : null;
+        if (ns0 != null)
+            foreach (var x in await im.GetFoldersAsync(ns0, false, ct))
+                if (x.Attributes.HasFlag(sp.at) || sp.names.Contains(x.FullName.ToLowerInvariant()) || sp.names.Contains(x.Name.ToLowerInvariant())) return x;
+        if (f == "flagged") return im.Inbox;
+        throw new InvalidOperationException("nofolder");
+    }
     if (f == "sent")
     {
         try { var s = im.GetFolder(MailKit.SpecialFolder.Sent); if (s != null) return s; } catch { }
@@ -1252,7 +1271,7 @@ app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, 
             var t = q.Trim();
             uids = await f.SearchAsync(MailKit.Search.SearchQuery.SubjectContains(t).Or(MailKit.Search.SearchQuery.FromContains(t)).Or(MailKit.Search.SearchQuery.ToContains(t)), ct);
         }
-        else uids = await f.SearchAsync(MailKit.Search.SearchQuery.All, ct);
+        else uids = await f.SearchAsync(folder == "flagged" && f == im.Inbox ? MailKit.Search.SearchQuery.Flagged : MailKit.Search.SearchQuery.All, ct);
         var ps = 30; var pg = Math.Max(0, page ?? 0);
         var pick = uids.OrderByDescending(u => u.Id).Skip(pg * ps).Take(ps).ToList();
         var items = new List<object>();
@@ -1271,6 +1290,7 @@ app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, 
                     subject = m.Envelope.Subject ?? "",
                     date = (m.Envelope.Date ?? m.InternalDate)?.ToUniversalTime().ToString("o"),
                     seen = m.Flags?.HasFlag(MailKit.MessageFlags.Seen) ?? true,
+                    flag = m.Flags?.HasFlag(MailKit.MessageFlags.Flagged) ?? false,
                     att = m.Attachments?.Any() ?? false,
                     atts = (m.Attachments ?? Enumerable.Empty<MailKit.BodyPartBasic>()).Take(6).Select((x, i) => new { i, name = x.FileName ?? x.ContentType?.Name ?? ("مرفق " + (i + 1)), size = (long)x.Octets, type = x.ContentType?.MimeType ?? "" }).ToList(),
                     preview = (m.PreviewText ?? "").Trim()
@@ -1301,6 +1321,37 @@ app.MapGet("/api/mail/msg", async (HttpContext ctx, string? folder, uint uid) =>
             subject = m.Subject ?? "", date = m.Date.ToUniversalTime().ToString("o"), html = m.HtmlBody, text = m.TextBody, msgId = m.MessageId ?? "", atts
         });
     }
+    catch (Exception ex) { return MailFail(ex); }
+});
+// إجراءات على رسالة: حذف (للمحذوفات) / أرشفة / غير مقروءة / نجمة
+app.MapPost("/api/mail/act", async (HttpContext ctx, string? folder, uint uid, string? a) =>
+{
+    var acc = await GetAcc(ctx); if (acc == null) return Results.Json(new { error = "nolink" }, statusCode: 404);
+    try
+    {
+        using var cts = new CancellationTokenSource(45000); var ct = cts.Token;
+        using var im = await Imap(acc, ct);
+        var f = await Folder(im, folder, ct); await f.OpenAsync(MailKit.FolderAccess.ReadWrite, ct);
+        var u = new MailKit.UniqueId(uid);
+        switch (a)
+        {
+            case "unread": await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Remove, MailKit.MessageFlags.Seen) { Silent = true }, ct); break;
+            case "read": await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Add, MailKit.MessageFlags.Seen) { Silent = true }, ct); break;
+            case "flag": await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Add, MailKit.MessageFlags.Flagged) { Silent = true }, ct); break;
+            case "unflag": await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Remove, MailKit.MessageFlags.Flagged) { Silent = true }, ct); break;
+            case "trash":
+            case "archive":
+                MailKit.IMailFolder? dst = null; try { dst = await Folder(im, a, ct); } catch { }
+                if (dst != null && dst.FullName != f.FullName) await f.MoveToAsync(new List<MailKit.UniqueId> { u }, new MailKit.MoveRequest(dst), ct);
+                else if (a == "trash") { await f.StoreAsync(u, new MailKit.StoreFlagsRequest(MailKit.StoreAction.Add, MailKit.MessageFlags.Deleted) { Silent = true }, ct); await f.ExpungeAsync(ct); }
+                else return Results.Json(new { error = "مفيش فولدر أرشيف في الإيميل ده" }, statusCode: 400);
+                break;
+            default: return Results.Json(new { error = "إجراء مش معروف" }, statusCode: 400);
+        }
+        await im.DisconnectAsync(true, ct);
+        return Results.Json(new { ok = true });
+    }
+    catch (InvalidOperationException) { return Results.Json(new { error = "الفولدر ده مش موجود في الإيميل" }, statusCode: 404); }
     catch (Exception ex) { return MailFail(ex); }
 });
 app.MapGet("/api/mail/att", async (HttpContext ctx, string? folder, uint uid, int i) =>
