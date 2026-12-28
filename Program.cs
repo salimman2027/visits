@@ -1003,13 +1003,28 @@ CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvar
   Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());", c);
     await q.ExecuteNonQueryAsync();
     await using var q2 = new SqlCommand("IF COL_LENGTH('dbo.MailAccounts','SigImg') IS NULL ALTER TABLE dbo.MailAccounts ADD SigImg varbinary(max) NULL, SigType nvarchar(40) NULL;", c);
-    await q2.ExecuteNonQueryAsync(); mailReady = true;
+    await q2.ExecuteNonQueryAsync();
+    // أكتر من إيميل لكل يوزر: جدول MailBoxes (Id لكل حساب). الحسابات القديمة بتتنقل له مرة واحدة بكل بياناتها
+    await using var q3 = new SqlCommand(@"IF OBJECT_ID(N'dbo.MailBoxes') IS NULL
+CREATE TABLE dbo.MailBoxes(Id int IDENTITY(1,1) NOT NULL PRIMARY KEY, UserId nvarchar(100) NOT NULL, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
+  ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
+  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, SigImg varbinary(max) NULL, SigType nvarchar(40) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), INDEX IX_MailBoxes_U (UserId, Co));
+BEGIN TRAN;
+INSERT INTO dbo.MailBoxes(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig,SigImg,SigType)
+  SELECT a.UserId,a.Co,a.Email,a.Name,a.ImapHost,a.ImapPort,a.SmtpHost,a.SmtpPort,a.Login,a.Pass,a.Sig,a.SigImg,a.SigType FROM dbo.MailAccounts a WITH (UPDLOCK)
+  WHERE NOT EXISTS(SELECT 1 FROM dbo.MailBoxes b WHERE b.UserId=a.UserId AND b.Co=a.Co AND b.Email=a.Email);
+DELETE a FROM dbo.MailAccounts a WHERE EXISTS(SELECT 1 FROM dbo.MailBoxes b WHERE b.UserId=a.UserId AND b.Co=a.Co AND b.Email=a.Email);
+COMMIT;", c);
+    await q3.ExecuteNonQueryAsync(); mailReady = true;
 }
+static int AccId(HttpContext ctx) => int.TryParse(ctx.Request.Query["acc"], out var n) && n > 0 ? n : 0;
+// الحساب المطلوب (acc) أو أول حساب لليوزر
+const string AccPick = " FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co AND (@id=0 OR Id=@id) ORDER BY Id";
 async Task<(byte[]? data, string type)> GetSigImg(HttpContext ctx)
 {
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
-    await using var q = new SqlCommand("SELECT SigImg,ISNULL(SigType,'image/png') FROM dbo.MailAccounts WHERE UserId=@u AND Co=@co", c);
-    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var q = new SqlCommand("SELECT TOP 1 SigImg,ISNULL(SigType,'image/png')" + AccPick, c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@id", AccId(ctx));
     await using var r = await q.ExecuteReaderAsync();
     if (!await r.ReadAsync() || r.IsDBNull(0)) return (null, "");
     return ((byte[])r[0], r.GetString(1));
@@ -1017,10 +1032,11 @@ async Task<(byte[]? data, string type)> GetSigImg(HttpContext ctx)
 async Task<MailAcc?> GetAcc(HttpContext ctx)
 {
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
-    await using var q = new SqlCommand("SELECT Email,ISNULL(Name,''),ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,ISNULL(Sig,'') FROM dbo.MailAccounts WHERE UserId=@u AND Co=@co", c);
-    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var q = new SqlCommand("SELECT TOP 1 Email,ISNULL(Name,''),ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,ISNULL(Sig,''),Id" + AccPick, c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@id", AccId(ctx));
     await using var r = await q.ExecuteReaderAsync();
     if (!await r.ReadAsync()) return null;
+    ctx.Items["accId"] = r.GetInt32(9);
     string pass; try { pass = Dec(r.GetString(7)); } catch { pass = ""; }
     return new MailAcc(r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4), r.GetInt32(5), r.GetString(6), pass, r.GetString(8));
 }
@@ -1150,7 +1166,17 @@ app.MapGet("/api/mail/account", async (HttpContext ctx) =>
     var a = await GetAcc(ctx);
     if (a == null) return Results.Json(new { linked = false });
     var (si, _) = await GetSigImg(ctx);
-    return Results.Json(new { linked = true, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig, hasSigImg = si != null });
+    return Results.Json(new { linked = true, id = (int)ctx.Items["accId"]!, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig, hasSigImg = si != null });
+});
+app.MapGet("/api/mail/accounts", async (HttpContext ctx) =>
+{
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
+    await using var q = new SqlCommand("SELECT Id,Email,ISNULL(Name,''),ImapHost,CASE WHEN SigImg IS NULL THEN 0 ELSE 1 END FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co ORDER BY Id", c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    var l = new List<object>();
+    await using (var r = await q.ExecuteReaderAsync())
+        while (await r.ReadAsync()) l.Add(new { id = r.GetInt32(0), email = r.GetString(1), name = r.GetString(2), gmail = r.GetString(3).Contains("gmail", StringComparison.OrdinalIgnoreCase), hasSigImg = r.GetInt32(4) == 1 });
+    return Results.Json(new { items = l });
 });
 app.MapGet("/api/mail/sigimg", async (HttpContext ctx) =>
 {
@@ -1172,9 +1198,9 @@ app.MapPut("/api/mail/sigimg", async (HttpContext ctx) =>
         if (type == "") return Results.Json(new { error = "ارفع صورة PNG أو JPG" }, statusCode: 400);
     }
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
-    await using var q = new SqlCommand("UPDATE dbo.MailAccounts SET SigImg=@d,SigType=@t,Updated=SYSUTCDATETIME() WHERE UserId=@u AND Co=@co", c);
+    await using var q = new SqlCommand("UPDATE dbo.MailBoxes SET SigImg=@d,SigType=@t,Updated=SYSUTCDATETIME() WHERE Id=(SELECT TOP 1 Id" + AccPick + ")", c);
     q.Parameters.Add("@d", System.Data.SqlDbType.VarBinary, -1).Value = (object?)data ?? DBNull.Value;
-    q.Parameters.AddWithValue("@t", type); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    q.Parameters.AddWithValue("@t", type); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@id", AccId(ctx));
     var n = await q.ExecuteNonQueryAsync();
     return n == 0 ? Results.Json(new { error = "اربط الإيميل الأول وبعدين ارفع التوقيع" }, statusCode: 400) : Results.Json(new { ok = true, hasSigImg = data != null });
 });
@@ -1184,26 +1210,32 @@ app.MapPut("/api/mail/account", async (HttpContext ctx) =>
     var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
     string S(string k) => j.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()!.Trim() : "";
     int N(string k, int d) => j.TryGetProperty(k, out var v) && v.TryGetInt32(out var n) && n > 0 && n < 65536 ? n : d;
-    var old = await GetAcc(ctx);
+    var id = j.TryGetProperty("id", out var iv) && iv.TryGetInt32(out var ii) && ii > 0 ? ii : 0;
+    MailAcc? old = null;
+    if (id > 0) { ctx.Request.QueryString = new QueryString("?acc=" + id); old = await GetAcc(ctx); if (old == null) return Results.Json(new { error = "الحساب ده مش موجود" }, statusCode: 404); }
     var pass = S("pass"); if (pass == "" && old != null) pass = old.Pass;
     var a = new MailAcc(S("email"), S("name"), S("imapHost"), N("imapPort", 993), S("smtpHost"), N("smtpPort", 465), S("login") == "" ? S("email") : S("login"), pass, S("sig"));
     if (!a.Email.Contains('@') || a.ImapHost == "" || a.SmtpHost == "" || pass == "") return Results.Json(new { error = "كمّل البيانات: الإيميل والسيرفرات وكلمة السر" }, statusCode: 400);
     try { using var cts = new CancellationTokenSource(30000); using var im = await Imap(a, cts.Token); await im.DisconnectAsync(true); }
     catch (Exception ex) { app.Logger.LogWarning(ex, "mail test failed"); return MailFail(ex); }
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
-    await using var q = new SqlCommand(@"MERGE dbo.MailAccounts t USING (SELECT @u AS UserId) s ON t.UserId=s.UserId
-      WHEN MATCHED THEN UPDATE SET Co=@co,Email=@e,Name=@n,ImapHost=@ih,ImapPort=@ip,SmtpHost=@sh,SmtpPort=@sp,Login=@l,Pass=@p,Sig=@g,Updated=SYSUTCDATETIME()
-      WHEN NOT MATCHED THEN INSERT(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig) VALUES(@u,@co,@e,@n,@ih,@ip,@sh,@sp,@l,@p,@g);", c);
-    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx));
+    // تعديل حساب موجود (id) — أو لو نفس الإيميل متربط قبل كده نحدّثه — وإلا حساب جديد (لحد 10)
+    await using var q = new SqlCommand(@"DECLARE @t int=@id;
+      IF @t=0 SELECT TOP 1 @t=Id FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co AND Email=@e;
+      IF @t>0 BEGIN UPDATE dbo.MailBoxes SET Email=@e,Name=@n,ImapHost=@ih,ImapPort=@ip,SmtpHost=@sh,SmtpPort=@sp,Login=@l,Pass=@p,Sig=@g,Updated=SYSUTCDATETIME() WHERE Id=@t AND UserId=@u AND Co=@co; SELECT @t; END
+      ELSE IF (SELECT COUNT(*) FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co)>=10 SELECT -1;
+      ELSE BEGIN INSERT INTO dbo.MailBoxes(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig) VALUES(@u,@co,@e,@n,@ih,@ip,@sh,@sp,@l,@p,@g); SELECT CAST(SCOPE_IDENTITY() AS int); END", c);
+    q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@id", id);
     q.Parameters.AddWithValue("@e", a.Email); q.Parameters.AddWithValue("@n", a.Name); q.Parameters.AddWithValue("@ih", a.ImapHost); q.Parameters.AddWithValue("@ip", a.ImapPort);
     q.Parameters.AddWithValue("@sh", a.SmtpHost); q.Parameters.AddWithValue("@sp", a.SmtpPort); q.Parameters.AddWithValue("@l", a.Login); q.Parameters.AddWithValue("@p", Enc(pass)); q.Parameters.AddWithValue("@g", a.Sig);
-    await q.ExecuteNonQueryAsync();
-    return Results.Json(new { ok = true });
+    var nid = Convert.ToInt32(await q.ExecuteScalarAsync());
+    if (nid < 0) return Results.Json(new { error = "أقصى عدد 10 إيميلات لكل يوزر" }, statusCode: 400);
+    return Results.Json(new { ok = true, id = nid });
 });
 app.MapDelete("/api/mail/account", async (HttpContext ctx) =>
 {
-    await using var c = new SqlConnection(cs); await c.OpenAsync();
-    await using var q = new SqlCommand("DELETE FROM dbo.MailAccounts WHERE UserId=@u", c); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? "");
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
+    await using var q = new SqlCommand("DELETE FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co AND Id=(SELECT TOP 1 Id" + AccPick + ")", c); q.Parameters.AddWithValue("@u", (string?)ctx.Items["uid"] ?? ""); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@id", AccId(ctx));
     await q.ExecuteNonQueryAsync(); return Results.NoContent();
 });
 app.MapGet("/api/mail/list", async (HttpContext ctx, string? folder, string? q, int? page) =>

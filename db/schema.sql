@@ -95,3 +95,9 @@ IF OBJECT_ID(N'dbo.MailAccounts') IS NULL
 CREATE TABLE dbo.MailAccounts(UserId nvarchar(100) NOT NULL PRIMARY KEY, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
   ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
   Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, SigImg varbinary(max) NULL, SigType nvarchar(40) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());
+
+-- أكتر من إيميل لكل يوزر (البرنامج بينقل الحسابات القديمة من MailAccounts لوحده)
+IF OBJECT_ID(N'dbo.MailBoxes') IS NULL
+CREATE TABLE dbo.MailBoxes(Id int IDENTITY(1,1) NOT NULL PRIMARY KEY, UserId nvarchar(100) NOT NULL, Co nvarchar(40) NOT NULL, Email nvarchar(200) NOT NULL, Name nvarchar(200) NULL,
+  ImapHost nvarchar(200) NOT NULL, ImapPort int NOT NULL, SmtpHost nvarchar(200) NOT NULL, SmtpPort int NOT NULL, Login nvarchar(200) NOT NULL,
+  Pass nvarchar(max) NOT NULL, Sig nvarchar(2000) NULL, SigImg varbinary(max) NULL, SigType nvarchar(40) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), INDEX IX_MailBoxes_U (UserId, Co));
