@@ -85,7 +85,7 @@ app.MapPost("/api/login", async (JsonElement b) =>
 app.Use(async (ctx, next) =>
 {
     var path = ctx.Request.Path;
-    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login" || path == "/api/forgot" || path == "/api/reset" || path.StartsWithSegments("/api/pub")) { await next(); return; }
+    if (!path.StartsWithSegments("/api") || path == "/api/ping" || path == "/api/login" || path == "/api/forgot" || path == "/api/reset" || path.StartsWithSegments("/api/pub") || path == "/api/mail/google/cb") { await next(); return; }
     try
     {
         var h = ctx.Request.Headers.Authorization.ToString();
@@ -993,6 +993,8 @@ app.MapPut("/api/rules/mine", async (HttpContext ctx) =>
 var mailKey = SHA256.HashData(Encoding.UTF8.GetBytes(cs + accessCode + "fv-mail"));
 string Enc(string s) { var n = RandomNumberGenerator.GetBytes(12); var p = Encoding.UTF8.GetBytes(s); var ct = new byte[p.Length]; var tag = new byte[16]; using var g = new AesGcm(mailKey, 16); g.Encrypt(n, p, ct, tag); return Convert.ToBase64String(n.Concat(tag).Concat(ct).ToArray()); }
 string Dec(string s) { var b = Convert.FromBase64String(s); var p = new byte[b.Length - 28]; using var g = new AesGcm(mailKey, 16); g.Decrypt(b[..12], b[28..], b[12..28], p); return Encoding.UTF8.GetString(p); }
+var gHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+var gTok = new System.Collections.Concurrent.ConcurrentDictionary<string, (string tok, DateTime exp)>();
 var mailReady = false;
 async Task EnsureMail(SqlConnection c)
 {
@@ -1019,6 +1021,7 @@ COMMIT;", c);
 }
 static int AccId(HttpContext ctx) => int.TryParse(ctx.Request.Query["acc"], out var n) && n > 0 ? n : 0;
 // الحساب المطلوب (acc) أو أول حساب لليوزر
+const string OAuthMark = "\u0001oauth2:";
 const string AccPick = " FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co AND (@id=0 OR Id=@id) ORDER BY Id";
 async Task<(byte[]? data, string type)> GetSigImg(HttpContext ctx)
 {
@@ -1038,13 +1041,15 @@ async Task<MailAcc?> GetAcc(HttpContext ctx)
     if (!await r.ReadAsync()) return null;
     ctx.Items["accId"] = r.GetInt32(9);
     string pass; try { pass = Dec(r.GetString(7)); } catch { pass = ""; }
+    if (pass.StartsWith("grt:")) { var at = await GAccess(pass[4..]); pass = at == null ? "" : OAuthMark + at; }
     return new MailAcc(r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4), r.GetInt32(5), r.GetString(6), pass, r.GetString(8));
 }
 static async Task<MailKit.Net.Imap.ImapClient> Imap(MailAcc a, CancellationToken ct)
 {
     var im = new MailKit.Net.Imap.ImapClient { Timeout = 25000 };
     await im.ConnectAsync(a.ImapHost, a.ImapPort, a.ImapPort == 993 ? MailKit.Security.SecureSocketOptions.SslOnConnect : MailKit.Security.SecureSocketOptions.StartTlsWhenAvailable, ct);
-    await im.AuthenticateAsync(a.Login, a.Pass, ct);
+    if (a.Pass.StartsWith(OAuthMark)) await im.AuthenticateAsync(new MailKit.Security.SaslMechanismOAuth2(a.Login, a.Pass[OAuthMark.Length..]), ct);
+    else await im.AuthenticateAsync(a.Login, a.Pass, ct);
     return im;
 }
 static async Task<MailKit.IMailFolder> Folder(MailKit.Net.Imap.ImapClient im, string? f, CancellationToken ct)
@@ -1186,6 +1191,89 @@ app.MapGet("/api/mail/account", async (HttpContext ctx) =>
     if (a == null) return Results.Json(new { linked = false });
     var (si, _) = await GetSigImg(ctx);
     return Results.Json(new { linked = true, id = (int)ctx.Items["accId"]!, email = a.Email, name = a.Name, imapHost = a.ImapHost, imapPort = a.ImapPort, smtpHost = a.SmtpHost, smtpPort = a.SmtpPort, login = a.Login, sig = a.Sig, hasSigImg = si != null });
+});
+// ===== ربط Gmail بزرار «تسجيل الدخول بجوجل» (OAuth) بدل كلمة مرور التطبيقات =====
+async Task<(string id, string secret)> GCfg()
+{
+    var id = (builder.Configuration["Google:ClientId"] ?? "").Trim(); var sec = (builder.Configuration["Google:ClientSecret"] ?? "").Trim();
+    if (id != "" && sec != "") return (id, sec);
+    try
+    {
+        await using var c = new SqlConnection(cs); await c.OpenAsync();
+        await using var q = new SqlCommand("IF OBJECT_ID(N'dbo.AppKV') IS NULL CREATE TABLE dbo.AppKV(K nvarchar(100) NOT NULL PRIMARY KEY, V nvarchar(max) NULL); SELECT K,V FROM dbo.AppKV WHERE K IN ('g.id','g.sec')", c);
+        await using var r = await q.ExecuteReaderAsync();
+        while (await r.ReadAsync()) { var v = r.IsDBNull(1) ? "" : r.GetString(1); if (r.GetString(0) == "g.id") id = v; else { try { sec = Dec(v); } catch { sec = ""; } } }
+    }
+    catch { }
+    return (id, sec);
+}
+string GRedirect(HttpContext ctx) => (builder.Configuration["Google:Redirect"] ?? "").Trim() is { Length: > 0 } r ? r : "https://" + ctx.Request.Host + "/api/mail/google/cb";
+async Task<string?> GAccess(string refresh)
+{
+    if (gTok.TryGetValue(refresh, out var t) && t.exp > DateTime.UtcNow.AddMinutes(2)) return t.tok;
+    var (id, sec) = await GCfg(); if (id == "") return null;
+    try
+    {
+        var res = await gHttp.PostAsync("https://oauth2.googleapis.com/token", new FormUrlEncodedContent(new Dictionary<string, string> { ["client_id"] = id, ["client_secret"] = sec, ["refresh_token"] = refresh, ["grant_type"] = "refresh_token" }));
+        var j = JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
+        if (!res.IsSuccessStatusCode || !j.TryGetProperty("access_token", out var at)) { app.Logger.LogWarning("google refresh failed {s}", j.ToString()); return null; }
+        var tok = at.GetString()!; gTok[refresh] = (tok, DateTime.UtcNow.AddSeconds(j.TryGetProperty("expires_in", out var e) ? e.GetInt32() : 3000));
+        return tok;
+    }
+    catch (Exception ex) { app.Logger.LogWarning(ex, "google refresh"); return null; }
+}
+app.MapGet("/api/mail/google/config", async (HttpContext ctx) => { var (id, sec) = await GCfg(); return Results.Json(new { ready = id != "" && sec != "", canEdit = IsSuper(ctx), redirect = GRedirect(ctx) }); });
+app.MapPut("/api/mail/google/config", async (HttpContext ctx) =>
+{
+    if (!IsSuper(ctx)) return Results.StatusCode(403);
+    var j = await JsonSerializer.DeserializeAsync<JsonElement>(ctx.Request.Body);
+    string S(string k) => j.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()!.Trim() : "";
+    var id = S("clientId"); var sec = S("clientSecret");
+    if (!id.EndsWith(".apps.googleusercontent.com") || sec.Length < 10) return Results.Json(new { error = "الـ Client ID لازم يخلص بـ .apps.googleusercontent.com، واكتب الـ Client Secret" }, statusCode: 400);
+    await using var c = new SqlConnection(cs); await c.OpenAsync();
+    await using var q = new SqlCommand(@"IF OBJECT_ID(N'dbo.AppKV') IS NULL CREATE TABLE dbo.AppKV(K nvarchar(100) NOT NULL PRIMARY KEY, V nvarchar(max) NULL);
+      MERGE dbo.AppKV t USING (VALUES('g.id',@i),('g.sec',@s)) v(K,V) ON t.K=v.K WHEN MATCHED THEN UPDATE SET V=v.V WHEN NOT MATCHED THEN INSERT(K,V) VALUES(v.K,v.V);", c);
+    q.Parameters.AddWithValue("@i", id); q.Parameters.AddWithValue("@s", Enc(sec)); await q.ExecuteNonQueryAsync();
+    return Results.Json(new { ok = true });
+});
+app.MapGet("/api/mail/google/start", async (HttpContext ctx) =>
+{
+    var (id, _) = await GCfg(); if (id == "") return Results.Json(new { error = "ربط جوجل لسه ما اتفعّلش — الأدمن يحط بيانات Google من إعدادات البريد" }, statusCode: 400);
+    var pl = (string?)ctx.Items["uid"] + "|" + Tn(ctx) + "|" + DateTimeOffset.UtcNow.AddMinutes(15).ToUnixTimeSeconds() + "|" + Convert.ToHexString(RandomNumberGenerator.GetBytes(6));
+    var st = Convert.ToBase64String(Encoding.UTF8.GetBytes(pl)).TrimEnd('=').Replace('+', '-').Replace('/', '_') + "." + Sign("g|" + pl);
+    var url = "https://accounts.google.com/o/oauth2/v2/auth?" + string.Join("&", new Dictionary<string, string> { ["client_id"] = id, ["redirect_uri"] = GRedirect(ctx), ["response_type"] = "code", ["scope"] = "https://mail.google.com/ openid email profile", ["access_type"] = "offline", ["prompt"] = "consent select_account", ["state"] = st }.Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value)));
+    return Results.Json(new { url });
+});
+app.MapGet("/api/mail/google/cb", async (HttpContext ctx, string? code, string? state, string? error) =>
+{
+    IResult Page(bool ok, string t) => Results.Content("<!doctype html><html dir='rtl' lang='ar'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>ربط Gmail</title><body style='font-family:Tahoma,Arial;text-align:center;padding:48px 20px;background:#f3f7f8'><div style='max-width:420px;margin:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 24px #0001'><div style='font-size:48px'>" + (ok ? "✅" : "⚠️") + "</div><h2 style='color:#0A5C5E'>" + System.Net.WebUtility.HtmlEncode(t) + "</h2><p style='color:#555'>" + (ok ? "ارجع للتطبيق وافتح البريد — هتلاقي الإيميل في القايمة." : "ارجع للتطبيق وجرّب تاني.") + "</p><a href='/#mail' style='display:inline-block;margin-top:10px;background:#0A5C5E;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none'>فتح البريد</a></div><script>try{localStorage.setItem('fv-gok',Date.now())}catch(e){}" + (ok ? "setTimeout(function(){location.href='/#mail'},2500)" : "") + "</script></body></html>", "text/html; charset=utf-8");
+    if (!string.IsNullOrEmpty(error)) return Page(false, "اتلغى الربط مع جوجل");
+    var parts = (state ?? "").Split('.'); if (parts.Length != 2) return Page(false, "رابط الربط مش صالح");
+    string pl; try { pl = Un64(parts[0]); } catch { return Page(false, "رابط الربط مش صالح"); }
+    if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign("g|" + pl)), Encoding.UTF8.GetBytes(parts[1]))) return Page(false, "رابط الربط مش صالح");
+    var f = pl.Split('|'); if (f.Length != 4 || !long.TryParse(f[2], out var exp) || exp < DateTimeOffset.UtcNow.ToUnixTimeSeconds()) return Page(false, "رابط الربط انتهى — جرّب تاني");
+    var (id, sec) = await GCfg(); if (id == "" || string.IsNullOrEmpty(code)) return Page(false, "ربط جوجل مش متفعّل");
+    string refresh, access, email, name;
+    try
+    {
+        var res = await gHttp.PostAsync("https://oauth2.googleapis.com/token", new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = code, ["client_id"] = id, ["client_secret"] = sec, ["redirect_uri"] = GRedirect(ctx), ["grant_type"] = "authorization_code" }));
+        var j = JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
+        if (!res.IsSuccessStatusCode) { app.Logger.LogWarning("google code exchange {s}", j.ToString()); return Page(false, "جوجل رفض الربط"); }
+        access = j.GetProperty("access_token").GetString()!; refresh = j.TryGetProperty("refresh_token", out var rt) ? rt.GetString() ?? "" : "";
+        if (refresh == "") return Page(false, "جوجل ما ادّاش صلاحية دائمة — جرّب تاني");
+        using var rq = new HttpRequestMessage(HttpMethod.Get, "https://openidconnect.googleapis.com/v1/userinfo"); rq.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", access);
+        var ui = JsonDocument.Parse(await (await gHttp.SendAsync(rq)).Content.ReadAsStringAsync()).RootElement;
+        email = ui.GetProperty("email").GetString()!; name = ui.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
+    }
+    catch (Exception ex) { app.Logger.LogWarning(ex, "google cb"); return Page(false, "حصلت مشكلة في الاتصال بجوجل"); }
+    gTok["grt:" + refresh] = (access, DateTime.UtcNow.AddMinutes(50));
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsureMail(c);
+    await using var q = new SqlCommand(@"DECLARE @t int; SELECT TOP 1 @t=Id FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co AND Email=@e;
+      IF @t IS NOT NULL UPDATE dbo.MailBoxes SET Pass=@p,ImapHost='imap.gmail.com',ImapPort=993,SmtpHost='smtp.gmail.com',SmtpPort=465,Login=@e,Updated=SYSUTCDATETIME() WHERE Id=@t;
+      ELSE IF (SELECT COUNT(*) FROM dbo.MailBoxes WHERE UserId=@u AND Co=@co)<10 INSERT INTO dbo.MailBoxes(UserId,Co,Email,Name,ImapHost,ImapPort,SmtpHost,SmtpPort,Login,Pass,Sig) VALUES(@u,@co,@e,@n,'imap.gmail.com',993,'smtp.gmail.com',465,@e,@p,'');", c);
+    q.Parameters.AddWithValue("@u", f[0]); q.Parameters.AddWithValue("@co", f[1]); q.Parameters.AddWithValue("@e", email); q.Parameters.AddWithValue("@n", name); q.Parameters.AddWithValue("@p", Enc("grt:" + refresh));
+    await q.ExecuteNonQueryAsync();
+    return Page(true, "اتربط " + email + " ✓");
 });
 app.MapGet("/api/mail/accounts", async (HttpContext ctx) =>
 {
@@ -1418,7 +1506,8 @@ app.MapPost("/api/mail/send", async (HttpContext ctx) =>
         using (var sm = new MailKit.Net.Smtp.SmtpClient { Timeout = 60000 })
         {
             await sm.ConnectAsync(a.SmtpHost, a.SmtpPort, a.SmtpPort == 465 ? MailKit.Security.SecureSocketOptions.SslOnConnect : MailKit.Security.SecureSocketOptions.StartTlsWhenAvailable, ct);
-            await sm.AuthenticateAsync(a.Login, a.Pass, ct);
+            if (a.Pass.StartsWith(OAuthMark)) await sm.AuthenticateAsync(new MailKit.Security.SaslMechanismOAuth2(a.Login, a.Pass[OAuthMark.Length..]), ct);
+            else await sm.AuthenticateAsync(a.Login, a.Pass, ct);
             await sm.SendAsync(new MailKit.SendRequest(m), ct); await sm.DisconnectAsync(true, ct);
         }
         // Gmail و Outlook بيحفظوا في المرسل لوحدهم. الباقي نحفظ نسخة في المرسل
