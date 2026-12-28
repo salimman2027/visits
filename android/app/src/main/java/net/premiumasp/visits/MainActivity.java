@@ -111,13 +111,70 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void save(String name, String mime, String b64) { runOnUiThread(() -> saveFile(name, mime, b64)); }
             // مشاركة ملف (صورة التقرير / PDF / Excel) عبر قائمة المشاركة بتاعة أندرويد: واتساب، إيميل، سلاك…
             @JavascriptInterface public void share(String name, String mime, String b64, String text) { runOnUiThread(() -> shareFile(name, mime, b64, text)); }
-            @JavascriptInterface public String version() { return "2.1"; }
+            @JavascriptInterface public String version() { return "2.2"; }
+            // إملاء صوتي (الـ WebView مش بيدعم التعرف على الكلام): نفتح خدمة جوجل ونرجّع النص للصفحة
+            @JavascriptInterface public void listen() { runOnUiThread(() -> startVoice()); }
+            // اللي اتشارك من واتساب/أي تطبيق: الصفحة بتسحبه أول ما تجهز
+            @JavascriptInterface public String takeShare() { String j = pendingShare; pendingShare = null; return j == null ? "" : j; }
             @JavascriptInterface public void stop() {
                 getSharedPreferences("fv", MODE_PRIVATE).edit().remove("tok").apply();
                 stopService(new Intent(MainActivity.this, TrackService.class));
             }
         }, "FVNative");
         web.loadUrl(URL);
+        handleShare(getIntent());
+    }
+
+    volatile String pendingShare;
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleShare(i); }
+
+    void handleShare(Intent in) {
+        if (in == null) return;
+        String a = in.getAction();
+        if (!Intent.ACTION_SEND.equals(a) && !Intent.ACTION_SEND_MULTIPLE.equals(a)) return;
+        final Intent it = in;
+        new Thread(() -> {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                CharSequence t = it.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                String sub = it.getStringExtra(Intent.EXTRA_SUBJECT);
+                o.put("text", (sub != null && t == null ? sub : "") + (t == null ? "" : t.toString()));
+                java.util.ArrayList<Uri> us = new java.util.ArrayList<>();
+                if (Intent.ACTION_SEND_MULTIPLE.equals(it.getAction())) { java.util.ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM); if (l != null) us.addAll(l); }
+                else { Uri u = it.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) us.add(u); }
+                org.json.JSONArray fs = new org.json.JSONArray();
+                for (Uri u : us) {
+                    if (fs.length() >= 6) break;
+                    try {
+                        String name = "ملف";
+                        try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst()) name = c.getString(0); } catch (Exception ignored) {}
+                        String mime = getContentResolver().getType(u);
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        try (java.io.InputStream is = getContentResolver().openInputStream(u)) { byte[] b = new byte[65536]; int n; while ((n = is.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 20 * 1048576) throw new Exception("big"); } }
+                        org.json.JSONObject f = new org.json.JSONObject();
+                        f.put("name", name); f.put("mime", mime == null ? "application/octet-stream" : mime);
+                        f.put("b64", android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+                        fs.put(f);
+                    } catch (Exception e) { runOnUiThread(() -> android.widget.Toast.makeText(this, "ملف كبير أوي أو مش متاح — اتساب", android.widget.Toast.LENGTH_SHORT).show()); }
+                }
+                o.put("files", fs);
+                pendingShare = o.toString();
+                runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.fvShareNow&&fvShareNow()", null); });
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
+    void startVoice() {
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-EG");
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "اتكلم… والكلام هيتكتب");
+            startActivityForResult(i, 7);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "خدمة التعرف على الصوت مش متاحة — نزّل تطبيق Google", android.widget.Toast.LENGTH_LONG).show();
+            web.evaluateJavascript("window.fvVoice&&fvVoice('')", null);
+        }
     }
 
     void shareFile(String name, String mime, String b64, String text) {
@@ -215,6 +272,12 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int req, int res, Intent d) {
+        if (req == 7) {
+            String t = "";
+            if (res == RESULT_OK && d != null) { java.util.ArrayList<String> r = d.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS); if (r != null && !r.isEmpty()) t = r.get(0); }
+            web.evaluateJavascript("window.fvVoice&&fvVoice(" + org.json.JSONObject.quote(t) + ")", null);
+            return;
+        }
         if (req == 5 && chooser != null) {
             Uri u = null;
             if (res == RESULT_OK) {
