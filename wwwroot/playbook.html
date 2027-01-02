@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بلاي بوك المبيعات الأسبوعي</title>
+<meta name="claude:search" content="بلاي بوك أسبوعي لفريق مبيعات لسنة 2027 كاملة، ومعاه إعدادات للتارجت والعمولات وخطة الإعلانات: 52 أسبوع مقسمين على 4 أرباع، والصفحة بتفتح على الأسبوع الحالي، وفي كل أسبوع المهام والمسؤول والمطلوب. تختار لكل مهمة تم أو جاري أو لم يتم، وتكتب السبب، والعداد بيحسب الإنجاز. شكله جدول مواعيد أبيض وأسود بلمسة أحمر، زي قائمة مهام أو خطة تنفيذ أسبوعية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--red:#e4002b;--ok:light-dark(#0f7b3f,#4ccf85);--run:light-dark(#1f5fbf,#6ea8ff);--soft:light-dark(#f4f4f4,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2{margin:0;line-height:1.1;font-weight:700}
+.num{font-family:Archivo,"IBM Plex Sans Arabic",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font-size:clamp(32px,5vw,50px)}
+.sub{color:var(--mute);margin:.6em 0 0;max-width:60ch}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hbtn .gear{margin-top:0}
+.gear{margin-top:14px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;order:3}
+[hidden]{display:none!important}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink)}
+.score div{padding:12px 0 0}
+.score b{display:block;font-size:clamp(34px,6vw,64px);line-height:1}
+.score span{color:var(--mute);font-size:14px}
+.score .ok b{color:var(--ok)}.score .no b{color:var(--red)}
+.bar{height:10px;background:var(--soft);margin-top:18px}
+.bar i{display:block;height:100%;background:var(--ink);width:0}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>بلاي بوك المبيعات الأسبوعي</h1>
+   <div class="hbtn" id="hbtn"><button class="gear" id="openSet" type="button">الإعدادات</button><button class="gear" id="openAct" type="button">تسجيل الفعلي</button></div>
+   <p class="tgtline" id="tgtline"></p>
+   <p class="sub" id="where">سنة 2027 كاملة، 52 أسبوع. اختار حالة كل مهمة، واكتب السبب لو ما اتعملتش.</p>
+  </div>
+  <div>
+   <div class="score">
+    <div class="ok"><b class="num" id="cOk">0</b><span>تم</span></div>
+    <div class="no"><b class="num" id="cNo">0</b><span>لم يتم</span></div>
+    <div><b class="num" id="cAll">0</b><span>إجمالي المهام</span></div>
+   </div>
+   <div class="bar" aria-hidden="true"><i id="pBar"></i></div>
+   <p class="adsum" id="adsum"></p>
+  </div>
+ </div>
+</header>
+
+<style>
+.routine{background:var(--ink);color:var(--bg)}
+.routine h2{font-size:22px;margin-bottom:14px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
+.rgrid div{padding:14px 0 14px 18px;border-bottom:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
+.rgrid b{display:block;color:var(--red);font-size:15px}
+.rgrid p{margin:4px 0 0;font-size:15px}
+</style>
+<section class="band routine mv">
+ <div class="wrap">
+  <h2>الروتين الثابت كل أسبوع</h2>
+  <div class="rgrid">
+   <div><b>كل يوم</b><p>اجتماع 15 دقيقة لكل فريق مع قائدته: مين عنده عرض تجريبي ومين محتاج مساعدة</p></div>
+   <div><b>الأحد</b><p>مراجعة الفرص فرصة فرصة (أحمد + سحر + علي)، وتحديث شيت KPI أسبوعي</p></div>
+   <div><b>التلات</b><p>تدريب: بيّاع يقدم عرض تجريبي والباقي يعلق</p></div>
+   <div><b>الخميس</b><p>اجتماع جودة العملاء المحتملين مع التسويق، وتحديث CRM قبل آخر اليوم</p></div>
+   <div><b>طول الأسبوع</b><p>الرد على أي عميل محتمل خلال ساعة، و5 مكالمات تواصل مباشر لكل بيّاع</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.weeks{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.now{border-color:var(--red)}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:8px;border:2px solid var(--ink)}
+.qs button{min-height:52px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;padding:6px 4px;line-height:1.25;font-size:14px}
+.qs button:first-child{border-inline-start:0}
+.qs button b{display:block;font-size:15px}
+.qs button span{color:var(--mute);font-size:13px}
+.qs button[aria-pressed=true]{background:var(--red);color:#fff}
+.qs button[aria-pressed=true] span{color:#fff;opacity:.85}
+.chips small{color:var(--mute);margin-inline-start:4px}
+.chips button[aria-pressed=true] small{color:inherit;opacity:.75}
+</style>
+<nav class="band weeks mv" aria-label="الأرباع والأسابيع"><div class="wrap"><div class="qs" id="qs"></div><div class="chips" id="chips"></div></div></nav>
+
+<style>
+.week{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:28px;border-top:3px solid var(--ink)}
+.week:first-child{border-top:0}
+.wk h2{font-size:clamp(26px,3.4vw,38px)}
+.wk .d{color:var(--mute);margin-top:6px}
+.wk .tag{display:inline-block;margin-top:10px;background:var(--red);color:#fff;padding:2px 10px;font-size:13px}
+.wk .prog{margin-top:12px;font-size:14px;color:var(--mute)}
+.task{padding:14px 0;border-bottom:1px solid var(--line)}
+.task:first-child{padding-top:0}
+.t1{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.t1 h3{margin:0;font-size:17px;font-weight:700;flex:1 1 260px}
+.meta{color:var(--mute);font-size:14px;margin-top:2px}
+.meta em{font-style:normal;color:var(--ink)}
+.st{display:flex;gap:4px;flex:none}
+.st button{min-height:44px;min-width:64px;padding:0 10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.st button[aria-pressed=true][data-v=done]{background:var(--ok);border-color:var(--ok);color:#fff}
+.st button[aria-pressed=true][data-v=run]{background:var(--run);border-color:var(--run);color:#fff}
+.st button[aria-pressed=true][data-v=miss]{background:var(--red);border-color:var(--red);color:#fff}
+.task textarea{display:block;width:100%;margin-top:10px;min-height:44px;padding:10px;border:1px solid var(--line);background:var(--soft);font-size:16px;resize:vertical}
+.task.done h3{text-decoration:line-through;text-decoration-color:var(--ok)}
+.copy{margin-top:16px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+.copied{color:var(--ok);font-size:14px;margin-inline-start:10px}
+.st button.del{min-width:56px;color:var(--mute)}
+.st button.del:hover{color:var(--red);border-color:var(--red)}
+.addf{display:grid;gap:8px;margin-top:18px;padding:16px;background:var(--soft)}
+.addf .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.addf input{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.addf button{min-height:44px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.undo{margin-top:12px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+.undo button{margin-inline-start:8px;min-height:36px;padding:0 12px;border:1px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer}
+.restore{margin-top:12px;min-height:44px;padding:0 14px;border:1px dashed var(--mute);background:var(--bg);color:var(--mute);cursor:pointer}
+.empty{color:var(--mute)}
+@media(max-width:480px){.addf .row{grid-template-columns:minmax(0,1fr)}}
+.adsum{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.adsum b{color:var(--ink)}
+.ads{margin-top:22px;border-top:3px solid var(--ink);padding-top:14px}
+.ads h4{margin:0 0 4px;font-size:18px}
+.ads .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.adrow{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.adrow.head{font-size:13px;color:var(--mute);padding-top:0}
+.adrow label{display:block;font-size:13px;color:var(--mute)}
+.adrow input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.adrow .tg{font-size:13px;color:var(--mute)}
+.cpl{font-weight:700}.cpl.bad{color:var(--red)}.cpl.good{color:var(--ok)}
+.adrow.tot{font-weight:700;border-bottom:0}
+@media(max-width:560px){.adrow{grid-template-columns:repeat(2,minmax(0,1fr))}.adrow.head{display:none}.adrow .pn{grid-column:1/-1}}
+@media(max-width:720px){.week{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.plan h2{font-size:24px}
+.plan .cap{color:var(--mute);margin:.3em 0 14px}
+.prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow label{display:block;font-size:13px;color:var(--mute)}
+.prow input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.prow .x{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.ptot{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-top:14px}
+.ptot b{font-size:clamp(26px,4vw,40px)}
+.ptot .over{color:var(--red);font-weight:700}
+.stabs{display:flex;gap:0;border:2px solid var(--ink);margin:14px 0 18px;overflow-x:auto}
+.stabs button{flex:1 0 auto;min-height:48px;padding:0 14px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
+.stabs button:first-child{border-inline-start:0}
+.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.st3{font-size:18px;margin:22px 0 8px}
+.tgtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.tgtop label{display:block;font-size:13px;color:var(--mute)}
+.tgtop input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.tgtop .warn{grid-column:1/-1;color:var(--red);font-weight:700;margin:0}
+.mrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow label{display:block;font-size:13px;color:var(--mute)}
+.mrow input,.mrow select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.mrow .x{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.trow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow label{display:block;font-size:13px;color:var(--mute)}
+.trow input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.trow .x{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.scroll{overflow-x:auto}
+.tt{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+.tt th,.tt td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tt th{font-size:13px;color:var(--mute);font-weight:500}
+.tt tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+.tt td.n{font-family:Archivo,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+.tgtline{margin:8px 0 0;font-size:15px}.tgtline b{color:var(--red)}
+@media(max-width:640px){.mrow{grid-template-columns:repeat(2,minmax(0,1fr))}.trow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.aqs{margin:10px 0 14px}
+.aqs button{min-height:52px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;padding:6px 4px;line-height:1.25;font-size:14px}
+.aqs button:first-child{border-inline-start:0}
+.aqs button span{display:block;color:var(--mute);font-size:13px}
+.aqs button[aria-pressed=true]{background:var(--red);color:#fff}.aqs button[aria-pressed=true] span{color:#fff}
+.msum{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:10px;font-size:15px}.msum .over{color:var(--red);font-weight:700}.msum .ok{color:var(--ok);font-weight:700}
+.wkcal{border-top:2px solid var(--ink);padding:10px 0 14px}
+.wkh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.wkh span{color:var(--mute);font-size:14px}
+.arow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.arow label{display:block;font-size:13px;color:var(--mute)}
+.arow input,.arow select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.arow .x{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.wsel{width:100%;max-width:420px;min-height:48px;padding:6px 10px;border:2px solid var(--ink);background:var(--bg);font-size:16px;margin-bottom:10px}
+.ads .pbtn button{font-size:14px}
+@media(max-width:640px){.arow{grid-template-columns:repeat(2,minmax(0,1fr))}.arow .ao{grid-column:1/-1}}
+.prow select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.newcat{margin-top:22px;padding:16px;background:var(--soft)}
+.newcat label{display:block;font-weight:700;margin-bottom:8px}
+.ncrow{display:flex;gap:8px;flex-wrap:wrap}
+.ncrow input{flex:1 1 200px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.ncrow button{min-height:44px;padding:0 16px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.catmsg{margin:8px 0 0;font-size:14px;color:var(--ok)}
+.pbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pbtn button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+@media(max-width:640px){.prow{grid-template-columns:repeat(2,minmax(0,1fr))}.prow .nm,.prow .wy{grid-column:1/-1}}
+</style>
+<section class="band plan" id="setView" hidden><div class="wrap">
+ <button class="gear" id="closeSet" type="button" style="margin:0 0 18px">رجوع للبلاي بوك</button>
+ <h2>الإعدادات</h2>
+ <div class="stabs" role="tablist"><button role="tab" data-tab="tgt" aria-selected="true">التارجت</button><button role="tab" data-tab="com" aria-selected="false">العمولات والمكافآت</button><button role="tab" data-tab="ads" aria-selected="false">خطة الإعلانات</button></div>
+ <div id="tab-tgt" class="tpanel">
+  <p class="cap">غيّر التارجت السنوي أو نسبة كل ربع أو وزن كل فرد، والتقسيم بيتحسب لوحده. الوزن 1 يعني نصيب كامل، و0.5 يعني نص نصيب.</p>
+  <div class="tgtop" id="tgtop"></div>
+  <h3 class="st3">الفريق</h3>
+  <div id="teamrows"></div>
+  <div class="pbtn"><button id="madd" type="button">ضيف فرد</button><button id="mreset" type="button">رجّع التقسيم المتفق عليه</button></div>
+  <h3 class="st3">تارجت كل فرد (ريال)</h3>
+  <div class="scroll"><table class="tt" id="tgtTable"></table></div>
+  <h3 class="st3">الفرق والمديرين (ريال)</h3>
+  <div class="scroll"><table class="tt" id="teamTable"></table></div>
+ </div>
+ <div id="tab-com" class="tpanel" hidden>
+  <p class="cap">العمولة بتتصرف على التحصيل. غيّر النسب أو شرائح المكافآت، والتكلفة بتتحسب على إن الفريق حقق 100%.</p>
+  <div class="tgtop" id="comRates"></div>
+  <h3 class="st3">مكافآت كل ربع حسب نسبة التحقيق (ريال)</h3>
+  <div id="tierRows"></div>
+  <div class="pbtn"><button id="tadd" type="button">ضيف شريحة</button><button id="creset" type="button">رجّع العمولات المتفق عليها</button></div>
+  <div class="tgtop" id="comExtra"></div>
+  <h3 class="st3">العمولة لكل فرد لو حقق 100% (ريال)</h3>
+  <div class="scroll"><table class="tt" id="comTable"></table></div>
+  <div class="ptot" id="comTot"></div>
+ </div>
+ <div id="tab-ads" class="tpanel" hidden>
+ <h3 class="st3" style="margin-top:0">ميزانية المنصات (الافتراضي لأي إعلان جديد)</h3>
+ <p class="cap">الحد الأقصى 5,000 ريال في الشهر. عدّل الميزانية أو تكلفة الـLead المستهدفة، أو ضيف منصة. اختار المنصة من القائمة. المنصة اللي ميزانيتها صفر مش بتظهر في متابعة الأسابيع.</p>
+ <div id="planrows"></div>
+ <div class="ptot" id="ptot"></div>
+ <div class="pbtn"><button id="padd" type="button">ضيف منصة للخطة</button><button id="preset" type="button">رجّع الخطة المتفق عليها</button></div>
+ <div class="newcat"><label for="catIn">منصة مش موجودة في القائمة؟ اكتب اسمها وضيفها</label><div class="ncrow"><input id="catIn" placeholder="مثلًا: تويتر (إكس)"><button id="catAdd" type="button">ضيف للقائمة</button></div><p class="catmsg" id="catMsg" aria-live="polite"></p></div>
+ <h3 class="st3">إعلانات كل أسبوع</h3>
+ <p class="cap">الربع الأول متخطط بميزانية المنصات اللي فوق، وآخر أسبوع في مارس أقل عشان الشهر ما يعدّيش 5,000. الأسبوع بيتحسب على الشهر اللي فيه أغلب أيامه. اختار الربع، وضيف أو عدّل أو احذف أي إعلان، أو انسخ إعلانات أسبوع للأسابيع الفاضية.</p>
+ <div class="qs aqs" id="aqs"></div>
+ <div id="adcal"></div>
+</div>
+</div></section>
+
+<section class="band plan" id="actView" hidden><div class="wrap">
+ <button class="gear" id="closeAct" type="button" style="margin:0 0 18px">رجوع للبلاي بوك</button>
+ <h2>تسجيل الفعلي</h2>
+ <p class="cap">اختار الأسبوع، واكتب الصرف والـLeads الفعلية لكل إعلان. النتيجة بتظهر في الشاشة الرئيسية.</p>
+ <label for="actWeek" style="display:block;font-size:13px;color:var(--mute)">الأسبوع</label>
+ <select id="actWeek" class="wsel"></select>
+ <div id="actRows"></div>
+ <div class="ptot" id="actTot"></div>
+</div></section>
+
+<main class="band mv"><div class="wrap" id="list"></div></main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+<footer class="band"><div class="wrap"><b id="syncSt"></b> الحالات والملاحظات بتتحفظ على سيرفر الشركة وبتظهر لكل الإدارة وقادة الفرق (ولو فتحت الصفحة لوحدها برّه التطبيق بتتحفظ على جهازك بس). تواريخ عيد الأضحى واليوم الوطني تقريبية وتتأكد بالرؤية والإعلان الرسمي.</div></footer>
+
+<script>
+{
+const R='مراجعة الأحد، وتدريب التلات، واجتماع التسويق الخميس';
+const W=[
+ {d:'2027-01-03',f:'الوضوح والنظام',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['اجتماع الفريق: شرح التارجت والعمولات','أحمد','كل فرد مضى على تارجته'],
+  ['تحديد مدير إيمان','أحمد','قرار مكتوب ومتبلغ للفريق'],
+  ['تسجيل كل الفرص المفتوحة من 2026 في CRM','كل البيّاعين','كل فرصة ليها قيمة وخطوة جاية وتاريخ'],
+  ['قاعدة الرد خلال ساعة وتوزيع العملاء بالدور','أحمد + التسويق','القاعدة متفق عليها وشغالة'],
+  ['مكالمة العملاء الأربعة (مستورة، الماز، الثوب، UBG)','أحمد','4 ترشيحات وفرص إضافات'],
+  ['قائمة 200 شركة مستهدفة وتوزيعها','سحر + علي','25 شركة لكل بيّاع'],
+  ['إطلاق حملة الفوترة الإلكترونية','التسويق','الحملة شغالة على ميتا ولينكدإن']]},
+ {d:'2027-01-10',f:'حملة الفوترة',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['مكالمات الفوترة للـ200 شركة + رسالة الواتساب الأولى','كل البيّاعين','25 مكالمة لكل بيّاع'],
+  ['عرض تجريبي موحد لكل قطاع','سحر + علي','4 نسخ: خرسانة، مقاولات، مصانع، تجارة'],
+  ['إعلان برنامج الترشيحات للعملاء الحاليين','أحمد','مكافأة الترشيح متبلغة للعملاء']]},
+ {d:'2027-01-17',f:'المتابعة والشراكات',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['رسالة المتابعة للي ماردوش','كل البيّاعين','متابعة كل الـ200 شركة'],
+  ['تصوير فيديو مع مستورة أو الماز','أحمد + التسويق','فيديو جاهز للنشر'],
+  ['التواصل مع 5 مكاتب محاسبة للشراكة','سحر + علي','اتفاق مع مكتب واحد على الأقل']]},
+ {d:'2027-01-24',f:'آخر أسبوع قبل 1 فبراير',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['رسالة التذكير الأخير (25 يناير)','كل البيّاعين','40 موعد فحص للفريق كله'],
+  ['فحوصات الجاهزية وتحويلها لعروض أسعار','كل البيّاعين','كل فحص يخلص بخطوة جاية']]},
+ {d:'2027-01-31',f:'مراجعة يناير',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['مراجعة يناير مع كل فرد','أحمد','فرص 400 ألف، 30 عرض تجريبي، 10 عروض أسعار'],
+  ['رسالة للمتأخرين عن الفوترة بعد 1 فبراير','كل البيّاعين','«فاتك الموعد؟ نربطك بسرعة»'],
+  ['دفعة ما قبل رمضان (1 – 7 فبراير)','كل البيّاعين','أكبر عدد عروض تجريبية']]},
+ {d:'2027-02-07',f:'رمضان',r:1,t:[
+  ['الروتين الأسبوعي (بمواعيد رمضان)','أحمد + سحر + علي',R],
+  ['جدول شغل رمضان','سحر + علي','عروض أقصر في ساعات العمل المختصرة'],
+  ['تدريب على الاعتراضات','سحر + علي','ردود موحدة مكتوبة للفريق']]},
+ {d:'2027-02-14',f:'رمضان',r:1,t:[
+  ['الروتين الأسبوعي (بمواعيد رمضان)','أحمد + سحر + علي',R],
+  ['متابعة عروض الأسعار المفتوحة','كل البيّاعين','كل عرض له رد أو ميعاد']]},
+ {d:'2027-02-21',f:'رمضان ويوم التأسيس',r:1,t:[
+  ['الروتين الأسبوعي (بمواعيد رمضان)','أحمد + سحر + علي',R],
+  ['رسالة يوم التأسيس (22 فبراير)','التسويق + البيّاعين','لكل العملاء الحاليين والمحتملين'],
+  ['عرض تقييم SIRI المجاني للمصانع','التسويق + البيّاعين','قائمة مصانع مهتمة']]},
+ {d:'2027-02-28',f:'مراجعة فبراير',r:1,t:[
+  ['الروتين الأسبوعي (بمواعيد رمضان)','أحمد + سحر + علي',R],
+  ['مراجعة فبراير مع كل فرد','أحمد','فرص 800 ألف، 25 عرض تجريبي، 10 عروض أسعار'],
+  ['خطة ما بعد العيد','سحر + علي','مواعيد محجوزة من 14 مارس']]},
+ {d:'2027-03-07',f:'أسبوع العيد',t:[
+  ['الروتين الأسبوعي (مخفف)','أحمد + سحر + علي','مراجعة الأحد بس'],
+  ['تهنئة العيد (حوالي 9 مارس)','التسويق + البيّاعين','رسالة تهنئة من غير متابعات بيع']]},
+ {d:'2027-03-14',f:'رجوع بقوة',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['كل فرصة مفتوحة تاخد ميعاد للخطوة الجاية','كل البيّاعين','صفر فرص متأخرة']]},
+ {d:'2027-03-21',f:'قفل العروض',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['قفل أكبر عدد عروض أسعار','كل البيّاعين','أي عقد يتقفل بيخفف تارجت الربع التاني'],
+  ['مراجعة الفرص قصاد 1.2 مليون','أحمد','تحديد الفجوة وخطة سدها']]},
+ {d:'2027-03-28',f:'تقييم الربع الأول',t:[
+  ['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['تقييم الربع الأول','أحمد','فرص 1.2 مليون، 80 عرض تجريبي، 32 عرض سعر'],
+  ['صرف مكافأة الربع الأول للي حقق','أحمد + الحسابات','قائمة المستحقين (500 ريال للفرد)'],
+  ['تسليم تارجت أبريل لكل فرد','سحر + علي','كل فرد عارف تارجته: 25,000 ريال للشهر']]}
+];
+const SV=[['done','تم'],['run','جاري'],['miss','لم يتم']];
+const KEY='nq-playbook-q1-2027';
+const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=dt=>dt.getDate()+' '+M[dt.getMonth()];
+const MT=Array(12).fill(0),CUM=Array(12).fill(0);
+const Q=[{n:'الربع الأول'},{n:'الربع التاني'},{n:'الربع التالت'},{n:'الربع الرابع'}];
+const NXT=['','','',''];
+const FOC=['','','','قفل فرص الربع الأول','إضافات للعملاء الحاليين','بناء فرص الصيف','الخرسانة والمقاولات','الصيف: متابعة هادية','اليوم الوطني وقفل الربع','ميزانيات آخر السنة','أكبر شهر إغلاق','قفل السنة وخطة 2028'];
+const EV={
+ '2027-04-04':[['حملة SIRI ومصانع المستقبل والذكاء الاصطناعي','التسويق + البيّاعين','حسب خطة التسويق للربع التاني']],
+ '2027-05-02':[['مكالمة العملاء الحاليين','أحمد','رضاهم، وإضافات محتاجينها، وترشيح من كل عميل']],
+ '2027-05-16':[['عيد الأضحى (حوالي منتصف مايو، يتأكد بالرؤية)','التسويق + البيّاعين','رسالة تهنئة من غير متابعات بيع']],
+ '2027-06-06':[['بناء فرص الربع التالت قبل إجازات الصيف','أحمد + سحر + علي','فرص بضعف تارجت الربع التالت قبل يوليو']],
+ '2027-07-04':[['حملة الخرسانة والمقاولات','التسويق + البيّاعين','فيديو مستورة أو الماز لكل مصانع الخرسانة في القائمة']],
+ '2027-08-01':[['جدول إجازات الصيف','سحر + علي','مواعيد مرنة، وكل فرصة ليها مسؤول وقت الإجازات'],['مكالمة العملاء الحاليين','أحمد','رضاهم، وإضافات، وترشيحات']],
+ '2027-09-19':[['عرض اليوم الوطني (23 سبتمبر)','التسويق + البيّاعين','عرض بمدة محددة للفرص المفتوحة']],
+ '2027-10-03':[['حملة ميزانيات آخر السنة','التسويق + البيّاعين','للشركات اللي هتبدأ 2028 بنظام جديد']],
+ '2027-11-07':[['مكالمة العملاء الحاليين: تجديد وإضافات','أحمد','كل عميل له خطوة جاية لـ 2028']],
+ '2027-12-05':[['بناء فرص الربع الأول 2028','أحمد + سحر + علي','قائمة فرص جاهزة قبل يناير']],
+ '2027-12-19':[['خطة وتارجت 2028','أحمد + سحر + علي','مسودة الخطة جاهزة للاعتماد']],
+ '2027-12-26':[['مكافأة السنة للي كمّل تارجته','أحمد + الحسابات','حسب جدول المكافآت']]
+};
+const nf=n=>Math.round(n).toLocaleString('en-US');
+const iso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+function genW(){
+W.length=13;
+for(let dt=new Date(2027,3,4);dt.getFullYear()===2027;dt.setDate(dt.getDate()+7)){
+ const m=dt.getMonth(),q=Math.floor(m/3),k=iso(dt);
+ const nx=new Date(dt);nx.setDate(nx.getDate()+7);
+ const firstQ=dt.getDate()<=7&&m%3===0,lastQ=Math.floor(nx.getMonth()/3)!==q||nx.getFullYear()!==2027;
+ const t=[['الروتين الأسبوعي','أحمد + سحر + علي',R],
+  ['متابعة تارجت '+M[m],'أحمد + سحر + علي','تارجت الشهر '+nf(MT[m])+' ريال، والتراكمي لحد آخره '+nf(CUM[m])],
+  ['3 عروض تجريبية للفريق وعرض سعر واحد على الأقل','كل البيّاعين','صفر فرص متأخرة أكتر من 14 يوم']];
+ if(firstQ)t.push(['تسليم تارجت '+Q[q].n+' لكل فرد','سحر + علي','حسب جدول التارجت (متوسط الفرد '+nf(Q[q].p)+' ريال للربع)']);
+ if(dt.getDate()<=7)t.push(['مراجعة '+M[(m+11)%12]+' مع كل فرد وحساب العمولات','أحمد + الحسابات','العمولة على التحصيل']);
+ (EV[k]||[]).forEach(e=>t.push(e));
+ if(lastQ)t.push(['تقييم '+Q[q].n+' وصرف مكافآت الربع','أحمد + الحسابات','المحقق قصاد '+nf(Q[q].tg)+' ريال'],['قيمة الفرص قصاد الربع الجاي','أحمد',q<3?'ضعف تارجته: '+NXT[q]+' ريال':NXT[q]]);
+ W.push({d:k,f:FOC[m],t});
+}
+W.forEach(w=>{w.q=Math.floor(pd(w.d).getMonth()/3)});
+}
+const DEF=[{id:'meta',n:'ميتا (فورم + واتساب)',b:800,c:20,w:'مصدر كل عملاء 2026. حملتين دايمين بس من غير ما نقفلهم'},{id:'google',n:'جوجل (بحث)',b:350,c:60,w:'كلمات نية عالية بس، في السعودية، ووقت الدوام'},{id:'linkedin',n:'لينكدإن',b:0,c:150,w:'بوستات من غير إعلانات، وموظفين الرياض يعيدوا النشر'},{id:'snap',n:'سناب وتيك توك',b:0,c:40,w:'متوقفة: جمهورها مش أصحاب قرار'}];
+const CAP=5000,MW=52/12;
+const DT={total:2500000,qs:[0,24,34,42],team:[
+ {n:'هدير',t:'فريق هدير',r:'قائدة فريق',m:'سحر',w:1},{n:'عبد الرحيم',t:'فريق هدير',r:'بيّاع',m:'سحر',w:1},{n:'آيه',t:'فريق هدير',r:'بيّاع',m:'سحر',w:1},{n:'يارا',t:'فريق هدير',r:'بيّاع',m:'سحر',w:1},
+ {n:'سوزان',t:'فريق سوزان',r:'قائدة فريق',m:'علي',w:1},{n:'إسراء',t:'فريق سوزان',r:'بيّاع',m:'علي',w:1},{n:'دينا',t:'فريق سوزان',r:'بيّاع',m:'علي',w:1},
+ {n:'إيمان',t:'فريق إيمان',r:'قائدة فريق',m:'',w:1}]};
+const DC={s:1,l:1,m:1,tiers:[{min:70,s:500,l:750,m:1000},{min:100,s:1000,l:1250,m:1500},{min:120,s:1500,l:1750,m:2000}],q1:500,yr:1500};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const CAT=['ميتا (فورم + واتساب)','جوجل (بحث)','لينكدإن','سناب وتيك توك','يوتيوب','إكس (تويتر)','تيك توك','سناب شات','واتساب (رسائل مدفوعة)'];
+const AP=()=>S.plan.filter(p=>+p.b>0&&+p.c>0);
+const offerFor=d=>{const m=d.getMonth()+1,day=d.getDate();if(m===1)return 'الفوترة الإلكترونية: الموجة 25 قبل 1 فبراير';if(m===2&&day<=7)return 'المتأخرين عن الفوترة: نربطك بسرعة';if(m===2||(m===3&&day<=8))return 'رمضان: محتوى خفيف + المتأخرين عن الفوترة';if(m===3)return 'نظام واحد بدل 7 برامج';if(m<=6)return 'تقييم SIRI ومصانع المستقبل + الذكاء الاصطناعي';if(m<=8)return 'المقاولات والخرسانة (قصة مستورة والماز)';if(m===9)return 'اليوم الوطني + المقاولات والخرسانة';return 'ميزانيات آخر السنة + اعتماد ISO'};
+let S={s:{},n:{},w:null,add:{},del:{},ads:{},plan:null,offer:{},cat:null,tgt:null,com:null,ap:null,act:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x)}catch(e){}
+/* نسخة الشركة على السيرفر (جوه تطبيق الزيارات) */
+const TOK=(()=>{try{const v=sessionStorage.getItem('fv-tok')||localStorage.getItem('fv-tok');return v?JSON.parse(v):''}catch(e){return ''}})();
+let SRV=false;
+if(TOK){try{const x=new XMLHttpRequest();x.open('GET','api/playbook',false);x.setRequestHeader('Authorization','Bearer '+TOK);x.send();if(x.status===200){SRV=true;const j=JSON.parse(x.responseText);if(j&&j.data&&typeof j.data==='object')S=Object.assign(S,j.data)}}catch(e){}}
+const h=window.claude&&window.claude.hot;
+if(h&&h.data&&h.data.s)S=Object.assign(S,h.data);
+S.add=S.add||{};S.del=S.del||{};S.ads=S.ads||{};S.offer=S.offer||{};S.act=S.act||{};
+if(!Array.isArray(S.plan))S.plan=clone(DEF);
+if(!Array.isArray(S.cat))S.cat=CAT.slice();
+if(!S.tgt||!Array.isArray(S.tgt.team))S.tgt=clone(DT);
+if(!S.com||!Array.isArray(S.com.tiers))S.com=clone(DC);
+function derive(){const T=S.tgt,qs=T.qs.map(x=>+x||0);let c=0;for(let m=0;m<12;m++){MT[m]=T.total*qs[Math.floor(m/3)]/100/3;c+=MT[m];CUM[m]=c}const n=T.team.length||1;Q.forEach((q,i)=>{q.tg=T.total*qs[i]/100;q.p=q.tg/n;q.t=q.tg?null:'بناء فرص'});for(let i=0;i<3;i++)NXT[i]=nf(2*Q[i+1].tg);NXT[3]='فرص الربع الأول 2028'}
+derive();genW();
+if(!S.ap||typeof S.ap!=='object'){S.ap={};
+ const pm=S.plan.find(p=>p.id==='meta')||DEF[0],pg=S.plan.find(p=>p.id==='google')||DEF[1];
+ for(let wi=0;wi<13;wi++){const o=S.offer[wi]??offerFor(pd(W[wi].d));
+  const f=wi===12?400/((+pm.b)+(+pg.b)||1):1;
+  S.ap[wi]=[{id:wi+'-meta',p:pm.n,o,b:Math.round(+pm.b*f),c:+pm.c},{id:wi+'-google',p:pg.n,o,b:Math.round(+pg.b*f),c:+pg.c}];
+  ['meta','google'].forEach(k=>{const a=(S.ads[wi]||{})[k];if(a&&(a.sp!=null||a.ld!=null))S.act[wi+'-'+k]={sp:a.sp,ld:a.ld}})}}
+let pst=0;const push=()=>{if(!SRV)return;clearTimeout(pst);pst=setTimeout(()=>{fetch('api/playbook',{method:'PUT',headers:{'Authorization':'Bearer '+TOK,'Content-Type':'application/json'},body:JSON.stringify(S)}).then(r=>{const f=document.getElementById('syncSt');if(f)f.textContent=r.ok?'✔️ اتحفظ على السيرفر':'⚠️ ما اتحفظش — جرّب تاني'}).catch(()=>{const f=document.getElementById('syncSt');if(f)f.textContent='⚠️ مفيش اتصال — اتحفظ على الجهاز بس'})},900)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+if(h&&h.snapshot)h.snapshot(()=>S);
+const today=new Date();today.setHours(0,0,0,0);
+let now=W.findIndex(w=>{const a=pd(w.d),b=new Date(a);b.setDate(b.getDate()+7);return today>=a&&today<b});
+if(now<0)now=today<pd(W[0].d)?0:W.length-1;
+let cur=now,cq=W[now].q,undo=null,aq=W[now].q,aw=now,stab='tgt';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tasks=wi=>W[wi].t.map((t,ti)=>({k:wi+'-'+ti,t:t[0],o:t[1],r:t[2]})).concat(S.add[wi]||[]).filter(x=>!S.del[x.k]);
+const wkDone=wi=>tasks(wi).filter(x=>S.s[x.k]==='done').length;
+const qStat=q=>{let d=0,a=0;W.forEach((w,wi)=>{if(w.q===q){const T=tasks(wi);a+=T.length;d+=T.filter(x=>S.s[x.k]==='done').length}});return [d,a]};
+const ads=wi=>S.ap[wi]||[];
+const tL=a=>+a.c>0?Math.round((+a.b||0)/a.c):0;
+const act=id=>S.act[id]||{};
+function adStats(wi){let b=0,l=0,sp=0,ld=0;ads(wi).forEach(a=>{b+=+a.b||0;l+=tL(a);const x=act(a.id);sp+=+x.sp||0;ld+=+x.ld||0});return{b,l,sp,ld}}
+const cplTxt=(sp,ld)=>ld>0?(sp/ld).toFixed(1)+' ريال':'—';
+const cplCls=(sp,ld,c)=>ld>0&&+c>0?(sp/ld<=c?'good':sp/ld>2*c?'bad':''):'';
+const chips=document.getElementById('chips'),list=document.getElementById('list'),qs=document.getElementById('qs');
+function drawQs(){qs.innerHTML=Q.map((q,i)=>{const[d,a]=qStat(i);return `<button id="q${i}" data-q="${i}" aria-pressed="${i===cq}"><b>${q.n}</b><span>${q.tg?nf(q.tg)+' ريال':q.t} · ${d}/${a}</span></button>`}).join('')}
+function drawChips(){drawQs();chips.innerHTML=W.map((w,i)=>w.q!==cq?'':`<button id="w${i}" data-w="${i}" aria-pressed="${i===cur}" class="${i===now?'now':''}">الأسبوع ${i+1}<small>${fmt(pd(w.d))} · ${wkDone(i)}/${tasks(i).length}</small></button>`).join('')}
+function adResults(wi){const A=ads(wi),st=adStats(wi);
+ return `<div class="ads"><h4>نتيجة إعلانات الأسبوع</h4>${A.length?`<div class="scroll"><table class="tt"><tr><th>المنصة</th><th>العرض</th><th>الصرف / المستهدف</th><th>Leads / المستهدف</th><th>تكلفة الـLead</th></tr>${A.map(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0;return `<tr><td>${esc(a.p)}</td><td>${esc(a.o||'')}</td><td class="n">${nf(sp)} / ${nf(+a.b||0)}</td><td class="n">${ld} / ${tL(a)}</td><td class="n cpl ${cplCls(sp,ld,a.c)}">${cplTxt(sp,ld)}</td></tr>`}).join('')}<tr class="sum"><td>الإجمالي</td><td></td><td class="n">${nf(st.sp)} / ${nf(st.b)}</td><td class="n">${st.ld} / ${st.l}</td><td class="n">${cplTxt(st.sp,st.ld)}</td></tr></table></div>`:'<p class="hint">مافيش إعلانات متخططة للأسبوع ده.</p>'}<div class="pbtn"><button type="button" id="goAct">سجّل الفعلي للأسبوع ده</button><button type="button" id="goPlan">خطط إعلانات الأسبوع</button></div></div>`}
+function drawWeek(){
+ const w=W[cur],a=pd(w.d),e=new Date(a);e.setDate(e.getDate()+4);
+ const T=tasks(cur),hidden=W[cur].t.filter((_,ti)=>S.del[cur+'-'+ti]).length+(S.add[cur]||[]).filter(x=>S.del[x.k]).length;
+ list.innerHTML=`<section class="week"><div class="wk"><h2>الأسبوع <span class="num">${cur+1}</span></h2><div class="d">من ${fmt(a)} لـ ${fmt(e)}</div><span class="tag">${Q[w.q].n} · ${esc(w.f)}</span><div class="prog" id="wp"></div><button class="copy" id="cp">انسخ ملخص الأسبوع</button><span class="copied" id="cpm" aria-live="polite"></span></div><div>${
+  T.map(x=>{const k=x.k,v=S.s[k]||'';return `<div class="task ${v==='done'?'done':''}" id="t${k}"><div class="t1"><h3>${esc(x.t)}</h3><div class="st" role="group" aria-label="الحالة">${SV.map(([sv,l])=>`<button data-k="${k}" data-v="${sv}" aria-pressed="${v===sv}">${l}</button>`).join('')}<button class="del" data-del="${k}" aria-label="احذف البند">حذف</button></div></div><div class="meta">المسؤول: <em>${esc(x.o||'—')}</em>${x.r?' · المطلوب: '+esc(x.r):''}</div><textarea id="n${k}" data-k="${k}" placeholder="ملاحظات أو سبب عدم الإنجاز" rows="1">${esc(S.n[k]||'')}</textarea></div>`}).join('')
+ }${T.length?'':'<p class="empty">مافيش بنود في الأسبوع ده. ضيف بند من تحت.</p>'}
+ <form class="addf" id="addf"><b>ضيف بند للأسبوع ده</b><input id="fT" placeholder="البند" required><div class="row"><input id="fO" placeholder="المسؤول"><input id="fR" placeholder="المطلوب"></div><button type="submit">إضافة</button></form>
+ ${undo?`<div class="undo" role="status">اتحذف «${esc(undo.t)}». <button id="undo">تراجع</button></div>`:''}
+ ${hidden?`<button class="restore" id="restore">استرجع ${hidden} بند محذوف في الأسبوع ده</button>`:''}
+ ${adResults(cur)}
+ </div></section>`;
+ upd();
+}
+function upd(){
+ let ok=0,no=0,all=0;
+ W.forEach((w,wi)=>tasks(wi).forEach(x=>{all++;const v=S.s[x.k];if(v==='done')ok++;if(v==='miss')no++}));
+ $('cOk').textContent=ok;$('cNo').textContent=no;$('cAll').textContent=all;
+ $('pBar').style.width=(all?ok/all*100:0)+'%';
+ const mq=W[now].q,mm=pd(W[now].d).getMonth();
+ $('tgtline').innerHTML=`تارجت ${Q[mq].n}: <b>${nf(Q[mq].tg)}</b> ريال · تارجت ${M[mm]}: <b>${nf(MT[mm])}</b> ريال · تارجت السنة: <b>${nf(S.tgt.total)}</b> ريال`;
+ const wp=$('wp');if(wp)wp.textContent=`تم ${wkDone(cur)} من ${tasks(cur).length} مهام`;
+ let b=0,l=0,sp=0,ld=0;for(let i=0;i<=now;i++){const st=adStats(i);b+=st.b;l+=st.l;sp+=st.sp;ld+=st.ld}
+ $('adsum').innerHTML=`الإعلانات لحد الأسبوع ${now+1}: صرف <b>${nf(sp)}</b> من ${nf(b)} ريال · Leads <b>${ld}</b> من ${l}${ld?` · تكلفة الـLead <b>${(sp/ld).toFixed(1)}</b> ريال`:''}`;
+}
+const $=i=>document.getElementById(i);
+const redraw=()=>{save();drawChips();drawWeek()};
+chips.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;cur=+b.dataset.w;undo=null;drawChips();drawWeek();});
+qs.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;cq=+b.dataset.q;cur=cq===W[now].q?now:W.findIndex(w=>w.q===cq);undo=null;drawChips();drawWeek();});
+$('where').textContent=`إنت دلوقتي في ${Q[W[now].q].n}، الأسبوع ${now+1} من 52. اختار حالة كل مهمة، واكتب السبب لو ما اتعملتش.`;
+list.addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');
+ if(d){const k=d.dataset.del,x=tasks(cur).find(y=>y.k===k);S.del[k]=1;undo={k,t:x?x.t:''};redraw();return}
+ if(e.target.id==='undo'&&undo){delete S.del[undo.k];undo=null;redraw();return}
+ if(e.target.id==='restore'){Object.keys(S.del).forEach(k=>{if(k.startsWith(cur+'-')||(S.add[cur]||[]).some(x=>x.k===k))delete S.del[k]});undo=null;redraw();return}
+ if(e.target.id==='goAct'){aw=cur;location.hash='actuals';return}
+ if(e.target.id==='goPlan'){aq=W[cur].q;stab='ads';location.hash='ads-setup';return}
+ const b=e.target.closest('.st button[data-v]');
+ if(b){const k=b.dataset.k,v=b.dataset.v;S.s[k]=S.s[k]===v?'':v;save();
+  b.parentElement.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===S.s[k]));
+  $('t'+k).classList.toggle('done',S.s[k]==='done');upd();drawChips();return}
+ if(e.target.id==='cp'){
+  const w=W[cur],T=tasks(cur),L={done:'✅ تم',run:'⏳ جاري',miss:'❌ لم يتم'},st=adStats(cur);
+  const txt=`الأسبوع ${cur+1} (${fmt(pd(w.d))}): تم ${wkDone(cur)} من ${T.length}\n`+T.map(x=>`${L[S.s[x.k]]||'⬜ لم يبدأ'} ${x.t}${S.n[x.k]?' — '+S.n[x.k]:''}`).join('\n')+'\n\nالإعلانات:\n'+ads(cur).map(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0;return `${a.p} (${a.o||''}): صرف ${nf(sp)} من ${nf(+a.b||0)} ريال، ${ld} Lead من ${tL(a)}${ld?'، الـLead بـ '+(sp/ld).toFixed(1)+' ريال':''}`}).join('\n')+`\nالإجمالي: صرف ${nf(st.sp)} من ${nf(st.b)}، ${st.ld} Lead من ${st.l}`;
+  const m=$('cpm');
+  try{navigator.clipboard.writeText(txt).then(()=>m.textContent='اتنسخ، الصقه في الواتساب',()=>m.textContent='النسخ مش متاح هنا')}catch(err){m.textContent='النسخ مش متاح هنا'}
+ }
+});
+list.addEventListener('submit',e=>{
+ if(e.target.id!=='addf')return;e.preventDefault();
+ const t=$('fT').value.trim();if(!t)return;
+ (S.add[cur]=S.add[cur]||[]).push({k:cur+'-x'+uid(),t,o:$('fO').value.trim(),r:$('fR').value.trim()});undo=null;redraw();
+});
+list.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(k&&t.tagName==='TEXTAREA'){S.n[k]=t.value;save()}});
+
+// ---------- platforms (defaults) ----------
+const planrows=$('planrows'),ptot=$('ptot');
+function drawPlan(){
+ planrows.innerHTML=S.plan.map((p,i)=>`<div class="prow"><div class="nm"><label for="pn${i}">المنصة</label><select id="pn${i}" data-pi="${i}" data-pf="n">${(S.cat.includes(p.n)?S.cat:[p.n].concat(S.cat)).map(c=>`<option${c===p.n?' selected':''}>${esc(c)}</option>`).join('')}</select></div><div><label for="pb${i}">في الأسبوع (ريال)</label><input id="pb${i}" type="number" min="0" inputmode="numeric" data-pi="${i}" data-pf="b" value="${p.b}"></div><div><label for="pc${i}">تكلفة الـLead</label><input id="pc${i}" type="number" min="0" inputmode="numeric" data-pi="${i}" data-pf="c" value="${p.c}"></div><div class="wy"><label for="pw${i}">ليه / ملاحظة</label><input id="pw${i}" data-pi="${i}" data-pf="w" value="${esc(p.w||'')}"></div><button class="x" type="button" data-px="${i}" aria-label="احذف المنصة">حذف</button></div>`).join('');
+ planTot();
+}
+function planTot(){const wk=S.plan.reduce((t,p)=>t+(+p.b||0),0),mo=wk*MW;
+ ptot.innerHTML=`<span><b class="num">${nf(wk)}</b> ريال في الأسبوع</span><span><b class="num">${nf(mo)}</b> ريال في الشهر</span>${mo>CAP?`<span class="over">فوق الحد الأقصى بـ ${nf(mo-CAP)} ريال في الشهر</span>`:''}`}
+// ---------- weekly ads calendar ----------
+const wMonth=wi=>{const t=pd(W[wi].d);t.setDate(t.getDate()+2);return t.getMonth()};
+const monthSums=q=>{const o={};W.forEach((w,wi)=>{if(w.q!==q)return;const m=wMonth(wi);o[m]=(o[m]||0)+adStats(wi).b});return o};
+function drawCal(){
+ $('aqs').innerHTML=Q.map((q,i)=>{let b=0;W.forEach((w,wi)=>{if(w.q===i)b+=adStats(wi).b});return `<button type="button" data-aq="${i}" aria-pressed="${i===aq}"><b>${q.n}</b><span>${nf(b)} ريال متخطط</span></button>`}).join('');
+ $('adcal').innerHTML=`<div class="msum" id="msum"></div>`+W.map((w,wi)=>w.q!==aq?'':`<div class="wkcal"><div class="wkh"><b>الأسبوع ${wi+1}</b><span>${fmt(pd(w.d))}</span><span class="n" id="wb${wi}">${nf(adStats(wi).b)} ريال</span></div>${ads(wi).map((a,j)=>`<div class="arow"><div><label for="ap${wi}-${j}">المنصة</label><select id="ap${wi}-${j}" data-aw="${wi}" data-aj="${j}" data-af="p">${(S.cat.includes(a.p)?S.cat:[a.p].concat(S.cat)).map(c=>`<option${c===a.p?' selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="ao"><label for="ao${wi}-${j}">العرض / الرسالة</label><input id="ao${wi}-${j}" data-aw="${wi}" data-aj="${j}" data-af="o" value="${esc(a.o||'')}"></div><div><label for="ab${wi}-${j}">الميزانية (ريال)</label><input id="ab${wi}-${j}" type="number" min="0" inputmode="numeric" data-aw="${wi}" data-aj="${j}" data-af="b" value="${a.b}"></div><div><label for="ac${wi}-${j}">تكلفة الـLead المستهدفة</label><input id="ac${wi}-${j}" type="number" min="0" inputmode="numeric" data-aw="${wi}" data-aj="${j}" data-af="c" value="${a.c}"></div><button class="x" type="button" data-adel="${wi}-${j}" aria-label="احذف الإعلان">حذف</button></div>`).join('')}<div class="pbtn"><button type="button" data-aadd="${wi}">ضيف إعلان</button>${ads(wi).length?`<button type="button" data-acopy="${wi}">انسخه للأسابيع الفاضية في الربع</button>`:''}</div></div>`).join('');
+ drawMsum();
+}
+function drawMsum(){const ms=monthSums(aq);$('msum').innerHTML=Object.entries(ms).map(([m,v])=>`<span class="${v>CAP?'over':''}">${M[m]}: <b class="num">${nf(v)}</b> ريال${v>CAP?' (فوق الـ 5,000)':''}</span>`).join('')}
+// ---------- actuals ----------
+function drawAct(){$('actWeek').innerHTML=W.map((w,i)=>`<option value="${i}"${i===aw?' selected':''}>الأسبوع ${i+1} · ${fmt(pd(w.d))}</option>`).join('');drawActRows()}
+function drawActRows(){const A=ads(aw);
+ $('actRows').innerHTML=A.length?A.map(a=>{const x=act(a.id);return `<div class="adrow"><div class="pn"><b>${esc(a.p)}</b><div class="tg">${esc(a.o||'')} · المستهدف ${nf(+a.b||0)} ريال و${tL(a)} Lead</div></div><div><label for="as-${a.id}">الصرف (ريال)</label><input id="as-${a.id}" type="number" min="0" inputmode="decimal" data-act="${a.id}" data-f="sp" value="${x.sp??''}"></div><div><label for="al-${a.id}">Leads</label><input id="al-${a.id}" type="number" min="0" inputmode="numeric" data-act="${a.id}" data-f="ld" value="${x.ld??''}"></div><div class="cpl" id="acp-${a.id}"></div></div>`}).join(''):'<p class="hint">مافيش إعلانات متخططة للأسبوع ده. ضيفها من الإعدادات الأول.</p>';
+ actTot()}
+function actTot(){ads(aw).forEach(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0,el=$('acp-'+a.id);if(el){el.textContent=cplTxt(sp,ld);el.className='cpl '+cplCls(sp,ld,a.c)}});const st=adStats(aw);
+ $('actTot').innerHTML=`<span><b class="num">${nf(st.sp)}</b> من ${nf(st.b)} ريال صرف</span><span><b class="num">${st.ld}</b> من ${st.l} Lead</span><span>تكلفة الـLead: <b class="num">${cplTxt(st.sp,st.ld)}</b></span>`}
+$('actWeek').addEventListener('change',e=>{aw=+e.target.value;drawActRows()});
+$('actRows').addEventListener('input',e=>{const t=e.target,id=t.dataset.act;if(!id)return;const x=S.act[id]=S.act[id]||{};x[t.dataset.f]=t.value===''?undefined:+t.value;save();actTot()});
+// ---------- views ----------
+const setView=$('setView'),actView=$('actView'),mvs=[...document.querySelectorAll('.mv')],hb=$('hbtn');
+function setTab(k){stab=k;setView.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));['tgt','com','ads'].forEach(x=>$('tab-'+x).hidden=x!==k)}
+const sumW=()=>S.tgt.team.reduce((t,x)=>t+(+x.w||0),0)||1;
+const pAnnual=x=>S.tgt.total*(+x.w||0)/sumW();
+function teams(){const o={};S.tgt.team.forEach(x=>{const k=x.t||'بدون فريق';(o[k]=o[k]||{n:k,tot:0,lead:'',mgr:x.m||'',cnt:0});o[k].tot+=pAnnual(x);o[k].cnt++;if(x.r==='قائدة فريق')o[k].lead=x.n;if(x.m)o[k].mgr=x.m});return Object.values(o)}
+function drawTgtTop(){const T=S.tgt,sq=T.qs.reduce((a,b)=>a+(+b||0),0);
+ $('tgtop').innerHTML=`<div><label for="tTot">التارجت السنوي (ريال)</label><input id="tTot" type="number" min="0" data-tt="total" value="${T.total}"></div>`+Q.map((q,i)=>`<div><label for="tq${i}">${q.n} (%)</label><input id="tq${i}" type="number" min="0" max="100" data-tq="${i}" value="${T.qs[i]}"></div>`).join('')+(sq!==100?`<p class="warn">مجموع نسب الأرباع ${sq}% مش 100%</p>`:'');}
+function drawTeam(){$('teamrows').innerHTML=S.tgt.team.map((x,i)=>`<div class="mrow"><div><label for="mn${i}">الاسم</label><input id="mn${i}" data-mi="${i}" data-mf="n" value="${esc(x.n)}"></div><div><label for="mt${i}">الفريق</label><input id="mt${i}" data-mi="${i}" data-mf="t" value="${esc(x.t)}"></div><div><label for="mr${i}">الدور</label><select id="mr${i}" data-mi="${i}" data-mf="r">${['بيّاع','قائدة فريق'].map(r=>`<option${r===x.r?' selected':''}>${r}</option>`).join('')}</select></div><div><label for="mm${i}">مدير الفريق</label><input id="mm${i}" data-mi="${i}" data-mf="m" value="${esc(x.m)}" placeholder="يُحدد"></div><div><label for="mw${i}">الوزن</label><input id="mw${i}" type="number" min="0" step="0.1" data-mi="${i}" data-mf="w" value="${x.w}"></div><button class="x" type="button" data-mx="${i}" aria-label="احذف الفرد">حذف</button></div>`).join('')}
+function drawTgtSum(){const T=S.tgt;
+ $('tgtTable').innerHTML=`<tr><th>الاسم</th><th>الفريق</th><th>السنة</th>${Q.map(q=>`<th>${q.n}</th>`).join('')}<th>شهريًا في الربع الرابع</th></tr>`+T.team.map(x=>{const a=pAnnual(x);return `<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td class="n">${nf(a)}</td>${T.qs.map(p=>`<td class="n">${nf(a*(+p||0)/100)}</td>`).join('')}<td class="n">${nf(a*(+T.qs[3]||0)/100/3)}</td></tr>`}).join('')+`<tr class="sum"><td>الإجمالي</td><td></td><td class="n">${nf(T.total)}</td>${T.qs.map(p=>`<td class="n">${nf(T.total*(+p||0)/100)}</td>`).join('')}<td class="n">${nf(T.total*(+T.qs[3]||0)/100/3)}</td></tr>`;
+ const tm=teams(),mg={};tm.forEach(t=>{const k=t.mgr||'يُحدد';mg[k]=(mg[k]||0)+t.tot});
+ $('teamTable').innerHTML=`<tr><th>الفريق</th><th>قائدة الفريق</th><th>مدير الفريق</th><th>عدد الأفراد</th><th>تارجت السنة</th></tr>`+tm.map(t=>`<tr><td>${esc(t.n)}</td><td>${esc(t.lead||'—')}</td><td>${esc(t.mgr||'يُحدد')}</td><td class="n">${t.cnt}</td><td class="n">${nf(t.tot)}</td></tr>`).join('')+Object.entries(mg).map(([k,v])=>`<tr class="sum"><td>${esc(k)}</td><td colspan="3">مدير: مجموع فرقه</td><td class="n">${nf(v)}</td></tr>`).join('');}
+function drawComTop(){const C=S.com;
+ $('comRates').innerHTML=[['s','عمولة التلي سيلز (%) من تحصيل عقوده'],['l','عمولة قائدة الفريق (%) من تحصيل فريقها'],['m','عمولة مدير الفريق (%) من تحصيل فرقه']].map(([k,l])=>`<div><label for="cr${k}">${l}</label><input id="cr${k}" type="number" min="0" step="0.1" data-cr="${k}" value="${C[k]}"></div>`).join('');
+ $('tierRows').innerHTML=C.tiers.map((t,i)=>`<div class="trow"><div><label for="tm${i}">من نسبة تحقيق (%)</label><input id="tm${i}" type="number" min="0" data-ti="${i}" data-tf="min" value="${t.min}"></div><div><label for="ts${i}">البيّاع</label><input id="ts${i}" type="number" min="0" data-ti="${i}" data-tf="s" value="${t.s}"></div><div><label for="tl${i}">قائدة الفريق</label><input id="tl${i}" type="number" min="0" data-ti="${i}" data-tf="l" value="${t.l}"></div><div><label for="tg${i}">المدير</label><input id="tg${i}" type="number" min="0" data-ti="${i}" data-tf="m" value="${t.m}"></div><button class="x" type="button" data-tx="${i}" aria-label="احذف الشريحة">حذف</button></div>`).join('')+'<p class="hint" style="color:var(--mute);font-size:14px">أقل من أول شريحة: العمولة بس.</p>';
+ $('comExtra').innerHTML=`<div><label for="cq1">مكافأة الربع الأول لكل فرد يحقق أهداف بناء الفرص (ريال)</label><input id="cq1" type="number" min="0" data-ce="q1" value="${C.q1}"></div><div><label for="cyr">مكافأة السنة لكل فرد يكمّل تارجته (ريال)</label><input id="cyr" type="number" min="0" data-ce="yr" value="${C.yr}"></div>`;}
+function drawComSum(){const C=S.com,T=S.tgt,tm=teams();
+ const tier=[...C.tiers].filter(t=>+t.min<=100).sort((a,b)=>b.min-a.min)[0]||{s:0,l:0,m:0};
+ const qn=T.qs.filter(p=>+p>0).length;
+ const rows=T.team.map(x=>{const a=pAnnual(x),own=a*C.s/100,t=tm.find(y=>y.n===(x.t||'بدون فريق')),lead=x.r==='قائدة فريق'&&t?t.tot*C.l/100:0,bon=qn*(+tier.s||0)+(x.r==='قائدة فريق'?qn*(+tier.l||0):0)+(+C.q1||0)+(+C.yr||0);return {n:x.n,r:x.r,own,lead,bon}});
+ const mg={};tm.forEach(t=>{if(t.mgr)mg[t.mgr]=(mg[t.mgr]||0)+t.tot});
+ const mrows=Object.entries(mg).map(([k,v])=>({n:k,r:'مدير فريق',own:0,lead:v*C.m/100,bon:qn*(+tier.m||0)}));
+ const all=rows.concat(mrows);
+ $('comTable').innerHTML=`<tr><th>الاسم</th><th>الدور</th><th>عمولة على عقوده</th><th>عمولة على فريقه</th><th>المكافآت</th><th>الإجمالي</th></tr>`+all.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.r)}</td><td class="n">${nf(r.own)}</td><td class="n">${nf(r.lead)}</td><td class="n">${nf(r.bon)}</td><td class="n">${nf(r.own+r.lead+r.bon)}</td></tr>`).join('');
+ const tot=all.reduce((t,r)=>t+r.own+r.lead+r.bon,0);
+ $('comTot').innerHTML=`<span><b class="num">${nf(tot)}</b> ريال التكلفة الكلية لو الفريق حقق 100%</span><span><b class="num">${(T.total?tot/T.total*100:0).toFixed(1)}%</b> من المبيعات</span>`;}
+function drawSet(){drawTgtTop();drawTeam();drawTgtSum();drawComTop();drawComSum();drawPlan();drawCal();setTab(stab)}
+const afterTgt=()=>{save();derive();genW();drawTgtSum();drawComSum();upd()};
+setView.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab]');
+ if(tb){setTab(tb.dataset.tab);return}
+ const mx=e.target.closest('[data-mx]');if(mx){S.tgt.team.splice(+mx.dataset.mx,1);drawTeam();afterTgt();return}
+ if(e.target.id==='madd'){S.tgt.team.push({n:'فرد جديد',t:'',r:'بيّاع',m:'',w:1});drawTeam();afterTgt();const l=$('mn'+(S.tgt.team.length-1));if(l)l.focus();return}
+ if(e.target.id==='mreset'){S.tgt=clone(DT);drawTgtTop();drawTeam();afterTgt();return}
+ const tx=e.target.closest('[data-tx]');if(tx){S.com.tiers.splice(+tx.dataset.tx,1);save();drawComTop();drawComSum();return}
+ if(e.target.id==='tadd'){S.com.tiers.push({min:150,s:0,l:0,m:0});save();drawComTop();drawComSum();return}
+ if(e.target.id==='creset'){S.com=clone(DC);save();drawComTop();drawComSum();}
+});
+const onSet=e=>{const t=e.target,v=t.value,num=v===''?0:+v;
+ if(t.dataset.tt){S.tgt.total=num;afterTgt();return}
+ if(t.dataset.tq!=null){S.tgt.qs[+t.dataset.tq]=num;afterTgt();const sq=S.tgt.qs.reduce((a,b)=>a+(+b||0),0),w=$('tgtop').querySelector('.warn');if(sq!==100&&!w){$('tgtop').insertAdjacentHTML('beforeend',`<p class="warn"></p>`)}const w2=$('tgtop').querySelector('.warn');if(w2){if(sq===100)w2.remove();else w2.textContent=`مجموع نسب الأرباع ${sq}% مش 100%`}return}
+ if(t.dataset.mi!=null){const x=S.tgt.team[+t.dataset.mi],f=t.dataset.mf;x[f]=f==='w'?num:v;afterTgt();return}
+ if(t.dataset.cr){S.com[t.dataset.cr]=num;save();drawComSum();return}
+ if(t.dataset.ti!=null){S.com.tiers[+t.dataset.ti][t.dataset.tf]=num;save();drawComSum();return}
+ if(t.dataset.ce){S.com[t.dataset.ce]=num;save();drawComSum();return}
+};
+setView.addEventListener('input',onSet);setView.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.mi!=null)onSet(e)});
+
+setView.addEventListener('click',e=>{
+ const px=e.target.closest('[data-px]');if(px){S.plan.splice(+px.dataset.px,1);save();drawPlan();return}
+ if(e.target.id==='padd'){const used=S.plan.map(p=>p.n),nx=S.cat.find(c=>!used.includes(c))||S.cat[0];S.plan.push({id:'p'+uid(),n:nx,b:0,c:50,w:''});save();drawPlan();return}
+ if(e.target.id==='preset'){S.plan=clone(DEF);save();drawPlan();return}
+ if(e.target.id==='catAdd'){const v=$('catIn').value.trim();if(!v)return;if(!S.cat.includes(v))S.cat.push(v);$('catIn').value='';$('catMsg').textContent='«'+v+'» اتضافت للقائمة، وهتلاقيها في كل قوائم المنصات.';save();drawPlan();drawCal();return}
+ const bq=e.target.closest('[data-aq]');if(bq){aq=+bq.dataset.aq;drawCal();return}
+ const ad=e.target.closest('[data-aadd]');if(ad){const wi=+ad.dataset.aadd,pl=S.plan.find(p=>+p.b>0)||S.plan[0]||{n:S.cat[0],b:0,c:50};(S.ap[wi]=S.ap[wi]||[]).push({id:wi+'-'+uid(),p:pl.n,o:offerFor(pd(W[wi].d)),b:+pl.b||0,c:+pl.c||50});save();drawCal();return}
+ const dl=e.target.closest('[data-adel]');if(dl){const[wi,j]=dl.dataset.adel.split('-').map(Number);const gone=S.ap[wi].splice(j,1)[0];if(gone)delete S.act[gone.id];save();drawCal();return}
+ const cp=e.target.closest('[data-acopy]');if(cp){const wi=+cp.dataset.acopy;let n=0;W.forEach((w,w2)=>{if(w.q===W[wi].q&&w2!==wi&&!ads(w2).length){S.ap[w2]=ads(wi).map(a=>({...a,id:w2+'-'+uid(),o:offerFor(pd(w.d))}));n++}});save();drawCal();$('msum').insertAdjacentHTML('afterbegin',`<span class="ok">اتنسخ لـ ${n} أسبوع</span>`);return}
+});
+const onAd=e=>{const t=e.target;if(t.dataset.aw!=null){const a=S.ap[+t.dataset.aw][+t.dataset.aj],f=t.dataset.af;a[f]=(f==='b'||f==='c')?(t.value===''?0:+t.value):t.value;save();const el=$('wb'+t.dataset.aw);if(el)el.textContent=nf(adStats(+t.dataset.aw).b)+' ريال';drawMsum();return}
+ const i=t.dataset.pi;if(i!=null){const f=t.dataset.pf;S.plan[i][f]=(f==='b'||f==='c')?(t.value===''?0:+t.value):t.value;save();planTot()}};
+setView.addEventListener('input',onAd);setView.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onAd(e)});
+function route(){const hs=location.hash,sv=hs==='#ads-setup',av=hs==='#actuals';
+ setView.hidden=!sv;actView.hidden=!av;mvs.forEach(m=>m.hidden=sv||av);hb.hidden=sv||av;
+ if(sv)drawSet();else if(av)drawAct();else{drawChips();drawWeek()}
+ try{scrollTo(0,0)}catch(e){}}
+const back=()=>{if(location.hash)history.back()};
+$('openSet').addEventListener('click',()=>{location.hash='ads-setup'});
+$('openAct').addEventListener('click',()=>{aw=now;location.hash='actuals'});
+$('closeSet').addEventListener('click',back);$('closeAct').addEventListener('click',back);
+addEventListener('hashchange',route);
+route();
+const cb=$('w'+cur);if(cb&&cb.scrollIntoView)cb.scrollIntoView({block:'nearest',inline:'center'});
+}
+</script>
+</body>
+</html>

@@ -814,6 +814,30 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
     return Results.NoContent();
 });
 
+// ===== بلاي بوك المبيعات 2027 (خطة الأسابيع + التسويق) — نسخة واحدة للشركة، للإدارة وقادة الفرق =====
+async Task EnsurePb(SqlConnection c) { await using var q = new SqlCommand("IF OBJECT_ID(N'dbo.Playbook') IS NULL CREATE TABLE dbo.Playbook(Co nvarchar(40) NOT NULL PRIMARY KEY, Data nvarchar(max) NOT NULL, UpdatedBy nvarchar(200) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());", c); await q.ExecuteNonQueryAsync(); }
+app.MapGet("/api/playbook", async (HttpContext ctx) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsurePb(c);
+    await using var q = new SqlCommand("SELECT Data, ISNULL(UpdatedBy,''), Updated FROM dbo.Playbook WHERE Co=@co", c); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var r = await q.ExecuteReaderAsync();
+    if (!await r.ReadAsync()) return Results.Json(new { data = (object?)null });
+    return Results.Json(new { data = JsonDocument.Parse(r.GetString(0)).RootElement, by = r.GetString(1), at = DateTime.SpecifyKind(r.GetDateTime(2), DateTimeKind.Utc).ToString("o") });
+});
+app.MapPut("/api/playbook", async (HttpContext ctx) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    using var sr = new StreamReader(ctx.Request.Body); var txt = await sr.ReadToEndAsync();
+    if (txt.Length > 2_000_000) return Results.StatusCode(413);
+    try { using var d = JsonDocument.Parse(txt); if (d.RootElement.ValueKind != JsonValueKind.Object) return Results.BadRequest(); } catch { return Results.BadRequest(); }
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsurePb(c);
+    await using var q = new SqlCommand("UPDATE dbo.Playbook SET Data=@d,UpdatedBy=@b,Updated=SYSUTCDATETIME() WHERE Co=@co; IF @@ROWCOUNT=0 INSERT dbo.Playbook(Co,Data,UpdatedBy) VALUES(@co,@d,@b);", c);
+    q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@d", txt); q.Parameters.AddWithValue("@b", (string?)ctx.Items["uid"] ?? "");
+    await q.ExecuteNonQueryAsync();
+    return Results.NoContent();
+});
+
 // ===== مرفقات العميل (عقد، عرض سعر، …) =====
 async Task<bool> CanClient(HttpContext ctx, SqlConnection c, string cid)
 {
