@@ -165,7 +165,8 @@ h1{font-size:clamp(32px,5vw,50px)}
 .adrow label{display:block;font-size:13px;color:var(--mute)}
 .adrow input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
 .adrow .tg{font-size:13px;color:var(--mute)}
-.cpl{font-weight:700}.cpl.bad{color:var(--red)}.cpl.good{color:var(--ok)}
+.cpl{font-weight:700}.cpl.bad{color:var(--miss)}.cpl.warn{color:#c98a00}.cpl.good{color:var(--ok)}
+.adw{margin:12px 0 4px;padding:10px 14px;border-radius:12px;background:#fdecec;border:1px solid #f5b5b5;color:#8f1d1d}.adw b{display:block;margin-bottom:4px}.adw li{margin:2px 0}.adw.ok{background:#e8f7ee;border-color:#b5e3c6;color:#0f5a30}
 .adrow.tot{font-weight:700;border-bottom:0}
 @media(max-width:560px){.adrow{grid-template-columns:repeat(2,minmax(0,1fr))}.adrow.head{display:none}.adrow .pn{grid-column:1/-1}}
 @media(max-width:720px){.week{grid-template-columns:minmax(0,1fr)}}
@@ -179,7 +180,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .prow .x{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
 .ptot{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-top:14px}
 .ptot b{font-size:clamp(26px,4vw,40px)}
-.ptot .over{color:var(--red);font-weight:700}
+.ptot .over{color:var(--miss);font-weight:700}
 .stabs{display:flex;gap:0;border:2px solid var(--ink);margin:14px 0 18px;overflow-x:auto}
 .stabs button{flex:1 0 auto;min-height:48px;padding:0 14px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
 .stabs button:first-child{border-inline-start:0}
@@ -188,7 +189,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .tgtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
 .tgtop label{display:block;font-size:13px;color:var(--mute)}
 .tgtop input{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
-.tgtop .warn{grid-column:1/-1;color:var(--red);font-weight:700;margin:0}
+.tgtop .warn{grid-column:1/-1;color:var(--miss);font-weight:700;margin:0}
 .mrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
 .mrow label{display:block;font-size:13px;color:var(--mute)}
 .mrow input,.mrow select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
@@ -210,7 +211,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .aqs button:first-child{border-inline-start:0}
 .aqs button span{display:block;color:var(--mute);font-size:13px}
 .aqs button[aria-pressed=true]{background:var(--red);color:#fff}.aqs button[aria-pressed=true] span{color:#fff}
-.msum{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:10px;font-size:15px}.msum .over{color:var(--red);font-weight:700}.msum .ok{color:var(--ok);font-weight:700}
+.msum{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:10px;font-size:15px}.msum .over{color:var(--miss);font-weight:700}.msum .ok{color:var(--ok);font-weight:700}
 .wkcal{border-top:2px solid var(--ink);padding:10px 0 14px}
 .wkh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.wkh span{color:var(--mute);font-size:14px}
 .arow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -277,7 +278,7 @@ h1{font-size:clamp(32px,5vw,50px)}
  <p class="cap">اختار الأسبوع، واكتب الصرف والـLeads الفعلية لكل إعلان. النتيجة بتظهر في الشاشة الرئيسية.</p>
  <label for="actWeek" style="display:block;font-size:13px;color:var(--mute)">الأسبوع</label>
  <select id="actWeek" class="wsel"></select>
- <div id="actRows"></div>
+ <div id="actW"></div><div id="actRows"></div>
  <div class="ptot" id="actTot"></div>
 </div></section>
 
@@ -447,12 +448,18 @@ const tL=a=>+a.c>0?Math.round((+a.b||0)/a.c):0;
 const act=id=>S.act[id]||{};
 function adStats(wi){let b=0,l=0,sp=0,ld=0;ads(wi).forEach(a=>{b+=+a.b||0;l+=tL(a);const x=act(a.id);sp+=+x.sp||0;ld+=+x.ld||0});return{b,l,sp,ld}}
 const cplTxt=(sp,ld)=>ld>0?(sp/ld).toFixed(1)+' ريال':'—';
-const cplCls=(sp,ld,c)=>ld>0&&+c>0?(sp/ld<=c?'good':sp/ld>2*c?'bad':''):'';
+const cplCls=(sp,ld,c)=>ld>0&&+c>0?(sp/ld<=c?'good':sp/ld>1.5*c?'bad':'warn'):(sp>0&&ld===0?'bad':'');
+/* تنبيهات: تكلفة الـLead أعلى من المستهدف، صرف من غير Leads، صرف أكتر من الميزانية */
+function adWarn(wi){const W_=[];ads(wi).forEach(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0,b=+a.b||0,c=+a.c||0;
+  if(sp>0&&ld===0)W_.push(`${esc(a.p)}: اتصرف ${nf(sp)} ريال ومفيش ولا Lead`);
+  else if(ld>0&&c>0&&sp/ld>c*1.2)W_.push(`${esc(a.p)}: تكلفة الـLead ${(sp/ld).toFixed(0)} ريال — ${Math.round(sp/ld/c*10)/10}× المستهدف (${nf(c)} ريال)`);
+  if(b>0&&sp>b*1.1)W_.push(`${esc(a.p)}: الصرف ${nf(sp)} أكتر من الميزانية ${nf(b)} ريال${sp>b*5?' — اتأكد إن الرقم مكتوب صح':''}`)});return W_}
+const adWarnHTML=wi=>{const w=adWarn(wi);return w.length?`<div class="adw" role="alert"><b>⚠️ تنبيه الإعلانات</b><ul style="margin:0;padding-inline-start:18px">${w.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''};
 const chips=document.getElementById('chips'),list=document.getElementById('list'),qs=document.getElementById('qs');
 function drawQs(){qs.innerHTML=Q.map((q,i)=>{const[d,a]=qStat(i);return `<button id="q${i}" data-q="${i}" aria-pressed="${i===cq}"><b>${q.n}</b><span>${q.tg?nf(q.tg)+' ريال':q.t} · ${d}/${a}</span></button>`}).join('')}
 function drawChips(){drawQs();chips.innerHTML=W.map((w,i)=>w.q!==cq?'':`<button id="w${i}" data-w="${i}" aria-pressed="${i===cur}" class="${i===now?'now':''}">الأسبوع ${i+1}<small>${fmt(pd(w.d))} · ${wkDone(i)}/${tasks(i).length}</small></button>`).join('')}
 function adResults(wi){const A=ads(wi),st=adStats(wi);
- return `<div class="ads"><h4>نتيجة إعلانات الأسبوع</h4>${A.length?`<div class="scroll"><table class="tt"><tr><th>المنصة</th><th>العرض</th><th>الصرف / المستهدف</th><th>Leads / المستهدف</th><th>تكلفة الـLead</th></tr>${A.map(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0;return `<tr><td>${esc(a.p)}</td><td>${esc(a.o||'')}</td><td class="n">${nf(sp)} / ${nf(+a.b||0)}</td><td class="n">${ld} / ${tL(a)}</td><td class="n cpl ${cplCls(sp,ld,a.c)}">${cplTxt(sp,ld)}</td></tr>`}).join('')}<tr class="sum"><td>الإجمالي</td><td></td><td class="n">${nf(st.sp)} / ${nf(st.b)}</td><td class="n">${st.ld} / ${st.l}</td><td class="n">${cplTxt(st.sp,st.ld)}</td></tr></table></div>`:'<p class="hint">مافيش إعلانات متخططة للأسبوع ده.</p>'}<div class="pbtn"><button type="button" id="goAct">سجّل الفعلي للأسبوع ده</button><button type="button" id="goPlan">خطط إعلانات الأسبوع</button></div></div>`}
+ return `<div class="ads"><h4>نتيجة إعلانات الأسبوع</h4>${adWarnHTML(wi)}${A.length?`<div class="scroll"><table class="tt"><tr><th>المنصة</th><th>العرض</th><th>الصرف / المستهدف</th><th>Leads / المستهدف</th><th>تكلفة الـLead</th></tr>${A.map(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0;return `<tr><td>${esc(a.p)}</td><td>${esc(a.o||'')}</td><td class="n">${nf(sp)} / ${nf(+a.b||0)}</td><td class="n">${ld} / ${tL(a)}</td><td class="n cpl ${cplCls(sp,ld,a.c)}">${cplTxt(sp,ld)}</td></tr>`}).join('')}<tr class="sum"><td>الإجمالي</td><td></td><td class="n">${nf(st.sp)} / ${nf(st.b)}</td><td class="n">${st.ld} / ${st.l}</td><td class="n cpl ${(()=>{const c=st.l?st.b/st.l:0;return cplCls(st.sp,st.ld,c)})()}">${cplTxt(st.sp,st.ld)}</td></tr></table></div>`:'<p class="hint">مافيش إعلانات متخططة للأسبوع ده.</p>'}<div class="pbtn"><button type="button" id="goAct">سجّل الفعلي للأسبوع ده</button><button type="button" id="goPlan">خطط إعلانات الأسبوع</button></div></div>`}
 function drawWeek(){
  const w=W[cur],a=pd(w.d),e=new Date(a);e.setDate(e.getDate()+4);
  const T=tasks(cur),hidden=W[cur].t.filter((_,ti)=>S.del[cur+'-'+ti]).length+(S.add[cur]||[]).filter(x=>S.del[x.k]).length;
@@ -477,7 +484,8 @@ function upd(){
  $('tgtline').innerHTML=`تارجت ${Q[mq].n}: <b>${nf(Q[mq].tg)}</b> ريال · تارجت ${M[mm]}: <b>${nf(MT[mm])}</b> ريال · تارجت السنة: <b>${nf(S.tgt.total)}</b> ريال`;
  const wp=$('wp');if(wp)wp.textContent=`تم ${wkDone(cur)} من ${tasks(cur).length} مهام`;
  let b=0,l=0,sp=0,ld=0;for(let i=0;i<=now;i++){const st=adStats(i);b+=st.b;l+=st.l;sp+=st.sp;ld+=st.ld}
- $('adsum').innerHTML=`الإعلانات لحد الأسبوع ${now+1}: صرف <b>${nf(sp)}</b> من ${nf(b)} ريال · Leads <b>${ld}</b> من ${l}${ld?` · تكلفة الـLead <b>${(sp/ld).toFixed(1)}</b> ريال`:''}`;
+ let wn=0,ww=[];for(let i=0;i<=now;i++){const w=adWarn(i);if(w.length){wn+=w.length;ww.push(i)}}
+ $('adsum').innerHTML=`الإعلانات لحد الأسبوع ${now+1}: صرف <b>${nf(sp)}</b> من ${nf(b)} ريال · Leads <b>${ld}</b> من ${l}${ld?` · تكلفة الـLead <b class="cpl ${cplCls(sp,ld,l?b/l:0)}">${(sp/ld).toFixed(1)}</b> ريال`:''}`+(wn?`<br><b style="color:var(--miss)">⚠️ ${wn} تنبيه في الإعلانات (${ww.map(i=>'أسبوع '+(i+1)).join('، ')})</b>`:'');
 }
 const $=i=>document.getElementById(i);
 const redraw=()=>{save();drawChips();drawWeek()};
@@ -549,7 +557,7 @@ function drawAct(){$('actWeek').innerHTML=W.map((w,i)=>`<option value="${i}"${i=
 function drawActRows(){const A=ads(aw);
  $('actRows').innerHTML=A.length?A.map(a=>{const x=act(a.id);return `<div class="adrow"><div class="pn"><b>${esc(a.p)}</b><div class="tg">${esc(a.o||'')} · المستهدف ${nf(+a.b||0)} ريال و${tL(a)} Lead</div></div><div><label for="as-${a.id}">الصرف (ريال)</label><input id="as-${a.id}" type="number" min="0" inputmode="decimal" data-act="${a.id}" data-f="sp" value="${x.sp??''}"></div><div><label for="al-${a.id}">Leads</label><input id="al-${a.id}" type="number" min="0" inputmode="numeric" data-act="${a.id}" data-f="ld" value="${x.ld??''}"></div><div class="cpl" id="acp-${a.id}"></div></div>`}).join(''):'<p class="hint">مافيش إعلانات متخططة للأسبوع ده. ضيفها من الإعدادات الأول.</p>';
  actTot()}
-function actTot(){ads(aw).forEach(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0,el=$('acp-'+a.id);if(el){el.textContent=cplTxt(sp,ld);el.className='cpl '+cplCls(sp,ld,a.c)}});const st=adStats(aw);
+function actTot(){const aw_=$('actW');if(aw_)aw_.innerHTML=adWarnHTML(aw);ads(aw).forEach(a=>{const x=act(a.id),sp=+x.sp||0,ld=+x.ld||0,el=$('acp-'+a.id);if(el){el.textContent=cplTxt(sp,ld);el.className='cpl '+cplCls(sp,ld,a.c)}});const st=adStats(aw);
  $('actTot').innerHTML=`<span><b class="num">${nf(st.sp)}</b> من ${nf(st.b)} ريال صرف</span><span><b class="num">${st.ld}</b> من ${st.l} Lead</span><span>تكلفة الـLead: <b class="num">${cplTxt(st.sp,st.ld)}</b></span>`}
 $('actWeek').addEventListener('change',e=>{aw=+e.target.value;drawActRows()});
 $('actRows').addEventListener('input',e=>{const t=e.target,id=t.dataset.act;if(!id)return;const x=S.act[id]=S.act[id]||{};x[t.dataset.f]=t.value===''?undefined:+t.value;save();actTot()});
