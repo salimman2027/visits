@@ -75,6 +75,22 @@ h1{font-size:clamp(32px,5vw,50px)}
 .rgrid b{display:block;color:var(--red);font-size:15px}
 .rgrid p{margin:4px 0 0;font-size:15px}
 </style>
+<style>
+.kpi h2{font-size:22px;margin-bottom:6px}.kpi .cap{color:var(--mute);margin:0 0 12px}
+.kbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.kbar label{display:block;font-size:13px;color:var(--mute)}.kbar input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:16px}
+.kbar button{min-height:44px;padding:0 16px;border:2px solid var(--dark);border-radius:12px;background:var(--bg);color:var(--dark);font-weight:700;cursor:pointer}.kbar button.pri{background:var(--dark);color:#fff}
+.kt input{width:100%;min-width:70px;min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:15px}
+.kt td.pc{font-weight:800}.kt td.pc.g{color:var(--ok)}.kt td.pc.m{color:#c98a00}.kt td.pc.b{color:var(--miss)}
+.kst{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+</style>
+<section class="band kpi mv"><div class="wrap">
+ <h2>🎯 مؤشرات الأداء</h2>
+ <p class="cap">المستهدف لحد التاريخ اللي تختاره، والفعلي بيتحسب من التطبيق (الفرص في CRM والديمو وعروض الأسعار) من أول السنة لحد النهارده أو لحد التاريخ ده.</p>
+ <div class="kbar"><div><label for="kTo">المؤشر لحد</label><input type="date" id="kTo"></div><div><label for="kN">عدد الأفراد</label><input type="number" id="kN" min="1" style="width:90px"></div><button type="button" class="pri" id="kGet">🔄 هات الفعلي لحد النهارده</button><button type="button" id="kAdd">＋ مؤشر</button></div>
+ <div class="scroll"><table class="tt kt" id="kT"></table></div>
+ <p class="kst" id="kSt"></p>
+ <div class="scroll" id="kRepW" hidden><h3 class="st3" style="font-size:17px;margin:16px 0 6px">الفعلي لكل فرد</h3><table class="tt" id="kRep"></table></div>
+</div></section>
 <section class="band routine mv">
  <div class="wrap">
   <h2>الروتين الثابت كل أسبوع</h2>
@@ -465,6 +481,22 @@ function upd(){
 }
 const $=i=>document.getElementById(i);
 const redraw=()=>{save();drawChips();drawWeek()};
+/* ---------- مؤشرات الأداء ---------- */
+const KDEF=()=>({to:Y+'-03-31',n:8,rows:[{id:'pipe',t:'قيمة الفرص المسجلة في CRM (ريال)',p:150000,k:'pipe'},{id:'demo',t:'عروض تجريبية (Demo) منفذة',p:10,k:'demo'},{id:'quote',t:'عروض أسعار مرسلة',p:4,k:'quote'},{id:'resp',t:'الرد على العملاء المحتملين خلال ساعة (%)',p:90,k:'resp',pct:1}]});
+if(!S.kpi||!Array.isArray(S.kpi.rows))S.kpi=KDEF();
+let KA=null;
+function drawKpi(){const K=S.kpi,n=+K.n||1;$('kTo').value=K.to||'';$('kN').value=n;
+ $('kT').innerHTML=`<tr><th>المؤشر (لحد ${esc(K.to?fmt(pd(K.to)):'—')})</th><th>لكل فرد</th><th>للفريق كله</th><th>المطلوب لحد ${esc(fmt(KA?pd(KA.to):today))}</th><th>الفعلي${KA?' لحد '+esc(fmt(pd(KA.to))):''}</th><th>التحقيق (من المطلوب لحد دلوقتي)</th><th></th></tr>`+K.rows.map((r,i)=>{const team0=r.pct?+r.p:(+r.p||0)*n,st=new Date(Y,0,1).getTime(),en=K.to?pd(K.to).getTime():st,nw=KA?pd(KA.to).getTime():today.getTime(),fr=en>st?Math.min(1,Math.max(0,(nw-st+864e5)/(en-st+864e5))):1,team=r.pct?team0:Math.round(team0*fr),a=KA&&r.k&&KA.tot[r.k]!=null?KA.tot[r.k]:(r.act!=null&&r.act!==''?+r.act:null),pc=a!=null&&team?Math.round(a/team*100):null;
+  return `<tr><td><input data-kr="${i}" data-kf="t" value="${esc(r.t)}" style="min-width:220px"></td><td><input type="number" data-kr="${i}" data-kf="p" value="${r.p}"></td><td class="n">${r.pct?nf(team0)+'%':nf(team0)}</td><td class="n">${r.pct?nf(team)+'%':nf(team)}</td><td class="n">${r.k&&KA&&KA.tot[r.k]!=null?(r.pct?nf(a)+'%':nf(a)):`<input type="number" data-kr="${i}" data-kf="act" value="${r.act??''}" placeholder="يدوي">`}</td><td class="pc ${pc==null?'':pc>=100?'g':pc>=70?'m':'b'}">${pc==null?'—':pc+'%'}</td><td><button class="x" type="button" data-kx="${i}" aria-label="احذف المؤشر" style="min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);cursor:pointer">حذف</button></td></tr>`}).join('');
+ if(KA&&KA.reps&&KA.reps.length){$('kRepW').hidden=false;const kr=K.rows.filter(r=>r.k&&r.k!=='resp');$('kRep').innerHTML=`<tr><th>الفرد</th>${kr.map(r=>`<th>${esc(r.t)}<br><small>المستهدف ${nf(r.p)}</small></th>`).join('')}</tr>`+KA.reps.map(x=>`<tr><td>${esc(x.name)}</td>${kr.map(r=>{const v=x[r.k]||0,pc=+r.p?Math.round(v/r.p*100):0;return `<td class="n">${nf(v)} <small class="cpl ${pc>=100?'good':pc<50?'bad':''}">(${pc}%)</small></td>`}).join('')}</tr>`).join('')}else $('kRepW').hidden=true}
+function kGet(){const to0=S.kpi.to||iso(today),t=iso(today),to=to0<t?to0:t;$('kSt').textContent='بيحسب…';if(parent===window){$('kSt').textContent='افتح الخطة من جوه تطبيق الزيارات عشان يتحسب الفعلي';return}try{parent.postMessage({pb:'kpi',from:Y+'-01-01',to},location.origin)}catch(e){}}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.pb!=='kpiRes')return;KA=e.data.r;$('kSt').textContent='✔️ الفعلي من أول '+Y+' لحد '+fmt(pd(KA.to))+(KA.note?' — '+KA.note:'');drawKpi()});
+$('kT').addEventListener('input',e=>{const t=e.target,i=t.dataset.kr;if(i==null)return;const r=S.kpi.rows[+i],f=t.dataset.kf;r[f]=f==='t'?t.value:(t.value===''?'':+t.value);save()});
+$('kT').addEventListener('change',e=>{if(e.target.dataset.kf&&e.target.dataset.kf!=='t')drawKpi()});
+$('kT').addEventListener('click',e=>{const x=e.target.closest('[data-kx]');if(x){S.kpi.rows.splice(+x.dataset.kx,1);save();drawKpi()}});
+$('kTo').addEventListener('change',()=>{S.kpi.to=$('kTo').value;save();drawKpi();if(KA)kGet()});$('kN').addEventListener('change',()=>{S.kpi.n=+$('kN').value||1;save();drawKpi()});
+$('kAdd').addEventListener('click',()=>{S.kpi.rows.push({id:uid(),t:'مؤشر جديد',p:0});save();drawKpi()});$('kGet').addEventListener('click',kGet);
+drawKpi();setTimeout(kGet,400);
 $('scs').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;SC=b.dataset.sc;$('scs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
 chips.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;cur=+b.dataset.w;undo=null;drawChips();drawWeek();});
 qs.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;cq=+b.dataset.q;cur=cq===W[now].q?now:W.findIndex(w=>w.q===cq);undo=null;drawChips();drawWeek();});
