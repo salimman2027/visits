@@ -696,6 +696,26 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
  #uBtn{padding:2px!important}#uBtn .unm{display:none}#uBtn .uav{width:36px;height:36px}
 }
 
+.ochart{overflow:auto;padding:14px 4px 18px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(#fff,#f6fafa)}
+.ochart ul{display:flex;justify-content:center;padding-top:22px;position:relative;margin:0;padding-inline:0;list-style:none}
+.ochart>ul{padding-top:0;width:max-content;min-width:100%}
+.ochart li{position:relative;padding:22px 6px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.ochart li::before,.ochart li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid #7fb5b6}
+.ochart li::after{right:auto;left:50%;border-left:2px solid #7fb5b6}
+.ochart li:only-child::before,.ochart li:only-child::after{display:none}.ochart li:only-child{padding-top:0}
+/* RTL: أول عنصر على اليمين وآخر عنصر على الشمال */
+.ochart li:first-child::after,.ochart li:last-child::before{border:0 none}
+.ochart li:first-child::before{border-right:2px solid #7fb5b6;border-radius:0 6px 0 0}.ochart li:last-child::after{border-radius:6px 0 0 0}
+.ochart ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #7fb5b6;width:0;height:22px}
+.ochart>ul>li{padding-top:0}.ochart>ul>li::before,.ochart>ul>li::after{display:none}
+.onode{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:120px;max-width:190px;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid #0C888A;box-shadow:0 3px 10px #0a5c5e1f;cursor:pointer;font:inherit;color:var(--dark,#0A5C5E)}
+.onode:hover{transform:translateY(-1px);box-shadow:0 6px 16px #0a5c5e33}
+.onode b{font-size:14px}.onode small{font-size:11.5px;color:var(--mute)}.onode .oi{font-size:18px;line-height:1}
+.onode.gm{background:linear-gradient(135deg,#0A5C5E,#0C888A);color:#fff;border-color:#0A5C5E}.onode.gm small{color:#d8f1f1}
+.onode.mk{border-color:#b7791f}.onode.tm{border-style:dashed;background:#f3fbfb}
+.onode .oreps{margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);width:100%;font-size:12px;color:var(--ink,#1d2b2b);text-align:start}
+.onode .oreps div{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onode.warn{border-color:#e5484d}
 .otree details{border-inline-start:2px solid var(--line);margin:4px 0 4px 0;padding-inline-start:12px}
 .otree>details{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card,#fff)}
 .otree summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:6px 0;font-weight:700;flex-wrap:wrap}
@@ -740,7 +760,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='10.28';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='10.30';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={pb27:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/>',my:'<path d="M9 6h11M9 12h11M9 18h7"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -1148,8 +1168,9 @@ const APP_VER='10.28';try{const nv=window.FVNative&&FVNative.version&&FVNative.v
     <div class="f"><label>&nbsp;</label><button class="btn" id="orgPlan">📘 رتّب الفرق زي خطة التسويق</button></div></div>
     <h3 style="margin:14px 0 6px">🌳 الهيكل الإداري</h3>
     <div class="row"><select id="brR" class="dsel" style="width:auto" aria-label="نوع المدير"><option value="مبيعات">مدير مبيعات</option><option value="تسويق">مدير تسويق</option></select><input id="brN" placeholder="اسم المدير — مثلاً: محمود شرف"><input id="brB" placeholder="الفرع — مثلاً: السعودية"><button class="btn pri" id="brAdd">＋ مدير</button></div>
-    <div class="wrapr" style="margin-top:8px;gap:6px"><button class="btn sm" id="orgOpen">⊞ افتح الكل</button><button class="btn sm" id="orgClose">⊟ اقفل الكل</button></div>
-    <div id="brList" class="otree" style="margin-top:10px"></div>
+    <div class="wrapr" style="margin-top:8px;gap:6px"><div class="seg" id="orgV" role="tablist" aria-label="طريقة العرض"><button type="button" data-ov="chart" aria-pressed="true">📊 المخطط</button><button type="button" data-ov="edit" aria-pressed="false">✏️ تعديل</button></div><span id="orgEB" class="wrapr" style="gap:6px" hidden><button class="btn sm" id="orgOpen">⊞ افتح الكل</button><button class="btn sm" id="orgClose">⊟ اقفل الكل</button></span></div>
+    <div id="orgChart" class="ochart"></div>
+    <div id="brList" class="otree" style="margin-top:10px" hidden></div>
     <div class="hint">كل مدير بيشوف ويتابع الفرق اللي تحته بس. دوس على أي سطر يفتح أو يقفل، ومن الأزرار تحته تضيف فريق أو مندوب أو تنقل أو تعمل دخول.</div></div>
   <div class="slip"><h2>فرق المناديب</h2>
   <div class="row"><input id="tName" placeholder="اسم فريق جديد"><button class="btn pri" id="tAdd">إضافة</button></div>
@@ -2481,7 +2502,8 @@ const myRules=()=>((S.settings.repRules||{})[myKey()])||[];
 const teamOfRep=id=>((S.settings.reps||[]).find(r=>r.id===id)||{}).team||'';
 /* المدير: مدير فريق (repId = الفريق) أو مدير مبيعات فرع (repId = الفرع) وتحته كذا فريق */
 const isBranch=id=>(S.settings.branches||[]).some(b=>b.id===id);
-const mgrTeams=id=>isBranch(id)?(S.settings.teams||[]).filter(t=>t.mgr===id).map(t=>t.id):[id];
+const subMgrs=id=>{const B=S.settings.branches||[],set=new Set([id]);for(let g=true;g;){g=false;B.forEach(b=>{if(b.parent&&set.has(b.parent)&&!set.has(b.id)){set.add(b.id);g=true}})}return set};
+const mgrTeams=id=>{if(!isBranch(id))return[id];const M=subMgrs(id);return (S.settings.teams||[]).filter(t=>M.has(t.mgr)).map(t=>t.id)};
 const myTeam=tid=>!!tid&&ME&&ME.role==='manager'&&mgrTeams(ME.repId).includes(tid);
 const touchDay=c=>{const t=[c.lastVisit||'',c.stageAt?iso(new Date(c.stageAt)):''];(c.stageLog||[]).slice(-1).forEach(x=>t.push(iso(new Date(x.at))));return t.filter(Boolean).sort().pop()||''};
 const idleDays=c=>{const d=touchDay(c);return d?Math.floor((dOf(iso(today()))-dOf(d))/864e5):9999};
@@ -3645,9 +3667,18 @@ $('uList').addEventListener('click',async e=>{const a=e.target.closest('[data-ac
       await api('PUT','users/'+a.dataset.acc,{username:un,password:pw||undefined,email:em||undefined,active:u?u.active:true});toast('تم الحفظ');loadUsers()}
     if(g){const u=USERS.find(x=>x.repId===g.dataset.tog);await api('PUT','users/'+u.repId,{username:u.username,active:!u.active});loadUsers()}}
   catch(x){toast(x&&x.code==='conflict'?'اليوزر مستخدم':'تأكد من اليوزر وكلمة السر',1)}});
-function renderTeams(){const T=S.settings.teams||[],t=iso(today()),B=S.settings.branches||[];
+/* تظبيط مرة واحدة طلبه المستخدم: سحر وعلي تحت أحمد سالم مصر، ولاء في فريق «التسويق مصر»، سوزان تحت علي، وشيل أمل */
+async function orgFix1(){if(window.__fx1||!ME||ME.role!=='admin'||!db||S.settings.fx1||!$('t-teams').offsetParent)return;window.__fx1=1;const B=S.settings.branches||[],T=S.settings.teams=S.settings.teams||[],R=S.settings.reps||[],k=x=>nkey(String(x||'').replace(/[-–—]+/g,' ')),done=[];
+  const byN=n=>B.find(b=>k(b.name)===k(n)),rep=n=>R.find(r=>k(r.name)===k(n));
+  const ah=B.find(b=>k(b.name).includes(k('سالم'))&&(k(b.name).includes(k('مصر'))||k(b.branch).includes(k('مصر'))));
+  if(ah)['سحر','علي'].forEach(n=>{const b=byN(n);if(b&&b.id!==ah.id){b.parent=ah.id;done.push(n+' تحت '+ah.name)}});
+  const wl=rep('ولاء');if(wl){let t=T.find(x=>k(x.name)===k('التسويق مصر'));if(!t){t={id:uid(),name:'التسويق مصر'};T.push(t)}if(ah&&!t.mgr)t.mgr=ah.id;wl.team=t.id;done.push('ولاء في فريق التسويق مصر')}
+  const sz=rep('سوزان'),al=byN('علي');if(sz&&al){let t=T.find(x=>x.mgr===al.id)||T.find(x=>k(x.name)===k('فريق سوزان'));if(!t){t={id:uid(),name:'فريق سوزان'};T.push(t)}t.mgr=al.id;sz.team=t.id;if(!t.leader)t.leader=sz.id;done.push('سوزان تحت علي')}
+  S.settings.fx1=1;const am=rep('أمل')||rep('امل');if(am){await repDel(am);done.push('اتشالت أمل')}else await putSettings();
+  if(done.length){['b:'+(ah&&ah.id),'b:'+(al&&al.id)].forEach(x=>OPEN.add(x));renderTeams();toast('✔️ اتظبط الهيكل: '+done.join(' · '))}}
+function renderTeams(){setTimeout(orgFix1,0);const T=S.settings.teams||[],t=iso(today()),B=S.settings.branches||[];
   if(document.activeElement!==$('gmN'))$('gmN').value=(S.settings.gm&&S.settings.gm.name)||'';
-  $('brList').innerHTML=orgTree();
+  $('brList').innerHTML=orgTree();$('orgChart').innerHTML=orgChart();
   $('tList').innerHTML=T.length?T.map(x=>{const ms=S.settings.reps.filter(r=>r.team===x.id),ids=new Set(ms.map(r=>r.id));const mg=MGRS.find(m=>m.team===x.id);let n=0,d=0;Object.values(S.plans).filter(p=>p.date===t&&ids.has(p.rep)).forEach(p=>p.stops.forEach(s=>{n++;if(s.status==='done')d++}));
     return `<div class="item"><span class="n">${esc(x.name.trim()[0]||'؟')}</span><div><b>${esc(x.name)}</b><small>${ms.length} مندوب${ms.length?': '+esc(ms.map(r=>r.name).join('، ')):''}<br>زيارات اليوم: ${n} · تمت: ${d}<br>${x.leader?'قائد الفريق: '+esc(repName(x.leader))+' · ':''}${mg?'دخول قائد الفريق: '+esc(mg.username)+(mg.active?'':' (موقوف)'):'مفيش دخول لقائد الفريق'}</small>
       <div class="wrapr" style="margin-top:6px;gap:6px"><select class="dsel" data-tmg="${esc(x.id)}" aria-label="مدير المبيعات" style="width:auto;min-height:38px"><option value="">— تابع لمدير مبيعات —</option>${B.map(b=>`<option value="${esc(b.id)}"${x.mgr===b.id?' selected':''}>👔 ${esc(b.name)}</option>`).join('')}</select><select class="dsel" data-tld="${esc(x.id)}" aria-label="قائد الفريق" style="width:auto;min-height:38px"><option value="">— قائد الفريق —</option>${ms.map(r=>`<option value="${esc(r.id)}"${x.leader===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</select></div></div><div class="acts"><button class="btn sm" data-tr="${esc(x.id)}">تغيير الاسم</button><button class="btn sm" data-tm="${esc(x.id)}">${mg?'تعديل المدير':'إنشاء مدير'}</button>${mg?`<button class="btn sm warn" data-tmt="${esc(x.id)}">${mg.active?'إيقاف':'تفعيل'}</button>`:''}<button class="btn sm warn" data-td="${esc(x.id)}">حذف</button></div></div>`}).join(''):'<div class="empty">لا يوجد فرق بعد</div>'}
@@ -3656,21 +3687,39 @@ const OPEN=new Set(JSON.parse(lsGet('fv-oopen','["root"]')||'["root"]'));
 const mgrLbl=b=>'مدير '+(b.role||'مبيعات')+(b.branch?' · فرع '+b.branch:'');
 function orgTree(){const B=S.settings.branches||[],T=S.settings.teams||[],R=S.settings.reps||[],gm=(S.settings.gm&&S.settings.gm.name)||'—',uOf=id=>(USERS||[]).find(u=>u.repId===id);
   const op=k=>OPEN.has(k)?' open':'',tOpts=sel=>'<option value="">— بدون فريق —</option>'+T.map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join(''),bOpts=sel=>'<option value="">— بدون مدير —</option>'+B.map(b=>`<option value="${esc(b.id)}"${b.id===sel?' selected':''}>${esc(b.name)} (${esc(mgrLbl(b))})</option>`).join('');
-  const rep=(r,t)=>{const u=uOf(r.id);return `<div class="orep">👤 <b>${esc(r.name)}${t&&t.leader===r.id?' ⭐':''}</b><small>${u?'🔑 '+esc(u.username):'<span style="color:var(--miss)">مالوش دخول</span>'}</small><select class="dsel" data-rmv="${esc(r.id)}" aria-label="نقل ${esc(r.name)}">${tOpts(r.team||'')}</select>${t?`<button class="btn sm" data-olead="${esc(t.id)}|${esc(r.id)}">${t.leader===r.id?'شيل القيادة':'⭐ قائد'}</button>`:''}</div>`};
+  const rep=(r,t)=>{const u=uOf(r.id);return `<div class="orep">👤 <b>${esc(r.name)}${t&&t.leader===r.id?' ⭐':''}</b><small>${u?'🔑 '+esc(u.username):'<span style="color:var(--miss)">مالوش دخول</span>'}</small><select class="dsel" data-rmv="${esc(r.id)}" aria-label="نقل ${esc(r.name)}">${tOpts(r.team||'')}</select>${t?`<button class="btn sm" data-olead="${esc(t.id)}|${esc(r.id)}">${t.leader===r.id?'شيل القيادة':'⭐ قائد'}</button>`:''}<button class="btn sm warn" data-rdel="${esc(r.id)}">حذف</button></div>`};
   const team=t=>{const ms=R.filter(r=>r.team===t.id),ld=t.leader&&R.find(r=>r.id===t.leader);return `<details data-ok="t:${esc(t.id)}"${op('t:'+t.id)}><summary>👥 ${esc(t.name)} <span class="olv">فريق</span><small>${ms.length} مندوب${ld?' · القائد: '+esc(ld.name):''}</small></summary>
     <div class="oacts"><button class="btn sm" data-oadd="${esc(t.id)}">＋ مندوب</button><button class="btn sm" data-tr="${esc(t.id)}">✏️ الاسم</button><select class="dsel" data-tmg="${esc(t.id)}" aria-label="نقل الفريق لمدير">${bOpts(t.mgr||'')}</select><button class="btn sm warn" data-td="${esc(t.id)}">حذف</button></div>${ms.map(r=>rep(r,t)).join('')||'<small style="color:var(--mute)">مفيش مناديب — دوس «＋ مندوب»</small>'}</details>`};
-  const mgr=b=>{const tm=T.filter(t=>t.mgr===b.id),mg=MGRS.find(m=>m.team===b.id),nr=R.filter(r=>tm.some(t=>t.id===r.team)).length;return `<details data-ok="b:${esc(b.id)}"${op('b:'+b.id)}><summary>👔 ${esc(b.name)} <span class="olv">${esc(mgrLbl(b))}</span><small>${tm.length} فريق · ${nr} مندوب · ${mg?'🔑 '+esc(mg.username)+(mg.active?'':' (موقوف)'):'مالوش دخول'}</small></summary>
-    <div class="oacts"><button class="btn sm" data-otn="${esc(b.id)}">＋ فريق</button><button class="btn sm" data-bre="${esc(b.id)}">✏️ تعديل</button><button class="btn sm" data-tm="${esc(b.id)}">${mg?'🔑 الدخول':'🔑 إنشاء دخول'}</button>${mg?`<button class="btn sm warn" data-tmt="${esc(b.id)}">${mg.active?'إيقاف':'تفعيل'}</button>`:''}<button class="btn sm warn" data-brd="${esc(b.id)}">حذف</button></div>${tm.map(team).join('')||'<small style="color:var(--mute)">مفيش فرق — دوس «＋ فريق» أو انقل فريق من تحت</small>'}</details>`};
+  const kids=b=>B.filter(x=>x.parent===b.id&&x.id!==b.id),pOpts=b=>{const no=subMgrs(b.id);return '<option value="">— تابع للإدارة العامة —</option>'+B.filter(x=>!no.has(x.id)).map(x=>`<option value="${esc(x.id)}"${x.id===b.parent?' selected':''}>تابع لـ ${esc(x.name)}</option>`).join('')};
+  const mgr=b=>{const tm=T.filter(t=>t.mgr===b.id),mg=MGRS.find(m=>m.team===b.id),allT=new Set(mgrTeams(b.id)),nr=R.filter(r=>allT.has(r.team)).length,ch=kids(b);return `<details data-ok="b:${esc(b.id)}"${op('b:'+b.id)}><summary>👔 ${esc(b.name)} <span class="olv">${esc(mgrLbl(b))}</span><small>${ch.length?ch.length+' مدير · ':''}${allT.size} فريق · ${nr} مندوب · ${mg?'🔑 '+esc(mg.username)+(mg.active?'':' (موقوف)'):'مالوش دخول'}</small></summary>
+    <div class="oacts"><button class="btn sm" data-otn="${esc(b.id)}">＋ فريق</button><button class="btn sm" data-bre="${esc(b.id)}">✏️ تعديل</button><button class="btn sm" data-tm="${esc(b.id)}">${mg?'🔑 الدخول':'🔑 إنشاء دخول'}</button>${mg?`<button class="btn sm warn" data-tmt="${esc(b.id)}">${mg.active?'إيقاف':'تفعيل'}</button>`:''}<select class="dsel" data-bpar="${esc(b.id)}" aria-label="تابع لمين">${pOpts(b)}</select><button class="btn sm warn" data-brd="${esc(b.id)}">حذف</button></div>${ch.map(mgr).join('')}${tm.map(team).join('')||(ch.length?'':'<small style="color:var(--mute)">مفيش فرق — دوس «＋ فريق» أو انقل فريق من تحت</small>')}</details>`};
   const loneT=T.filter(t=>!B.some(b=>b.id===t.mgr)),loneR=R.filter(r=>!T.some(t=>t.id===r.team));
   const groups={};B.forEach(b=>{const k=b.branch||'';(groups[k]=groups[k]||[]).push(b)});
   return `<details data-ok="root"${op('root')}><summary>🏛 الإدارة العامة <span class="olv">المدير العام</span><small>${esc(gm)} · ${B.length} مدير · ${T.length} فريق · ${R.length} مندوب</small></summary>
-    ${B.map(mgr).join('')||'<small style="color:var(--mute)">مفيش مديرين — ضيف من فوق</small>'}
+    ${B.filter(b=>!b.parent||!B.some(x=>x.id===b.parent)).map(mgr).join('')||'<small style="color:var(--mute)">مفيش مديرين — ضيف من فوق</small>'}
     ${loneT.length?`<details data-ok="lt"${op('lt')}><summary>⚠️ فرق من غير مدير <small>${loneT.length}</small></summary>${loneT.map(team).join('')}</details>`:''}
     ${loneR.length?`<details data-ok="lr"${op('lr')}><summary>⚠️ مناديب من غير فريق <small>${loneR.length}</small></summary>${loneR.map(r=>rep(r,null)).join('')}</details>`:''}</details>`}
+function orgChart(){const B=S.settings.branches||[],T=S.settings.teams||[],R=S.settings.reps||[],gm=(S.settings.gm&&S.settings.gm.name)||'';
+  const team=t=>{const ms=R.filter(r=>r.team===t.id);return `<li><button type="button" class="onode tm" data-go="t:${esc(t.id)}"><span class="oi">👥</span><b>${esc(t.name)}</b><small>${ms.length} مندوب</small>${ms.length?`<div class="oreps">${ms.map(r=>`<div>${t.leader===r.id?'⭐':'👤'} ${esc(r.name)}</div>`).join('')}</div>`:''}</button></li>`};
+  const mgr=b=>{const ch=B.filter(x=>x.parent===b.id&&x.id!==b.id),tm=T.filter(t=>t.mgr===b.id),sub=ch.map(mgr).join('')+tm.map(team).join('');
+    return `<li><button type="button" class="onode${/تسويق/.test(b.role||'')?' mk':''}" data-go="b:${esc(b.id)}"><span class="oi">👔</span><b>${esc(b.name)}</b><small>مدير ${esc(b.role||'مبيعات')}${b.branch?' · فرع '+esc(b.branch):''}</small></button>${sub?'<ul>'+sub+'</ul>':''}</li>`};
+  const lt=T.filter(t=>!B.some(b=>b.id===t.mgr)),lr=R.filter(r=>!T.some(t=>t.id===r.team));
+  const top=B.filter(b=>!b.parent||!B.some(x=>x.id===b.parent)).map(mgr).join('')+(lt.length?`<li><button type="button" class="onode warn" data-go="lt"><span class="oi">⚠️</span><b>فرق من غير مدير</b><small>${lt.map(t=>esc(t.name)).join('، ')}</small></button></li>`:'')+(lr.length?`<li><button type="button" class="onode warn" data-go="lr"><span class="oi">⚠️</span><b>مناديب من غير فريق</b><small>${lr.map(r=>esc(r.name)).join('، ')}</small></button></li>`:'');
+  return `<ul><li><button type="button" class="onode gm" data-go="root"><span class="oi">🏛</span><b>الإدارة العامة</b><small>${esc(gm||'المدير العام')}</small></button>${top?'<ul>'+top+'</ul>':''}</li></ul>`}
+const orgView=v=>{lsSet('fv-ov',v);$('orgChart').hidden=v!=='chart';$('brList').hidden=v==='chart';$('orgEB').hidden=v==='chart';$('orgV').querySelectorAll('[data-ov]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ov===v))};
+$('orgV').addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(b)orgView(b.dataset.ov)});
+$('orgChart').addEventListener('click',e=>{const n=e.target.closest('[data-go]');if(!n)return;const k=n.dataset.go;OPEN.add('root');
+  const B=S.settings.branches||[],T=S.settings.teams||[],up=id=>{let b=B.find(x=>x.id===id),g=0;while(b&&g++<20){OPEN.add('b:'+b.id);b=B.find(x=>x.id===b.parent)}};
+  if(k.startsWith('b:'))up(k.slice(2));if(k.startsWith('t:')){OPEN.add(k);const t=T.find(x=>x.id===k.slice(2));if(t&&t.mgr)up(t.mgr);else OPEN.add('lt')}if(k==='lt'||k==='lr')OPEN.add(k);
+  lsSet('fv-oopen',JSON.stringify([...OPEN]));renderTeams();orgView('edit');setTimeout(()=>{const d=$('brList').querySelector('[data-ok="'+k+'"]');if(d){d.scrollIntoView({block:'center',behavior:'smooth'});d.style.outline='2px solid #0C888A';setTimeout(()=>d.style.outline='',1600)}},50)});
+setTimeout(()=>orgView(lsGet('fv-ov','chart')||'chart'));
 $('brList').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.ok)return;d.open?OPEN.add(d.dataset.ok):OPEN.delete(d.dataset.ok);lsSet('fv-oopen',JSON.stringify([...OPEN]))},true);
 $('orgOpen').addEventListener('click',()=>{$('brList').querySelectorAll('details').forEach(d=>{d.open=true})});
 $('orgClose').addEventListener('click',()=>{$('brList').querySelectorAll('details').forEach(d=>{if(d.dataset.ok!=='root')d.open=false})});
-$('brList').addEventListener('change',e=>{const a=e.target.closest('[data-tmg]'),m=e.target.closest('[data-rmv]');
+async function repDel(r){S.settings.reps=S.settings.reps.filter(x=>x.id!==r.id);(S.settings.teams||[]).forEach(t=>{if(t.leader===r.id)delete t.leader});await putSettings();
+  const u=(USERS||[]).find(x=>x.repId===r.id);if(u&&u.active&&db)try{await api('PUT','users/'+r.id,{username:u.username,active:false});loadUsers()}catch(_){}}
+$('brList').addEventListener('change',e=>{const a=e.target.closest('[data-tmg]'),m=e.target.closest('[data-rmv]'),bp=e.target.closest('[data-bpar]');
+  if(bp){const b=(S.settings.branches||[]).find(x=>x.id===bp.dataset.bpar);if(!b)return;if(bp.value){b.parent=bp.value;OPEN.add('b:'+bp.value)}else delete b.parent;putSettings();toast('✔️ اتنقل '+b.name);return}
   if(a){const x=S.settings.teams.find(y=>y.id===a.dataset.tmg);if(!x)return;if(a.value){x.mgr=a.value;OPEN.add('b:'+a.value)}else delete x.mgr;putSettings();toast('✔️ اتنقل الفريق');return}
   if(m){const r=S.settings.reps.find(y=>y.id===m.dataset.rmv);if(!r)return;(S.settings.teams||[]).forEach(t=>{if(t.leader===r.id&&t.id!==m.value)delete t.leader});r.team=m.value;if(m.value)OPEN.add('t:'+m.value);putSettings();toast('✔️ اتنقل '+r.name)}});
 $('gmSave').addEventListener('click',()=>{S.settings.gm={name:$('gmN').value.trim()};putSettings();toast('✔️ المدير العام: '+(S.settings.gm.name||'—'))});
@@ -3684,6 +3733,8 @@ $('brList').addEventListener('click',async e=>{const ed=e.target.closest('[data-
     if(db&&confirm('تعمل لـ'+r.name+' حساب دخول دلوقتي؟')){try{USERS=await api('GET','users')}catch(_){}const taken=new Set((USERS||[]).map(u=>u.username));let base=latin(r.name)||'rep',un=base,k=1;while(taken.has(un))un=base+(++k);const pw=genPw();
       for(let i=0;i<5;i++){try{await api('PUT','users/'+r.id,{username:un,password:pw,active:true});prompt('✔️ حساب '+r.name+' — انسخه وابعتهوله (الباسورد مش هيظهر تاني):','يوزر: '+un+'  باسورد: '+pw);loadUsers();break}catch(x){if(x&&x.code==='conflict'){un=base+(++k);continue}toast('تعذّر إنشاء الحساب — اعمله من شاشة المناديب',1);break}}}
     else toast('✔️ اتضاف '+r.name);return}
+  const rd=e.target.closest('[data-rdel]');if(rd){const r=S.settings.reps.find(x=>x.id===rd.dataset.rdel);if(!r)return;if(rd.dataset.arm!=='1'){rd.dataset.arm='1';rd.textContent='متأكد؟';setTimeout(()=>{rd.dataset.arm='';rd.textContent='حذف'},3000);return}
+    const n=S.clients.filter(c=>c.owner===r.id).length;await repDel(r);toast('اتشال '+r.name+(n?' — عنده '+n+' عميل، انقلهم لمندوب تاني من شاشة العملاء':'')+' وحسابه اتوقف',n?1:0);return}
   const ol=e.target.closest('[data-olead]');if(ol){const [tid,rid]=ol.dataset.olead.split('|'),t=S.settings.teams.find(x=>x.id===tid);if(!t)return;if(t.leader===rid)delete t.leader;else t.leader=rid;putSettings();return}});
 $('tList').addEventListener('change',e=>{const a=e.target.closest('[data-tmg]'),l=e.target.closest('[data-tld]');if(!a&&!l)return;const x=S.settings.teams.find(y=>y.id===(a||l).dataset[a?'tmg':'tld']);if(!x)return;if(a){if(a.value)x.mgr=a.value;else delete x.mgr}else{if(l.value)x.leader=l.value;else delete x.leader}putSettings()});
 $('orgPlan').addEventListener('click',async()=>{const plan=[];let team=null;try{const y=+lsGet('fv-pby',0)||new Date().getFullYear();const j=await api('GET','playbook?y='+y);team=j&&j.data&&j.data.tgt&&j.data.tgt.team}catch(_){}

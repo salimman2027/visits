@@ -122,10 +122,19 @@ static bool IsSuper(HttpContext c) => Tn(c) == "jawda" && (string?)c.Items["role
 // أرقام مناديب الفريق (من الإعدادات): المدير بيشوف دول بس
 static HashSet<string> MgrTeams(JsonElement root, string me)
 {
-    var set = new HashSet<string> { me };
+    // المدير + كل المديرين اللي تابعين له (بأي عمق) + فرقهم
+    var mgrs = new HashSet<string> { me };
+    if (root.TryGetProperty("branches", out var bs) && bs.ValueKind == JsonValueKind.Array)
+        for (var grew = true; grew;)
+        {
+            grew = false;
+            foreach (var b in bs.EnumerateArray())
+                if (b.TryGetProperty("parent", out var pa) && pa.GetString() is string ps && mgrs.Contains(ps) && b.TryGetProperty("id", out var bi) && bi.GetString() is string bid && mgrs.Add(bid)) grew = true;
+        }
+    var set = new HashSet<string>(mgrs);
     if (root.TryGetProperty("teams", out var ts) && ts.ValueKind == JsonValueKind.Array)
         foreach (var t in ts.EnumerateArray())
-            if (t.TryGetProperty("mgr", out var m) && m.GetString() == me && t.TryGetProperty("id", out var i) && i.GetString() is string id) set.Add(id);
+            if (t.TryGetProperty("mgr", out var m) && m.GetString() is string ms && mgrs.Contains(ms) && t.TryGetProperty("id", out var i) && i.GetString() is string id) set.Add(id);
     return set;
 }
 static async Task<List<string>> TeamReps(SqlConnection c, string team, string t)
