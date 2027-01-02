@@ -6,17 +6,21 @@
 <title>بلاي بوك المبيعات الأسبوعي</title>
 <meta name="claude:search" content="بلاي بوك أسبوعي لفريق مبيعات لسنة 2027 كاملة، ومعاه إعدادات للتارجت والعمولات وخطة الإعلانات: 52 أسبوع مقسمين على 4 أرباع، والصفحة بتفتح على الأسبوع الحالي، وفي كل أسبوع المهام والمسؤول والمطلوب. تختار لكل مهمة تم أو جاري أو لم يتم، وتكتب السبب، والعداد بيحسب الإنجاز. شكله جدول مواعيد أبيض وأسود بلمسة أحمر، زي قائمة مهام أو خطة تنفيذ أسبوعية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--red:#e4002b;--ok:light-dark(#0f7b3f,#4ccf85);--run:light-dark(#1f5fbf,#6ea8ff);--soft:light-dark(#f4f4f4,#1a1a1a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--page:#f3f6fb;--ink:#0f1f33;--dark:#0A5C5E;--mute:#5f6f85;--line:#d9e3f0;--red:#0C888A;--miss:#e5484d;--ok:#12A150;--run:#2f6fd6;--soft:#f5f8fc}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--page);color:var(--ink);font:16px/1.65 Cairo,system-ui,sans-serif;overflow-x:clip}
+header,.routine,.weeks,main,.plan,footer{background:var(--bg)}
+main .wrap,.plan .wrap{background:var(--bg)}
+.gear,.copy,.pbtn button,.chips button,.st button,.addf input,.prow input,.mrow input,.trow input,.arow input,.tgtop input,.adrow input,.wsel,.qs,.stabs,.addf,.newcat{border-radius:12px}
+.gear,.copy,.pbtn button{border-color:var(--dark)!important;color:var(--dark)}
+.qs,.stabs{overflow:hidden;border-color:var(--dark)!important}.qs button,.stabs button{border-color:var(--dark)!important}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin-inline:auto}
-h1,h2{margin:0;line-height:1.1;font-weight:700}
-.num{font-family:Archivo,"IBM Plex Sans Arabic",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+h1,h2{margin:0;line-height:1.25;font-weight:800;color:var(--dark)}
+.num{font-family:Cairo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -32,13 +36,13 @@ h1{font-size:clamp(32px,5vw,50px)}
 .hbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hbtn .gear{margin-top:0}
 .gear{margin-top:14px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;order:3}
 [hidden]{display:none!important}
-.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--dark)}
 .score div{padding:12px 0 0}
 .score b{display:block;font-size:clamp(34px,6vw,64px);line-height:1}
 .score span{color:var(--mute);font-size:14px}
-.score .ok b{color:var(--ok)}.score .no b{color:var(--red)}
+.score .ok b{color:var(--ok)}.score .no b{color:var(--miss)}
 .bar{height:10px;background:var(--soft);margin-top:18px}
-.bar i{display:block;height:100%;background:var(--ink);width:0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0A5C5E,#12A8A5);width:0;border-radius:99px}.bar{border-radius:99px;overflow:hidden}
 @media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band">
@@ -62,7 +66,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 </header>
 
 <style>
-.routine{background:var(--ink);color:var(--bg)}
+.routine{background:linear-gradient(135deg,#0A5C5E,#0C888A)!important;color:#fff}.routine h2{color:#fff!important}.routine .rgrid b{color:#ffe08a!important}
 .routine h2{font-size:22px;margin-bottom:14px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
 .rgrid div{padding:14px 0 14px 18px;border-bottom:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
@@ -86,7 +90,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .weeks{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
 .chips button.now{border-color:var(--red)}
 .qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:8px;border:2px solid var(--ink)}
 .qs button{min-height:52px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;padding:6px 4px;line-height:1.25;font-size:14px}
@@ -101,11 +105,11 @@ h1{font-size:clamp(32px,5vw,50px)}
 <nav class="band weeks mv" aria-label="الأرباع والأسابيع"><div class="wrap"><div class="qs" id="qs"></div><div class="chips" id="chips"></div></div></nav>
 
 <style>
-.week{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:28px;border-top:3px solid var(--ink)}
+.week{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:28px;border-top:3px solid var(--dark)}
 .week:first-child{border-top:0}
 .wk h2{font-size:clamp(26px,3.4vw,38px)}
 .wk .d{color:var(--mute);margin-top:6px}
-.wk .tag{display:inline-block;margin-top:10px;background:var(--red);color:#fff;padding:2px 10px;font-size:13px}
+.wk .tag{display:inline-block;margin-top:10px;background:var(--red);color:#fff;padding:2px 12px;font-size:13px;border-radius:99px}
 .wk .prog{margin-top:12px;font-size:14px;color:var(--mute)}
 .task{padding:14px 0;border-bottom:1px solid var(--line)}
 .task:first-child{padding-top:0}
@@ -117,7 +121,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .st button{min-height:44px;min-width:64px;padding:0 10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
 .st button[aria-pressed=true][data-v=done]{background:var(--ok);border-color:var(--ok);color:#fff}
 .st button[aria-pressed=true][data-v=run]{background:var(--run);border-color:var(--run);color:#fff}
-.st button[aria-pressed=true][data-v=miss]{background:var(--red);border-color:var(--red);color:#fff}
+.st button[aria-pressed=true][data-v=miss]{background:var(--miss);border-color:var(--miss);color:#fff}
 .task textarea{display:block;width:100%;margin-top:10px;min-height:44px;padding:10px;border:1px solid var(--line);background:var(--soft);font-size:16px;resize:vertical}
 .task.done h3{text-decoration:line-through;text-decoration-color:var(--ok)}
 .copy{margin-top:16px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
@@ -127,8 +131,8 @@ h1{font-size:clamp(32px,5vw,50px)}
 .addf{display:grid;gap:8px;margin-top:18px;padding:16px;background:var(--soft)}
 .addf .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .addf input{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
-.addf button{min-height:44px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
-.undo{margin-top:12px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+.addf button{min-height:44px;border:0;border-radius:12px;background:var(--dark);color:#fff;font-weight:700;cursor:pointer}
+.undo{margin-top:12px;padding:10px 14px;background:var(--dark);color:#fff;border-radius:12px}
 .undo button{margin-inline-start:8px;min-height:36px;padding:0 12px;border:1px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer}
 .restore{margin-top:12px;min-height:44px;padding:0 14px;border:1px dashed var(--mute);background:var(--bg);color:var(--mute);cursor:pointer}
 .empty{color:var(--mute)}
@@ -161,7 +165,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .stabs{display:flex;gap:0;border:2px solid var(--ink);margin:14px 0 18px;overflow-x:auto}
 .stabs button{flex:1 0 auto;min-height:48px;padding:0 14px;border:0;border-inline-start:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
 .stabs button:first-child{border-inline-start:0}
-.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.stabs button[aria-selected=true]{background:var(--dark);color:#fff}
 .st3{font-size:18px;margin:22px 0 8px}
 .tgtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
 .tgtop label{display:block;font-size:13px;color:var(--mute)}
@@ -180,7 +184,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .tt th,.tt td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tt th{font-size:13px;color:var(--mute);font-weight:500}
 .tt tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
-.tt td.n{font-family:Archivo,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+.tt td.n{font-family:Cairo,sans-serif;font-variant-numeric:tabular-nums}
 .tgtline{margin:8px 0 0;font-size:15px}.tgtline b{color:var(--red)}
 @media(max-width:640px){.mrow{grid-template-columns:repeat(2,minmax(0,1fr))}.trow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aqs{margin:10px 0 14px}
@@ -203,7 +207,7 @@ h1{font-size:clamp(32px,5vw,50px)}
 .newcat label{display:block;font-weight:700;margin-bottom:8px}
 .ncrow{display:flex;gap:8px;flex-wrap:wrap}
 .ncrow input{flex:1 1 200px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
-.ncrow button{min-height:44px;padding:0 16px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.ncrow button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--dark);color:#fff;font-weight:700;cursor:pointer}
 .catmsg{margin:8px 0 0;font-size:14px;color:var(--ok)}
 .pbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pbtn button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
