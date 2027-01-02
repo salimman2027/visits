@@ -815,12 +815,15 @@ app.MapPut("/api/{col}/{id}", async (HttpContext ctx, string col, string id, Jso
 });
 
 // ===== بلاي بوك المبيعات 2027 (خطة الأسابيع + التسويق) — نسخة واحدة للشركة، للإدارة وقادة الفرق =====
-async Task EnsurePb(SqlConnection c) { await using var q = new SqlCommand("IF OBJECT_ID(N'dbo.Playbook') IS NULL CREATE TABLE dbo.Playbook(Co nvarchar(40) NOT NULL PRIMARY KEY, Data nvarchar(max) NOT NULL, UpdatedBy nvarchar(200) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME());", c); await q.ExecuteNonQueryAsync(); }
+// خطة لكل سنة: PlaybookY (Co, Y). خطة 2027 القديمة (جدول Playbook) بتتنقل له لوحدها
+async Task EnsurePb(SqlConnection c) { await using var q = new SqlCommand(@"IF OBJECT_ID(N'dbo.PlaybookY') IS NULL CREATE TABLE dbo.PlaybookY(Co nvarchar(40) NOT NULL, Y int NOT NULL, Data nvarchar(max) NOT NULL, UpdatedBy nvarchar(200) NULL, Updated datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(), CONSTRAINT PK_PlaybookY PRIMARY KEY (Co, Y));
+  IF OBJECT_ID(N'dbo.Playbook') IS NOT NULL INSERT dbo.PlaybookY(Co,Y,Data,UpdatedBy,Updated) SELECT p.Co,2027,p.Data,p.UpdatedBy,p.Updated FROM dbo.Playbook p WHERE NOT EXISTS(SELECT 1 FROM dbo.PlaybookY y WHERE y.Co=p.Co AND y.Y=2027);", c); await q.ExecuteNonQueryAsync(); }
+static int PbYear(HttpContext ctx) => int.TryParse(ctx.Request.Query["y"], out var y) && y >= 2020 && y <= 2100 ? y : 2027;
 app.MapGet("/api/playbook", async (HttpContext ctx) =>
 {
     if (IsRep(ctx)) return Results.StatusCode(403);
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsurePb(c);
-    await using var q = new SqlCommand("SELECT Data, ISNULL(UpdatedBy,''), Updated FROM dbo.Playbook WHERE Co=@co", c); q.Parameters.AddWithValue("@co", Tn(ctx));
+    await using var q = new SqlCommand("SELECT Data, ISNULL(UpdatedBy,''), Updated FROM dbo.PlaybookY WHERE Co=@co AND Y=@y", c); q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@y", PbYear(ctx));
     await using var r = await q.ExecuteReaderAsync();
     if (!await r.ReadAsync()) return Results.Json(new { data = (object?)null });
     return Results.Json(new { data = JsonDocument.Parse(r.GetString(0)).RootElement, by = r.GetString(1), at = DateTime.SpecifyKind(r.GetDateTime(2), DateTimeKind.Utc).ToString("o") });
@@ -832,10 +835,21 @@ app.MapPut("/api/playbook", async (HttpContext ctx) =>
     if (txt.Length > 2_000_000) return Results.StatusCode(413);
     try { using var d = JsonDocument.Parse(txt); if (d.RootElement.ValueKind != JsonValueKind.Object) return Results.BadRequest(); } catch { return Results.BadRequest(); }
     await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsurePb(c);
-    await using var q = new SqlCommand("UPDATE dbo.Playbook SET Data=@d,UpdatedBy=@b,Updated=SYSUTCDATETIME() WHERE Co=@co; IF @@ROWCOUNT=0 INSERT dbo.Playbook(Co,Data,UpdatedBy) VALUES(@co,@d,@b);", c);
-    q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@d", txt); q.Parameters.AddWithValue("@b", (string?)ctx.Items["uid"] ?? "");
-    await q.ExecuteNonQueryAsync();
+    var create = ctx.Request.Query["create"] == "1";
+    await using var q = new SqlCommand(create
+        ? "IF EXISTS(SELECT 1 FROM dbo.PlaybookY WHERE Co=@co AND Y=@y) SELECT -1 ELSE BEGIN INSERT dbo.PlaybookY(Co,Y,Data,UpdatedBy) VALUES(@co,@y,@d,@b); SELECT 1 END"
+        : "UPDATE dbo.PlaybookY SET Data=@d,UpdatedBy=@b,Updated=SYSUTCDATETIME() WHERE Co=@co AND Y=@y; IF @@ROWCOUNT=0 INSERT dbo.PlaybookY(Co,Y,Data,UpdatedBy) VALUES(@co,@y,@d,@b); SELECT 1", c);
+    q.Parameters.AddWithValue("@co", Tn(ctx)); q.Parameters.AddWithValue("@y", PbYear(ctx)); q.Parameters.AddWithValue("@d", txt); q.Parameters.AddWithValue("@b", (string?)ctx.Items["uid"] ?? "");
+    if (Convert.ToInt32(await q.ExecuteScalarAsync()) < 0) return Results.Json(new { error = "فيه خطة للسنة دي أصلًا" }, statusCode: 409);
     return Results.NoContent();
+});
+app.MapGet("/api/playbook/years", async (HttpContext ctx) =>
+{
+    if (IsRep(ctx)) return Results.StatusCode(403);
+    await using var c = new SqlConnection(cs); await c.OpenAsync(); await EnsurePb(c);
+    await using var q = new SqlCommand("SELECT Y, Updated FROM dbo.PlaybookY WHERE Co=@co ORDER BY Y", c); q.Parameters.AddWithValue("@co", Tn(ctx));
+    var l = new List<object>(); await using (var r = await q.ExecuteReaderAsync()) while (await r.ReadAsync()) l.Add(new { y = r.GetInt32(0), at = DateTime.SpecifyKind(r.GetDateTime(1), DateTimeKind.Utc).ToString("o") });
+    return Results.Json(new { years = l });
 });
 
 // ===== مرفقات العميل (عقد، عرض سعر، …) =====
