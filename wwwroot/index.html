@@ -768,7 +768,7 @@ h2.sec,h2{color:#0A5C5E}.top h1{color:#fff}
   <button id="logout" hidden>خروج</button>
 </nav>
 <script>
-const APP_VER='10.44';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
+const APP_VER='10.45';try{const nv=window.FVNative&&FVNative.version&&FVNative.version();document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('appVer');if(e)e.textContent='الإصدار '+APP_VER+(nv?' · التطبيق '+nv:'')})}catch{}
 (function(){const IC={pb27:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/>',my:'<path d="M9 6h11M9 12h11M9 18h7"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',lost:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 13v-6h-6" transform="rotate(90 18 10)"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',co:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',mgr:'<path d="M12 3v4M5 11h14M5 11v3M12 7v7M19 11v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="14" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="14" width="6" height="4" rx="1"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',rep:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M9.500 11l2 2 3.500-3.500"/>',adhoc:'<path d="M12 21s6-5.2 6-10a6 6 0 10-12 0c0 4.800 6 10 6 10z"/><path d="M12 8.500v5M9.500 11h5"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',live:'<circle cx="12" cy="12" r="2.200"/><path d="M7.500 7.500a6.400 6.400 0 000 9M16.500 7.500a6.400 6.400 0 010 9M4.500 4.500a10.600 10.600 0 000 15M19.500 4.500a10.600 10.600 0 010 15"/>',users:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.600"/><path d="M7.500 18c.6-2.200 2.300-3.300 4.500-3.300s3.900 1.100 4.500 3.300"/>',teams:'<circle cx="8" cy="9" r="2.600"/><circle cx="16.500" cy="9.500" r="2.200"/><path d="M3 19c.4-2.700 2.400-4.200 5-4.200s4.600 1.500 5 4.200M14.500 15.200c2.600-.3 5 .9 5.500 3.800"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'};
  const nav=document.getElementById('tabs');
  nav.querySelectorAll('[data-tab]').forEach(b=>{const t=b.dataset.tab,n=b.firstChild;if(n&&n.nodeType===3){const s=document.createElement('span');s.className='lb';s.textContent=n.textContent;b.replaceChild(s,n)}
@@ -1416,6 +1416,8 @@ function show(t){if(ME&&ME.role==='rep'&&!show._r){show._r=1;if(!t||t==='rep'||t
 let cur='';
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.tab)});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
+/* الصفحة الرئيسية: لوحة المتابعة للأدمن والمديرين كل ما التطبيق يتفتح */
+function bootTab(){return ME&&ME.role!=='rep'?'dash':location.hash.slice(1)}
 
 /* ================= CLIENTS ================= */
 let editCli=null,kSize='';
@@ -2223,7 +2225,7 @@ function renderData(){try{cliDedupe()}catch(_){}try{linkSweep()}catch(_){}try{be
   $('sub').textContent=S.clients.length+' عميل مرشح · '+S.settings.reps.length+' مندوب · '+Object.values(S.plans).filter(p=>p.date===iso(today())).reduce((a,p)=>a+p.stops.length,0)+' زيارة اليوم'}
 $('pDate').value=iso(addD(1));$('rDate').value=iso(today());$('xDate').value=iso(today());$('aDate').value=iso(today());
 function loadLocal(){const L=lsGet(LK,null);if(!L&&!lsGet('fv-demo-done',0)){lsSet('fv-demo-done',1);const d=demoData();S.clients=d.clients;S.plans=d.plans;S.visits=d.visits;S.settings=d.settings;lsSave();lsSet('fv-me','rep_ahmed');setTimeout(()=>toast('دي بيانات تجريبية للتجربة — امسحها من الإعدادات'),600)}else if(L){S.clients=L.clients||[];S.plans=L.plans||{};S.visits=L.visits||[];S.settings=Object.assign(S.settings,L.settings||{})}
-  repOptions($('rRep'));const me=lsGet('fv-me','');if(me)$('rRep').value=me;show(location.hash.slice(1));bootAlert()}
+  repOptions($('rRep'));const me=lsGet('fv-me','');if(me)$('rRep').value=me;show(bootTab());bootAlert()}
 function bootAlert(){const t=iso(today()),fl=follows(lsGet('fv-dash','*')),late=fl.filter(c=>c.next<t).length,tod=fl.filter(c=>c.next===t).length;if(late||tod)setTimeout(()=>toast('تنبيه: '+(tod?tod+' متابعة اليوم':'')+(tod&&late?' و':'')+(late?late+' متأخرة':'')+' — شوف لوحة المتابعة'),900)}
 function enableSR(){if(window.FVNative&&typeof FVNative.listen==='function'){vKind='native';document.body.classList.remove('nomic');return}if(SR&&!inClaude){vKind='sr';document.body.classList.remove('nomic')}}
 /* ================= SQL Server backend (ASP.NET Core API) =================
@@ -3874,7 +3876,7 @@ async function bootApi(){
   if(!tokGet()){showLogin();return}
   applyRole();
   const d=makeApiDb();db=d;
-  const me=lsGet('fv-me','');let first=0;const ready=()=>{if(++first===4){repOptions($('rRep'));if(me)$('rRep').value=me;show(location.hash.slice(1));bootAlert()}else renderData()};
+  const me=lsGet('fv-me','');let first=0;const ready=()=>{if(++first===4){repOptions($('rRep'));if(me)$('rRep').value=me;show(bootTab());bootAlert()}else renderData()};
   const once={c:0,p:0,s:0,v:0};const mark=k=>{if(!once[k]){once[k]=1;ready()}else renderData()};
   const fail=k=>()=>{toast('تعذّر الاتصال بالسيرفر',1);mark(k)};
   d.collection('clients').onSnapshot(s=>{S.clients=s.docs.map(x=>x.data());mark('c')},fail('c'));
@@ -3887,7 +3889,7 @@ if(inClaude){const C=window.claude;let booted=false;const bootLocal=()=>{if(!boo
     d.onPartial(({text})=>$('liveTxt').textContent=text);d.onFinal(({text})=>{applyFinal(text);$('liveTxt').textContent=''});d.onState(({state})=>{listening=state==='listening';setOn()})}).catch(()=>{});
   C.use('assets').then(a=>assets=a).catch(()=>{});
   C.use('db').then(d=>{clearTimeout(tm);if(!d){bootLocal();return}db=d;booted=true;
-    const me=lsGet('fv-me','');let first=0;const ready=()=>{if(++first===4){repOptions($('rRep'));if(me)$('rRep').value=me;show(location.hash.slice(1));bootAlert()}else renderData()};
+    const me=lsGet('fv-me','');let first=0;const ready=()=>{if(++first===4){repOptions($('rRep'));if(me)$('rRep').value=me;show(bootTab());bootAlert()}else renderData()};
     const slow=setTimeout(()=>toast('البيانات بطيئة في التحميل…'),10000);
     const once={c:0,p:0,s:0,v:0};const mark=k=>{if(!once[k]){once[k]=1;ready()}else renderData();clearTimeout(slow)};
     d.collection('clients').onSnapshot(s=>{S.clients=s.docs.map(x=>JSON.parse(JSON.stringify(x.data())));mark('c')},()=>mark('c'));
