@@ -120,6 +120,14 @@ static string RowId(HttpContext c, string id) => Tn(c) == "jawda" ? id : Tn(c) +
 static bool IsSuper(HttpContext c) => Tn(c) == "jawda" && (string?)c.Items["role"] == "admin";
 
 // أرقام مناديب الفريق (من الإعدادات): المدير بيشوف دول بس
+static HashSet<string> MgrTeams(JsonElement root, string me)
+{
+    var set = new HashSet<string> { me };
+    if (root.TryGetProperty("teams", out var ts) && ts.ValueKind == JsonValueKind.Array)
+        foreach (var t in ts.EnumerateArray())
+            if (t.TryGetProperty("mgr", out var m) && m.GetString() == me && t.TryGetProperty("id", out var i) && i.GetString() is string id) set.Add(id);
+    return set;
+}
 static async Task<List<string>> TeamReps(SqlConnection c, string team, string t)
 {
     var l = new List<string>();
@@ -130,9 +138,11 @@ static async Task<List<string>> TeamReps(SqlConnection c, string team, string t)
     try
     {
         using var doc = JsonDocument.Parse(d);
+        // المدير ممكن يكون مدير فريق (RepId = الفريق) أو مدير مبيعات فرع (RepId = الفرع) وتحته كذا فريق
+        var teams = MgrTeams(doc.RootElement, team);
         if (doc.RootElement.TryGetProperty("reps", out var rs) && rs.ValueKind == JsonValueKind.Array)
             foreach (var x in rs.EnumerateArray())
-                if (x.TryGetProperty("team", out var tm) && tm.GetString() == team && x.TryGetProperty("id", out var i) && i.GetString() is string id) l.Add(id);
+                if (x.TryGetProperty("team", out var tm) && tm.GetString() is string tg && teams.Contains(tg) && x.TryGetProperty("id", out var i) && i.GetString() is string id) l.Add(id);
     }
     catch (JsonException) { }
     return l;
@@ -422,12 +432,13 @@ app.MapGet("/api/pbx/calls", async (HttpContext ctx, string from, string to) =>
             try
             {
                 using var doc = JsonDocument.Parse(d);
+                var myTeams = MgrTeams(doc.RootElement, me);
                 if (doc.RootElement.TryGetProperty("reps", out var rs0) && rs0.ValueKind == JsonValueKind.Array)
                     foreach (var x in rs0.EnumerateArray())
                     {
                         var ext = x.TryGetProperty("ext", out var ev) ? ev.ToString().Trim() : "";
                         if (ext == "") continue;
-                        var mine = IsMgr(ctx) ? x.TryGetProperty("team", out var tv) && tv.GetString() == me
+                        var mine = IsMgr(ctx) ? x.TryGetProperty("team", out var tv) && tv.GetString() is string tvs && myTeams.Contains(tvs)
                                               : x.TryGetProperty("id", out var iv) && iv.GetString() == me;
                         if (mine) exts.Add(ext);
                     }
